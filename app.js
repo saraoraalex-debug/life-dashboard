@@ -115,7 +115,18 @@
 
   var S = load();
   var saveNote = '';
+  function pruneDays() {
+    Object.keys(S.days).forEach(function (k) {
+      var d = S.days[k];
+      if (!d) return;
+      var filled = (d.c && Object.keys(d.c).length) || (d.n && Object.keys(d.n).length) ||
+        (d.x && Object.keys(d.x).some(function (g) { return d.x[g] && Object.keys(d.x[g]).length; })) ||
+        d.note || d.stars;
+      if (!filled) delete S.days[k];
+    });
+  }
   function save() {
+    pruneDays();
     try { localStorage.setItem(KEY, JSON.stringify(S)); saveNote = 'محفوظ على الجهاز ده'; }
     catch (e) { saveNote = 'مش قادرة أحفظ على الجهاز ده'; }
   }
