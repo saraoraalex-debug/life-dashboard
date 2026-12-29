@@ -80,7 +80,9 @@
         savingsTarget: 0, savingsName: 'التحويش', booksGoal: 2,
         quranDay: 4, wordDay: 500, pagesDay: 10, tasbeehGoal: 100, hairTarget: 60,
         fastGoal: 8, sadaqaGoal: 200, stepsGoal: 6000, moveGoal: 30, saveWeek: 100, affGoal: 3,
-        yogaGoal: 3, workoutGoal: 3, subMins: 10, supraMins: 10, theme: 'lemon', bg: 'plain'
+        yogaGoal: 3, workoutGoal: 3, subMins: 10, supraMins: 10, theme: 'lemon', bg: 'plain',
+        hairCurl: '3b-3c', hairPorosity: 'low', hairTrimWeeks: 10, hairWash: '', hairDeep: '', hairProtein: '', hairTrim: '',
+        hairClarify: '', hairWashPerWeek: 1, hairClarifyWeeks: 3, hairDeepWeeks: 2
       },
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
@@ -187,7 +189,7 @@
     },
     {
       key: 'hair', name: 'شعر', glyph: '❦', line: 'زيت، ترطيب، وبعد عن الحرارة.',
-      checks: [['oil', 'زيت أو مساج للفروة'], ['moist', 'ترطيب أو غسل'], ['noheat', 'من غير حرارة'], ['tie', 'ربط خفيف قبل النوم'], ['scalp', 'اهتميت بالفروة']],
+      checks: [['warm', 'بللت شعري بمية دافية قبل المنتج'], ['sulfate', 'غسل بشامبو من غير سلفات'], ['cowash', 'كو-واش أو ريفريش بين الغسلات'], ['clarify', 'كلاريفاي'], ['deepheat', 'ديب كونديشنر مع حرارة'], ['lco', 'LCO: مية ثم ليف-إن خفيف ثم زيت خفيف'], ['sections', 'اشتغلت على أجزاء'], ['diffuse', 'دفيوزر على حرارة منخفضة'], ['protect', 'تصفيفة حماية'], ['noheat', 'من غير حرارة'], ['scalp', 'مساج للفروة']],
       nums: []
     },
     {
@@ -999,6 +1001,7 @@
     add(hd, sc);
     add(wrap, hd);
     if (a.key === 'man') add(wrap, manInnerCard());
+    if (a.key === 'hair') add(wrap, hairProfileCard());
 
     /* today card */
     var todayCard = el('section', { class: 'lh-card' });
@@ -1044,6 +1047,96 @@
 
     add(wrap, historyCard(a));
     return wrap;
+  }
+
+  var CURL_TYPES = ['3a', '3b', '3b-3c', '3c', '4a'];
+  var POROSITY = [['low', 'منخفضة'], ['mid', 'متوسطة'], ['high', 'عالية']];
+  function daysSinceKey(k) {
+    if (!S.settings[k]) return null;
+    return Math.round((parseKey(today()) - parseKey(S.settings[k])) / 86400000);
+  }
+  function hairProfileCard() {
+    var st = S.settings;
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: 'شعري' }));
+    add(c, el('h3', { class: 'lh-card-title', text: 'نوع شعري وروتيني' }));
+    add(c, el('p', { class: 'lh-card-hint', text: 'كيرل 3b-3c ومسامية منخفضة، والنوع والمسامية محفوظين هنا وتقدري تغيريهم في أي وقت. الباقي مواعيد بتتسجل، عشان تشوفي الفاصل بين كل حاجة.' }));
+    var box = el('div', { class: 'lh-note' });
+    add(box, el('span', { class: 'lh-field-label', text: 'نوع الكيرل' }));
+    var sel = el('select', { class: 'lh-add-num' });
+    CURL_TYPES.forEach(function (x) { add(sel, el('option', { value: x }, x)); });
+    sel.value = st.hairCurl || '3b-3c';
+    sel.addEventListener('change', function () { st.hairCurl = sel.value; save(); draw(); });
+    add(box, sel);
+    add(box, el('span', { class: 'lh-field-label', style: 'margin-top:10px', text: 'المسامية' }));
+    var sel2 = el('select', { class: 'lh-add-num' });
+    POROSITY.forEach(function (x) { add(sel2, el('option', { value: x[0] }, x[1])); });
+    sel2.value = st.hairPorosity || 'low';
+    sel2.addEventListener('change', function () { st.hairPorosity = sel2.value; save(); draw(); });
+    add(box, sel2);
+    add(box, el('span', { class: 'lh-field-label', style: 'margin-top:10px', text: 'كل قد إيه ترميم؟ (بالأسابيع)' }));
+    var wk = el('input', { type: 'number', class: 'lh-add-num', inputmode: 'decimal', value: String(st.hairTrimWeeks || 10) });
+    wk.addEventListener('change', function () { st.hairTrimWeeks = num(wk.value) || 10; save(); draw(); });
+    add(box, wk);
+    add(c, box);
+
+    var dates = [
+      ['hairWash', 'آخر واش داي', 'wash'],
+      ['hairClarify', 'آخر كلاريفاي', 'clarify'],
+      ['hairDeep', 'آخر ديب كونديشنر', 'deep'],
+      ['hairProtein', 'آخر مرة بروتين', 'protein'],
+      ['hairTrim', 'آخر ترميم', 'trim']
+    ];
+    var list = el('div', { class: 'lh-rows' });
+    dates.forEach(function (d) {
+      var row = el('div', { class: 'lh-row' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: d[1] }));
+      var since = daysSinceKey(d[0]);
+      add(m, el('span', { class: 'lh-item-meta', text: since == null ? 'لسه مسجلتيهوش' : since === 0 ? 'النهاردة' : 'قبل ' + since + ' يوم' }));
+      add(row, m);
+      var inp = el('input', { type: 'date', class: 'lh-add-date', value: S.settings[d[0]] || '' });
+      inp.addEventListener('change', function () { S.settings[d[0]] = inp.value; save(); draw(); });
+      add(row, inp);
+      add(list, row);
+    });
+    add(c, list);
+
+    var trimSince = daysSinceKey('hairTrim');
+    var weeks = num(st.hairTrimWeeks) || 10;
+    var trimLine = 'حددي تاريخ آخر ترميم عشان أحسبلك الموعد الجاي.';
+    if (trimSince != null) {
+      var left = weeks * 7 - trimSince;
+      trimLine = left > 0 ? 'باقي ' + left + ' يوم على موعد الترميم (' + weeks + ' أسابيع).' : 'فات ' + Math.abs(left) + ' يوم على موعد الترميم اللي حددتيه.';
+    }
+    /* cadence: one wash a week, clarify every 2-4 weeks, deep on its own clock */
+    var weekWashes = lastNDays(7).filter(function (k) { return isOn(k, 'hair', 'sulfate') || isOn(k, 'hair', 'wash'); }).length;
+    var weekRefresh = lastNDays(7).filter(function (k) { return isOn(k, 'hair', 'cowash'); }).length;
+    var target = num(st.hairWashPerWeek) || 1;
+    add(c, goalInput('غسلات في الأسبوع', target, function (v) { st.hairWashPerWeek = v || 1; }, 'غسلة', 1));
+    add(c, goalInput('كلاريفاي كل كام أسبوع (٢-٤)', num(st.hairClarifyWeeks) || 3, function (v) { st.hairClarifyWeeks = v || 3; }, 'أسبوع', 1));
+    add(c, goalInput('ديب كونديشنر كل كام أسبوع', num(st.hairDeepWeeks) || 2, function (v) { st.hairDeepWeeks = v || 2; }, 'أسبوع', 1));
+
+    function dueLine(key, weeks, label) {
+      var since = daysSinceKey(key);
+      if (since == null) return label + ': حددي تاريخ آخر مرة.';
+      var left = weeks * 7 - since;
+      return left > 0 ? label + ': باقي ' + left + ' يوم.' : label + ': فات ' + Math.abs(left) + ' يوم.';
+    }
+    add(c, statRow(
+      stat('واش الأسبوع', weekWashes + '/' + target),
+      stat('كو-واش/ريفريش', String(weekRefresh)),
+      stat('كلاريفاي', daysSinceKey('hairClarify') == null ? '—' : daysSinceKey('hairClarify') + ' يوم'),
+      stat('ديب', daysSinceKey('hairDeep') == null ? '—' : daysSinceKey('hairDeep') + ' يوم')));
+    add(c, el('p', { class: 'lh-card-hint', text: dueLine('hairClarify', num(st.hairClarifyWeeks) || 3, 'الكلاريفاي الجاي') + ' ' + dueLine('hairDeep', num(st.hairDeepWeeks) || 2, 'الديب الجاي') }));
+    add(c, el('p', { class: 'lh-card-hint', style: 'margin-top:10px', text: trimLine }));
+    var deepSince = daysSinceKey('hairDeep'), protSince = daysSinceKey('hairProtein');
+    add(c, statRow(
+      stat('واش داي', daysSinceKey('hairWash') == null ? '—' : daysSinceKey('hairWash') + ' يوم'),
+      stat('ديب', deepSince == null ? '—' : deepSince + ' يوم'),
+      stat('بروتين', protSince == null ? '—' : protSince + ' يوم'),
+      stat('ترميم', trimSince == null ? '—' : trimSince + ' يوم')));
+    return c;
   }
 
   function weekCard(a, t) {
@@ -1110,10 +1203,14 @@
       add(h, chipsX(t, 'hair', 'scalpState', [['dand', 'قشرة'], ['itch', 'حكة'], ['oily', 'دهنية'], ['dry', 'جافة']]));
       add(h, el('span', { class: 'lh-field-label', style: 'margin-top:10px', text: 'إضافات النهاردة' }));
       var ch3 = el('div', { class: 'lh-pills', style: 'margin-top:9px' });
-      add(ch3, toggleX(t, 'hair', 'wash', 'غسلة شعر'));
+      add(ch3, toggleX(t, 'hair', 'wash', 'غسلة شعر (واش داي)'));
+      add(ch3, toggleX(t, 'hair', 'cowash2', 'كو-واش'));
+      add(ch3, toggleX(t, 'hair', 'deep', 'ديب كونديشنر'));
+      add(ch3, toggleX(t, 'hair', 'protein2', 'بروتين'));
+      add(ch3, toggleX(t, 'hair', 'butter', 'زبدة تقيلة'));
       add(ch3, toggleX(t, 'hair', 'protect', 'حماية من الشمس'));
-      add(ch3, toggleX(t, 'hair', 'deep', 'ماسك عميق'));
       add(ch3, toggleX(t, 'hair', 'heat', 'استخدمت حرارة'));
+      add(ch3, toggleX(t, 'hair', 'diffuse2', 'دفيوزر'));
       add(h, ch3);
       return h;
     }
