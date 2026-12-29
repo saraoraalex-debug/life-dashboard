@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v57';
+var APP_VERSION = 'v58';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7828,7 +7828,6 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
           { id: 'ax3', date: '2026-12-03', img: IMG_AX_CHESS, likes: 176000, cap: 'lost. again.' },
           { id: 'ax4', date: '2026-11-21', img: IMG_AX_GOLF, likes: 142000, cap: 'eighteen holes before the flight.' },
           { id: 'ax5', date: '2026-11-09', img: IMG_AX_GALLERY, likes: 233000, cap: 'the house. my grandfather is on that wall.' },
-          { id: 'ax6', date: '2026-10-27', img: IMG_ALEX, st: 'object-position:52% 18%;transform:scale(1.35)', likes: 312000, cap: 'oxford. raining. obviously.' }
       ]
     },
     rain: {
