@@ -2,8 +2,8 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var GEMINI_MODEL = 'gemini-2.5-flash';
-var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-helium', 'gemini-3.1-flash-lite', 'gemini-4-neon'];
+var GEMINI_MODEL = 'gemini-helium';
+var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
 
 /* لوحة حياتي — v2 (pastel lemon & bloom) */
@@ -6567,17 +6567,20 @@ var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-helium', 'gemini-3.1-flash-lite
         if (res.ok && t) {
           try { localStorage.setItem('lh_gemini_model', model); } catch (e) {}
           PH.keyErr = '';
+          try { console.log('[gemini] ok', model, t.length); } catch (e) {}
           phGeminiReply(ch, t);
           return;
         }
         var msg = '';
         try { msg = (res.j.error && (res.j.error.message || res.j.error.status)) || ''; } catch (e) {}
         PH.keyErr = 'HTTP ' + res.status + ' · ' + model + (msg ? ' · ' + msg : '');
+        try { console.warn('[gemini]', res.status, model, msg || '(no message)'); } catch (e) {}
         var retryable = (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 429);
         if (retryable && i < models.length) { attempt(); return; }
         phGeminiReply(ch, phFallback(ch));
       }).catch(function (e) {
         PH.keyErr = 'network · ' + (e && e.message ? e.message : 'failed');
+        try { console.warn('[gemini] network', e && e.message ? e.message : 'failed'); } catch (e2) {}
         phGeminiReply(ch, phFallback(ch));
       });
     }
@@ -7178,11 +7181,17 @@ var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-helium', 'gemini-3.1-flash-lite
       onclick: function () { w.phone.pass = ''; PH.entry = ''; save(); draw(); }
     }, 'امسحي الكود'));
     add(body, el('p', { class: 'lh-ph-sethead', text: 'مفتاح Gemini' }));
-    var kIn = el('input', { type: 'text', class: 'lh-ph-pinin', placeholder: 'AIza…' });
+    var kIn = el('input', { type: 'password', class: 'lh-ph-pinin', placeholder: 'AIza…', autocomplete: 'off' });
+    var kShow = el('button', { class: 'lh-ph-hbtn', type: 'button', title: 'إظهار' }, '👁');
+    kShow.addEventListener('click', function () {
+      kIn.type = kIn.type === 'password' ? 'text' : 'password';
+      kShow.textContent = kIn.type === 'password' ? '👁' : '🙈';
+    });
     kIn.setAttribute('spellcheck', 'false');
     kIn.setAttribute('autocapitalize', 'off');
     kIn.value = phStoredKey();
     add(body, kIn);
+    add(body, kShow);
     add(body, el('button', {
       class: 'lh-ph-addbtn', type: 'button',
       onclick: function () {
