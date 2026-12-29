@@ -87,7 +87,7 @@
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
       periodDays: {}, periodCycles: [], moonNotes: {},
-      med: { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [] },
+      med: { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [{ id: 'hypermob', name: 'اشتباه فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'اشتباه، مش تشخيص مؤكد' }], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [], symptoms: [] },
       products: [], hairLog: [], washLog: [],
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
@@ -4446,6 +4446,14 @@
       } else { keepW.push(w); }
     });
     S.workouts = keepW;
+  } catch (e) { }
+  try {
+    if (S.med) {
+      S.med.conditions = S.med.conditions || [];
+      if (!S.med.conditions.some(function (c) { return /حركة|hypermob|HSD|hEDS/i.test(c.name || ''); })) {
+        S.med.conditions.push({ id: uid(), name: 'اشتباه فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'اشتباه، مش تشخيص مؤكد' });
+      }
+    }
   } catch (e) { }
   try { applyLook(); } catch (e) { }
   save();
