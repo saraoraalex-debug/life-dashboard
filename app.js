@@ -257,6 +257,120 @@
   /* ============================ ui kit ============================ */
   var EXPANDED = {};
 
+  var ICO_ATTR = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+  var AREA_ICONS = {
+    man: '<svg ' + ICO_ATTR + '><path d="M12 3.4l1.7 4.5 4.5 1.7-4.5 1.7L12 15.8l-1.7-4.5L5.8 9.6l4.5-1.7z"/><path d="M18.2 15.4l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M5.6 16.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/></svg>',
+    acad: '<svg ' + ICO_ATTR + '><path d="M3 5.6c2.6-1.1 5.5-1.1 9 .8v11.9c-3.5-1.9-6.4-1.9-9-.8z"/><path d="M21 5.6c-2.6-1.1-5.5-1.1-9 .8v11.9c3.5-1.9 6.4-1.9 9-.8z"/><path d="M12 6.4v11.9"/></svg>',
+    body: '<svg ' + ICO_ATTR + '><path d="M12 4.2c2.1 2.3 2.8 4.7 2.8 6.7 0 1.8-1.2 3-2.8 3s-2.8-1.2-2.8-3c0-2 .7-4.4 2.8-6.7z"/><path d="M4.4 9.6c2.5.3 4.6 1.5 5.9 3.3M19.6 9.6c-2.5.3-4.6 1.5-5.9 3.3"/><path d="M5.4 17.4c4.1 1.9 9.1 1.9 13.2 0"/></svg>',
+    skin: '<svg ' + ICO_ATTR + '><path d="M12 3.9c3.1 3.5 4.8 6.1 4.8 8.3a4.8 4.8 0 1 1-9.6 0c0-2.2 1.7-4.8 4.8-8.3z"/><path d="M9.7 12.4c.2 1.6 1.2 2.6 2.7 2.9"/></svg>',
+    hair: '<svg ' + ICO_ATTR + '><path d="M4.8 7.2c2.5-2.1 5.2-2.1 7.2 0s4.7 2.1 7.2 0"/><path d="M4.8 12c2.5-2.1 5.2-2.1 7.2 0s4.7 2.1 7.2 0"/><path d="M4.8 16.8c2.5-2.1 5.2-2.1 7.2 0s4.7 2.1 7.2 0"/></svg>',
+    soul: '<svg ' + ICO_ATTR + '><path d="M15.4 4.1a7.7 7.7 0 1 0 4.2 12.7 6.2 6.2 0 0 1-4.2-12.7z"/><path d="M18.6 5.3l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+    money: '<svg ' + ICO_ATTR + '><circle cx="12" cy="12" r="7.6"/><path d="M12 8.4l2.7 3.6L12 15.6 9.3 12z"/></svg>',
+    write: '<svg ' + ICO_ATTR + '><path d="M12 3.4l5.7 5.7-6.5 9.5-2.7-2.7z"/><path d="M6.2 20.6l3.7-3.7"/><circle cx="12" cy="10.3" r="1.1"/></svg>'
+  };
+  function areaIcon(key, size) {
+    var w = el('span', { class: 'lh-ico' + (size ? ' lh-ico-' + size : '') });
+    w.innerHTML = AREA_ICONS[key] || AREA_ICONS.man;
+    return w;
+  }
+  function artBand(glyph, mark, cls) {
+    var band = el('div', { class: 'lh-art' + (cls ? ' ' + cls : '') });
+    if (mark) add(band, el('span', { class: 'lh-art-mark', text: mark }));
+    add(band, el('span', { class: 'lh-art-glyph', text: glyph || '\u2726' }));
+    return band;
+  }
+  function withArt(node, glyph, mark, cls) {
+    node.insertBefore(artBand(glyph, mark, cls), node.firstChild);
+    return node;
+  }
+
+  /* ---- home card order & visibility, saved on her device ---- */
+  var HOME_DEFAULT = ['summary', 'daily', 'quick', 'month', 'goals', 'up', 'note'];
+  var CARD_NAMES = { summary: '\u0646\u0638\u0631\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', daily: '\u0643\u0627\u0631\u062a \u0627\u0644\u064a\u0648\u0645', quick: '\u0642\u0648\u0627\u0626\u0645', month: '\u0627\u0644\u0634\u0647\u0631', goals: '\u0623\u0647\u062f\u0627\u0641\u064a', up: '\u0642\u0631\u064a\u0628', note: '\u0645\u0644\u0627\u062d\u0638\u0629' };
+  function homeOrder(ids) {
+    var stored = (S.settings.homeOrder || []).filter(function (x) { return ids.indexOf(x) >= 0; });
+    ids.forEach(function (x) { if (stored.indexOf(x) < 0) stored.push(x); });
+    return stored;
+  }
+  function moveHomeCard(id, dir) {
+    var ids = homeOrder(HOME_DEFAULT);
+    var i = ids.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    ids[i] = ids[j]; ids[j] = id;
+    S.settings.homeOrder = ids; save(); draw();
+  }
+  function hideHomeCard(id) {
+    var h = (S.settings.homeHidden || []).slice();
+    if (h.indexOf(id) < 0) h.push(id);
+    S.settings.homeHidden = h; save(); draw();
+  }
+  function showHomeCard(id) {
+    S.settings.homeHidden = (S.settings.homeHidden || []).filter(function (x) { return x !== id; });
+    save(); draw();
+  }
+  function resetHome() {
+    delete S.settings.homeOrder; delete S.settings.homeHidden; save(); draw();
+  }
+  function homeCardShell(c) {
+    var box = el('div', { class: 'lh-home-card' });
+    add(box, c.node);
+    var open = !!EXPANDED['bar-' + c.id];
+    var bar = el('div', { class: 'lh-card-bar' + (open ? ' open' : '') });
+    var ctrl = el('div', { class: 'lh-bar-ctrl' });
+    add(ctrl, el('button', { class: 'lh-bar-btn', type: 'button', 'aria-label': '\u0641\u0648\u0642', onclick: function () { moveHomeCard(c.id, -1); } }, '\u2191 \u0641\u0648\u0642'));
+    add(ctrl, el('button', { class: 'lh-bar-btn', type: 'button', 'aria-label': '\u062a\u062d\u062a', onclick: function () { moveHomeCard(c.id, 1); } }, '\u2193 \u062a\u062d\u062a'));
+    add(ctrl, el('button', { class: 'lh-bar-btn', type: 'button', onclick: function () { hideHomeCard(c.id); } }, '\u0625\u062e\u0641\u0627\u0621'));
+    add(bar, ctrl);
+    add(bar, el('button', {
+      class: 'lh-bar-toggle', type: 'button', 'aria-label': '\u062e\u064a\u0627\u0631\u0627\u062a \u0627\u0644\u0643\u0627\u0631\u062a',
+      onclick: function () { EXPANDED['bar-' + c.id] = !open; draw(); }
+    }, '\u22ef'));
+    add(box, bar);
+    return box;
+  }
+
+  /* ---- the daily card ---- */
+  var DAILY_LINES = [
+    '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629 \u0645\u0634 \u0645\u062d\u062a\u0627\u062c\u0629 \u062a\u0639\u0645\u0644\u064a \u0643\u0644 \u062d\u0627\u062c\u0629. \u062d\u0627\u062c\u0629 \u0648\u0627\u062d\u062f\u0629 \u0643\u0641\u0627\u064a\u0629.'
+  ];
+  DAILY_LINES = [
+    'النهاردة مش محتاجة تعملي كل حاجة. حاجة واحدة كفاية.',
+    'اليوم اللي فيه راحة، هو كمان جزء من الشغل.',
+    'ابدئي بالحاجة اللي بتحبيها، قبل أي حاجة تانية.',
+    'خطوة صغيرة أحسن من خطة كبيرة مركونة.',
+    'إنتي بتتقدّمي حتى في الأيام اللي مش باينة.',
+    'بلاش مقارنة. كل واحدة بتمشي بسرعتها.',
+    'اختاري حاجة واحدة، وخلّصيها النهاردة.',
+    'اللي فات مش محتاج يتصلّح، محتاج يتساب.',
+    'خدي نفس عميق، وابدئي من المكان اللي إنتي فيه.',
+    'حتى ٥ دقايق اهتمام بيفرقوا.',
+    'مفيش يوم مثالي، فيه يوم كفاية.',
+    'اللي بتكتبيه بيتحقق باللي بتعملينه عليه.',
+    'افتكري ليه بدأتي، مش بس إنتي فين دلوقتي.',
+    'الراحة جزء من الخطة، مش استثناء منها.'
+  ];
+  function dailyLine(k) {
+    var n = Math.floor((parseKey(k) - parseKey('2026-01-01')) / 86400000);
+    var i = ((n % DAILY_LINES.length) + DAILY_LINES.length) % DAILY_LINES.length;
+    return DAILY_LINES[i];
+  }
+  function viewDailyCard() {
+    var t = today();
+    var c = el('section', { class: 'lh-card' });
+    withArt(c, '\u2600', '', 'lh-art-thin');
+    add(c, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' }));
+    add(c, el('p', { class: 'lh-daily-line', text: dailyLine(t) }));
+    var on = isOn(t, 'man', 'thank');
+    var act = el('div', { class: 'lh-daily-act' });
+    add(act, el('button', {
+      class: 'lh-daily-btn' + (on ? ' on' : ''), type: 'button',
+      onclick: function () { toggle(t, 'man', 'thank'); }
+    }, on ? '\u2713 \u0634\u0643\u0631\u062a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' : '\u0634\u0643\u0631\u062a \u0639\u0644\u0649 \u062d\u0627\u062c\u0629'));
+    add(act, el('span', { class: 'lh-daily-note', text: on ? '\u0627\u062a\u0633\u062c\u0644\u062a \u0641\u064a \u0645\u0627\u0646\u064a\u0641\u0633\u062a' : '\u062f\u0648\u0633\u0629 \u0648\u0627\u062d\u062f\u0629' }));
+    add(c, act);
+    return c;
+  }
+
   function card(title, hint, eyebrow) {
     var c = el('section', { class: 'lh-card' });
     if (eyebrow) add(c, el('span', { class: 'lh-eyebrow', text: eyebrow }));
@@ -582,6 +696,8 @@
   function viewHome() {
     var t = today(), d = daySafe(t);
     var wrap = el('div');
+    var cards = [];
+    function put(id, node) { cards.push({ id: id, node: node }); }
     var p = dayPctOf(t);
     var days7 = lastNDays(7), days30 = lastNDays(30), mp = monthPrefix(t);
     var mDays = days30.filter(function (k) { return inMonth(k, mp); });
@@ -616,7 +732,7 @@
       var ap = areaPctOf(t, a);
       var dot = el('button', { class: 'lh-dot', type: 'button', onclick: function () { go(a.key); } });
       var hd = el('div', { class: 'lh-dot-head' });
-      add(hd, el('span', { class: 'lh-dot-glyph', text: a.glyph }));
+      add(hd, areaIcon(a.key, 'sm'));
       add(hd, el('span', { class: 'lh-dot-label', text: a.name }));
       add(hd, el('span', { class: 'lh-dot-value', text: ap + '%' }));
       add(dot, hd);
@@ -654,13 +770,14 @@
     add(batWrap, el('span', { class: 'lh-field-label', text: 'طاقتي النهاردة' }));
     add(batWrap, batRow);
     add(sum0, batWrap);
-    add(wrap, sum0);
+    put('summary', withArt(sum0, '\u2726'));
+    put('daily', viewDailyCard());
 
     /* ---- quick links to the list screens ---- */
     var ql = el('section', { class: 'lh-card' });
     add(ql, el('span', { class: 'lh-eyebrow', text: 'قوائم' }));
     add(ql, el('h3', { class: 'lh-card-title', text: 'حاجات ليها شاشة لوحدها' }));
-    add(ql, el('p', { class: 'lh-card-hint', text: 'من هنا أو من الشريط اللي فوق.' }));
+    add(ql, el('p', { class: 'lh-card-hint', text: 'أرقام ملائكية وسبلمينال وسوبراليمينال بقوا جوه مانيفست كمان، وأي واحدة منهم من هنا على طول.' }));
     var qgrid = el('div', { class: 'lh-quick' });
     [
       ['sub', '♪', 'سبلمينال', Math.round(listenMinutes(LISTEN.sub, days7)) + ' د الأسبوع'],
@@ -677,7 +794,7 @@
       add(qgrid, b);
     });
     add(ql, qgrid);
-    add(wrap, ql);
+    put('quick', withArt(ql, '\u25d0', '', 'lh-art-thin'));
 
     if (S.meta.request) {
       var q = el('p', { class: 'lh-request-line' });
@@ -705,7 +822,7 @@
     add(lg0, el('i', { style: 'background:var(--bloom-3)' }), el('span', { text: 'كامل' }));
     add(mc, lg0);
     add(mc, el('p', { class: 'lh-card-hint', text: 'أطول سلسلة أيام: ' + seqDays(function (k) { return dayPctOf(k) > 0; }) + ' يوم.' }));
-    add(wrap, mc);
+    put('month', withArt(mc, '\u263e', '', 'lh-art-thin'));
 
     /* ---- goals ---- */
     var gc = el('section', { class: 'lh-card' });
@@ -721,7 +838,7 @@
       ['تسبيح', dayNum(t, 'tasbeeh'), num(S.settings.tasbeehGoal) || 100, 'تسبيحة'],
       ['مذاكرة', dayNum(t, 'study'), round1(num(S.settings.studyGoal) / 7), 'ساعة']
     ].forEach(function (g) { add(gc, goalLine(g[0], g[1], g[2], g[3])); });
-    add(wrap, gc);
+    put('goals', withArt(gc, '\u274b', '', 'lh-art-thin'));
 
     /* ---- coming up ---- */
     var items = [];
@@ -766,7 +883,31 @@
         add(ul0, li);
       });
       add(upc, ul0);
-      add(wrap, upc);
+      put('up', withArt(upc, '\u2727', '', 'lh-art-thin'));
+    }
+
+    /* her order, her hidden cards */
+    var byId = {};
+    cards.forEach(function (c) { byId[c.id] = c; });
+    var hidden = S.settings.homeHidden || [];
+    homeOrder(cards.map(function (c) { return c.id; })).forEach(function (id) {
+      if (hidden.indexOf(id) >= 0 || !byId[id]) return;
+      add(wrap, homeCardShell(byId[id]));
+    });
+    if (hidden.length) {
+      var hc = el('section', { class: 'lh-card lh-card-tight' });
+      add(hc, el('h3', { class: 'lh-card-title', text: 'كروت مخفية' }));
+      add(hc, el('p', { class: 'lh-card-hint', text: 'تقدري ترجّعي أي كارت، أو ترجّعي الترتيب الأصلي كله.' }));
+      var rs = el('div', { class: 'lh-restore' });
+      hidden.forEach(function (id) {
+        if (!byId[id]) return;
+        add(rs, el('button', { class: 'lh-restore-btn', type: 'button', onclick: function () { showHomeCard(id); } }, '\u0631\u062c\u0651\u0639\u064a ' + (CARD_NAMES[id] || id)));
+      });
+      add(rs, el('button', { class: 'lh-restore-btn', type: 'button', onclick: function () { resetHome(); } }, '\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0623\u0635\u0644\u064a'));
+      add(hc, rs);
+      add(wrap, hc);
+    } else {
+      add(wrap, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: '\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0643\u0631\u0648\u062a: \u062f\u0648\u0633\u064a \u22ef \u062a\u062d\u062a \u0623\u064a \u0643\u0627\u0631\u062a \u0639\u0634\u0627\u0646 \u062a\u0637\u0644\u0639\u064a\u0647 \u0641\u0648\u0642 \u0623\u0648 \u062a\u062e\u0641\u064a\u0647.' }));
     }
 
     add(wrap, el('h2', { class: 'lh-section-title', text: 'تسجيل النهاردة' }));
@@ -776,7 +917,7 @@
     AREAS.forEach(function (a) {
       var c = el('section', { class: 'lh-card lh-area-card' });
       var hd = el('div', { class: 'lh-area-head' });
-      add(hd, el('span', { class: 'lh-glyph', text: a.glyph }));
+      add(hd, areaIcon(a.key));
       add(hd, el('button', { class: 'lh-area-name', type: 'button', onclick: function () { go(a.key); } }, a.name));
       var done = areaDone(t, a), total = checkList(a).length;
       add(hd, el('span', { class: 'lh-count' + (done === total ? ' lh-count-full' : ''), text: done + '/' + total }));
@@ -805,7 +946,7 @@
     inp.addEventListener('input', function () { day(t).note = inp.value; save(); });
     add(nb, inp);
     add(nc, nb);
-    add(wrap, nc);
+    put('note', withArt(nc, '\u270e', '', 'lh-art-thin'));
     return wrap;
   }
 
@@ -844,7 +985,10 @@
     var wrap = el('div');
     var hd = el('div', { class: 'lh-view-head' });
     var left = el('div');
-    add(left, el('span', { class: 'lh-eyebrow', text: a.glyph + ' ' + a.name }));
+    var vh = el('div', { class: 'lh-view-head-ico' });
+    add(vh, areaIcon(a.key, 'lg'));
+    add(vh, el('span', { class: 'lh-eyebrow', text: a.name }));
+    add(left, vh);
     add(left, el('h2', { class: 'lh-view-title', text: 'النهاردة في ' + a.name }));
     add(left, el('p', { class: 'lh-view-line', text: a.line }));
     add(hd, left);
@@ -854,6 +998,7 @@
     add(sc, el('span', { class: 'lh-view-done', text: done + ' من ' + total }));
     add(hd, sc);
     add(wrap, hd);
+    if (a.key === 'man') add(wrap, manInnerCard());
 
     /* today card */
     var todayCard = el('section', { class: 'lh-card' });
@@ -2896,6 +3041,38 @@
     return wrap;
   }
 
+  function backToMan() {
+    var row = el('div', { class: 'lh-pills' });
+    add(row, el('button', { class: 'lh-pill lh-pill-soft', type: 'button', onclick: function () { go('man'); } },
+      '\u2192 \u0631\u062c\u0648\u0639\u064a \u0644\u0645\u0627\u0646\u064a\u0641\u0633\u062a'));
+    return row;
+  }
+
+  /* the way in, from the top of manifestation */
+  function manInnerCard() {
+    var days7 = lastNDays(7);
+    var c = el('section', { class: 'lh-card' });
+    withArt(c, '\u2726', '', 'lh-art-thin');
+    add(c, el('span', { class: 'lh-eyebrow', text: '\u062c\u0648\u0651\u0647 \u0627\u0644\u0645\u0627\u0646\u064a\u0641\u0633\u062a' }));
+    add(c, el('h3', { class: 'lh-card-title', text: 'السماع والأرقام' }));
+    add(c, el('p', { class: 'lh-card-hint', text: 'تلات شاشات جوه المانيفست: أرقامك المتكررة، وسماع السبلمينال، وسماع السوبراليمينال.' }));
+    var g = el('div', { class: 'lh-inner-grid' });
+    [
+      ['angel', '\u2727', 'أرقام ملائكية', S.angelLog.length ? S.angelLog.length + ' \u0645\u0631\u0629 \u0645\u0633\u062c\u0644\u0629' : '\u0644\u0633\u0647 \u0645\u0641\u064a\u0634'],
+      ['sub', '\u266a', 'سبلمينال', Math.round(listenMinutes(LISTEN.sub, days7)) + ' \u062f \u0627\u0644\u0623\u0633\u0628\u0648\u0639'],
+      ['supra', '\ud83d\udde3', 'سوبراليمينال', Math.round(listenMinutes(LISTEN.supra, days7)) + ' \u062f \u0627\u0644\u0623\u0633\u0628\u0648\u0639']
+    ].forEach(function (x) {
+      var b = el('button', { class: 'lh-inner-btn', type: 'button', onclick: function () { go(x[0]); } });
+      add(b, el('span', { class: 'lh-inner-glyph', text: x[1] }));
+      add(b, el('span', { class: 'lh-inner-name', text: x[2] }));
+      add(b, el('span', { class: 'lh-inner-meta', text: x[3] }));
+      add(b, el('span', { class: 'lh-inner-go', text: '\u2190' }));
+      add(g, b);
+    });
+    add(c, g);
+    return c;
+  }
+
   /* ============================ angel numbers ============================ */
   var ANGEL_BASE = [
     ['111', 'بداية جديدة. القراءة الشائعة إنها بتلفت نظرك لأفكارك دلوقتي، فخلي بالك إنتي مركزة على إيه.'],
@@ -2909,6 +3086,25 @@
     ['999', 'ختام دورة. بتتقرا كإن حاجة بتخلص عشان تبدأ حاجة تانية.'],
     ['1111', 'بوابة وبداية كبيرة. بتتقرا كتأكيد على نيتك، خصوصًا لو كنتي بتفكري في حاجة مهمة.']
   ];
+
+  var AR_DIG = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  var FA_DIG = '\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9';
+  function toLatinDigits(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(AR_DIG.indexOf(c)); })
+      .replace(/[\u06f0-\u06f9]/g, function (c) { return String(FA_DIG.indexOf(c)); });
+  }
+  /* a clock time stays a clock time: 11:22 is its own number, not 1122 */
+  function angelKey(raw) {
+    var t = toLatinDigits(raw).trim();
+    var m = t.match(/(\d{1,2})\s*[:.\u066b\u060c]\s*(\d{1,2})/);
+    if (m) {
+      var mm = m[2].length === 1 ? '0' + m[2] : m[2];
+      return m[1] + ':' + mm;
+    }
+    return t.replace(/[^0-9]/g, '');
+  }
+  function isClockKey(k) { return String(k).indexOf(':') >= 0; }
 
   function angelMap() {
     var m = {};
@@ -2934,6 +3130,8 @@
     return Object.keys(seen).length;
   }
   function logAngel(num) {
+    num = angelKey(num);
+    if (!num) return;
     S.angelLog.unshift({ id: uid(), num: String(num), date: today() });
     if (S.angelLog.length > 1200) S.angelLog.length = 1200;
     save(); draw();
@@ -2958,6 +3156,7 @@
     add(sc, el('span', { class: 'lh-view-done', text: 'مرة سجلتي' }));
     add(hd, sc);
     add(wrap, hd);
+    add(wrap, backToMan());
 
     /* quick tap */
     var quick = el('section', { class: 'lh-card' });
@@ -2976,6 +3175,22 @@
       add(grid, btn);
     });
     add(quick, grid);
+    add(quick, el('p', { class: 'lh-card-hint', style: 'margin-top:13px', text: 'شوفتيها على الساعة؟ الساعة بتتسجل زي ما هي (11:22) وبتتحسب لوحدها، مش 1122.' }));
+    var clocks = el('div', { class: 'lh-pills' });
+    ['11:11', '12:12', '10:10', '22:22', '11:22', '12:34', '23:23', '00:00'].forEach(function (ck) {
+      var on = angelDayTotal(ck, t);
+      add(clocks, el('button', {
+        class: 'lh-pill' + (on ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () { logAngel(ck); }
+      }, '\u231a ' + ck));
+    });
+    add(quick, clocks);
+    add(quick, addForm({
+      fields: [{ key: 'num', type: 'text', ph: 'أو اكتبي رقم: 1010 أو 11:22' }],
+      required: 'num',
+      addLabel: 'سجلي',
+      add: function (v) { var n = angelKey(v.num); if (n) logAngel(n); }
+    }));
     add(wrap, quick);
 
     /* stats */
@@ -3017,16 +3232,16 @@
       add(head, m);
       add(head, el('button', { class: 'lh-step', type: 'button', 'aria-label': 'سجلي', onclick: function () { logAngel(n); } }, '+'));
       add(row, head);
-      add(row, el('p', { class: 'lh-angel-mean', text: map[n] || 'اكتبي إنتي قراءتك للرقم ده.' }));
+      add(row, el('p', { class: 'lh-angel-mean', text: map[n] || (isClockKey(n) ? 'الساعة دي متسجلة لوحدها. لو ليها قراءة عندك، ضيفيها تحت.' : 'اكتبي إنتي قراءتك للرقم ده.') }));
       add(mc, row);
     });
     var mb = moreBtn('angels', order.length, 6); if (mb) add(mc, mb);
     add(mc, addForm({
-      fields: [{ key: 'num', type: 'text', ph: 'رقم جديد، مثل 1010' }, { key: 'mean', type: 'text', ph: 'قراءته عندك' }],
+      fields: [{ key: 'num', type: 'text', ph: 'رقم جديد، مثل 1010 أو 11:22' }, { key: 'mean', type: 'text', ph: 'قراءته عندك' }],
       required: 'num',
       addLabel: 'ضيفي',
       add: function (v) {
-        var n = String(v.num).replace(/[^0-9]/g, '');
+        var n = angelKey(v.num);
         if (!n) return;
         S.angelDefs[n] = v.mean.trim() || (angelMap()[n] || '');
         save(); draw();
@@ -3113,6 +3328,8 @@
     add(sc, el('span', { class: 'lh-view-done', text: 'دقايق الأسبوع' }));
     add(hd, sc);
     add(wrap, hd);
+
+    add(wrap, backToMan());
 
     /* cross link to the other one */
     var xl = el('div', { class: 'lh-pills' });
@@ -3346,7 +3563,6 @@
 
   /* ============================ shell ============================ */
   var NAV = [{ key: 'home', name: 'الرئيسية' }]
-    .concat([{ key: 'sub', name: 'سبلمينال' }, { key: 'supra', name: 'سوبراليمينال' }, { key: 'angel', name: 'أرقام ملائكية' }])
     .concat(AREAS.map(function (a) { return { key: a.key, name: a.name }; }))
     .concat([{ key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
 
