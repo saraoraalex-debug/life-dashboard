@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v60';
+var APP_VERSION = 'v61';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -719,6 +719,209 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   }
 
   /* ============================ home ============================ */
+  /* ============================ مزاج النهاردة: ١٤ وش ============================ */
+  var MOODS14 = [
+    { id: 'happy', ar: 'مبسوطة', en: 'happy', c: '#F8C6CC', sh: 'heart' },
+    { id: 'flutter', ar: 'القلب بيدق', en: 'flutter', c: '#FBE28B', sh: 'wide' },
+    { id: 'pleasure', ar: 'متلذذة', en: 'pleasure', c: '#F58FB2', sh: 'round' },
+    { id: 'peaceful', ar: 'هادية', en: 'peaceful', c: '#A9CBA9', sh: 'ghost' },
+    { id: 'normal', ar: 'عادي', en: 'normal', c: '#C9DEDC', sh: 'round' },
+    { id: 'tired', ar: 'تعبانة', en: 'tired', c: '#DFDED6', sh: 'wide' },
+    { id: 'sad', ar: 'حزينة', en: 'sad', c: '#8AA6DC', sh: 'oval' },
+    { id: 'anxiety', ar: 'قلقانة', en: 'anxiety', c: '#B7A3DC', sh: 'round' },
+    { id: 'anger', ar: 'متنرفزة', en: 'anger', c: '#E0676D', sh: 'spiky' },
+    { id: 'disappointed', ar: 'محبطة', en: 'disappointed', c: '#F5E6A9', sh: 'scallop' },
+    { id: 'stress', ar: 'مجهدة', en: 'stress', c: '#E88A80', sh: 'bear' },
+    { id: 'sleepy', ar: 'نعسانة', en: 'sleepy', c: '#A8C4E0', sh: 'oval' },
+    { id: 'surprised', ar: 'متفاجئة', en: 'surprised', c: '#F7BFA0', sh: 'round' },
+    { id: 'numbness', ar: 'مش حاسة', en: 'numbness', c: '#D8C3DE', sh: 'bean' }
+  ];
+  var MOOD_SHAPE = {
+    round: 'M50 12 C72 12 88 28 88 50 C88 72 72 88 50 88 C28 88 12 72 12 50 C12 28 28 12 50 12 Z',
+    wide: 'M50 22 C74 22 92 33 92 50 C92 68 74 82 50 82 C26 82 8 68 8 50 C8 33 26 22 50 22 Z',
+    oval: 'M50 10 C69 10 84 28 84 50 C84 72 69 90 50 90 C31 90 16 72 16 50 C16 28 31 10 50 10 Z',
+    heart: 'M50 88 C24 70 12 54 12 38 C12 22 24 12 36 12 C44 12 48 17 50 22 C52 17 56 12 64 12 C76 12 88 22 88 38 C88 54 76 70 50 88 Z',
+    ghost: 'M50 12 C72 12 88 30 88 56 L88 78 C84 88 76 86 72 78 C68 70 60 70 56 78 C52 86 48 86 44 78 C40 70 32 70 28 78 C24 86 16 88 12 78 L12 56 C12 30 28 12 50 12 Z',
+    scallop: 'M50 12 C72 12 88 26 88 50 C88 66 80 74 72 78 C68 86 60 86 56 78 C52 70 48 70 44 78 C40 86 32 86 28 78 C20 74 12 66 12 50 C12 26 28 12 50 12 Z',
+    spiky: 'M14 58 C10 34 22 18 32 14 L40 28 L50 10 L60 28 L68 14 C78 18 90 34 86 58 C82 80 66 88 50 88 C34 88 18 80 14 58 Z',
+    bear: 'M50 18 C74 18 88 34 88 56 C88 78 72 88 50 88 C28 88 12 78 12 56 C12 34 26 18 50 18 Z',
+    bean: 'M12 58 C12 38 22 30 32 30 C38 30 42 22 50 22 C58 22 62 30 68 30 C78 30 88 38 88 58 C88 76 72 86 50 86 C28 86 12 76 12 58 Z'
+  };
+  var OLD_MOOD = { '😄': 'happy', '🙂': 'pleasure', '😐': 'normal', '😔': 'sad', '😤': 'anger', '😴': 'sleepy' };
+  function moodId(v) { if (!v) return ''; return OLD_MOOD[v] || v; }
+  function moodMeta(id) {
+    for (var i = 0; i < MOODS14.length; i++) if (MOODS14[i].id === id) return MOODS14[i];
+    return null;
+  }
+  function moodColor(id) { var m = moodMeta(id); return m ? m.c : ''; }
+  function moodFace(id, size) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var m = moodMeta(id) || { c: '#EFE2D6', sh: 'round', id: '' };
+    var sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('viewBox', '0 0 100 100');
+    sv.setAttribute('class', 'lh-face lh-face-' + (m.id || 'none'));
+    sv.setAttribute('width', String(size || 44));
+    sv.setAttribute('height', String(size || 44));
+    sv.setAttribute('aria-hidden', 'true');
+    function mk(tag, attrs) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      sv.appendChild(n);
+      return n;
+    }
+    if (m.sh === 'bear') {
+      mk('circle', { cx: 26, cy: 20, r: 11, fill: m.c });
+      mk('circle', { cx: 74, cy: 20, r: 11, fill: m.c });
+    }
+    mk('path', { d: MOOD_SHAPE[m.sh] || MOOD_SHAPE.round, fill: m.c });
+    var INK = '#3D3237';
+    function ln(d) { mk('path', { d: d, fill: 'none', stroke: INK, 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); }
+    function dot(cx, cy, r) { mk('circle', { cx: cx, cy: cy, r: r, fill: INK }); }
+    function o(cx, cy, rx, ry) { mk('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: 'none', stroke: INK, 'stroke-width': 3 }); }
+    var id2 = m.id;
+    if (id2 === 'happy') { ln('M30 44 L40 50 L30 56'); ln('M70 44 L60 50 L70 56'); ln('M42 62 Q50 70 58 62'); }
+    else if (id2 === 'flutter') { ln('M31 44 L41 50 L31 56'); ln('M69 44 L59 50 L69 56'); ln('M45 64 Q50 68 55 64'); }
+    else if (id2 === 'pleasure') { ln('M30 52 Q37 44 44 52'); ln('M56 52 Q63 44 70 52'); ln('M40 62 Q50 72 60 62'); }
+    else if (id2 === 'peaceful') { ln('M30 52 Q37 45 44 52'); ln('M56 52 Q63 45 70 52'); ln('M43 63 Q50 69 57 63'); }
+    else if (id2 === 'normal') { dot(34, 48, 3.4); dot(66, 48, 3.4); ln('M42 64 L58 64'); }
+    else if (id2 === 'tired') { ln('M28 48 L42 52'); ln('M72 48 L58 52'); ln('M40 66 L60 66'); }
+    else if (id2 === 'sad') { ln('M30 50 Q37 44 44 50'); ln('M56 50 Q63 44 70 50'); ln('M42 67 Q50 59 58 67'); }
+    else if (id2 === 'anxiety') { dot(35, 48, 3); dot(65, 48, 3); o(50, 65, 5, 4.2); }
+    else if (id2 === 'anger') { ln('M28 44 L42 50'); ln('M72 44 L58 50'); dot(36, 55, 3); dot(64, 55, 3); ln('M42 68 Q50 61 58 68'); }
+    else if (id2 === 'disappointed') { ln('M30 48 Q37 54 44 48'); ln('M56 48 Q63 54 70 48'); ln('M42 69 Q50 61 58 69'); }
+    else if (id2 === 'stress') {
+      ln('M40 47 A5 5 0 1 0 30 47 A3.4 3.4 0 1 1 35.6 47');
+      ln('M70 47 A5 5 0 1 0 60 47 A3.4 3.4 0 1 1 65.6 47');
+      mk('rect', { x: 38, y: 60, width: 24, height: 10, rx: 2.5, fill: 'none', stroke: INK, 'stroke-width': 2.6 });
+      ln('M44 60 L44 70'); ln('M50 60 L50 70'); ln('M56 60 L56 70');
+    }
+    else if (id2 === 'sleepy') { ln('M29 47 Q36 54 43 47'); ln('M57 47 Q64 54 71 47'); ln('M42 65 L58 65'); }
+    else if (id2 === 'surprised') { dot(34, 46, 4); dot(66, 46, 4); o(50, 65, 4.5, 5); }
+    else if (id2 === 'numbness') { dot(36, 50, 2.4); dot(64, 50, 2.4); ln('M44 63 L56 63'); }
+    return sv;
+  }
+  function moodGrid(cur, onPick) {
+    var g = el('div', { class: 'lh-moods14' });
+    MOODS14.forEach(function (m) {
+      var b = el('button', {
+        class: 'lh-mood14' + (cur === m.id ? ' on' : ''), type: 'button',
+        'aria-label': m.ar, title: m.ar + ' · ' + m.en,
+        onclick: function () { onPick(m.id); }
+      });
+      add(b, moodFace(m.id, 42));
+      add(b, el('span', { class: 'lh-mood14-ar', text: m.ar }));
+      add(b, el('span', { class: 'lh-mood14-en', text: m.en }));
+      add(g, b);
+    });
+    return g;
+  }
+  function moodHomeCard() {
+    diaryInit();
+    var t = today();
+    var ent = diaryEntry(t);
+    var cur = moodId(ent.mood);
+    var meta = moodMeta(cur);
+    var card = el('section', { class: 'lh-card lh-moodcard' });
+    add(card, el('span', { class: 'lh-eyebrow', text: 'مزاج النهاردة' }));
+    add(card, el('h3', { class: 'lh-card-title', text: meta ? 'النهاردة ' + meta.ar : 'إيه إحساسك دلوقتي؟' }));
+    add(card, el('p', { class: 'lh-card-hint', text: 'دوسي على وش واحد، بيتحفظ في يومياتي على طول.' }));
+    add(card, moodGrid(cur, function (id) {
+      var e2 = diaryEntry(today());
+      e2.mood = (moodId(e2.mood) === id ? '' : id);
+      save(); draw();
+    }));
+    if (cur) {
+      var row = el('div', { class: 'lh-moodcard-foot' });
+      add(row, el('button', { class: 'lh-pill', type: 'button', onclick: function () { go('journal'); } }, 'افتحي يومياتي'));
+      add(row, el('button', {
+        class: 'lh-pill', type: 'button',
+        onclick: function () { var e3 = diaryEntry(today()); e3.mood = ''; save(); draw(); }
+      }, 'امسحي'));
+      add(card, row);
+    }
+    return card;
+  }
+  function moodKey(y, m, d) { return y + '-' + (m < 9 ? '0' : '') + (m + 1) + '-' + (d < 10 ? '0' : '') + d; }
+  function moodYearView() {
+    diaryInit();
+    var t = today();
+    var thisY = parseKey(t).getFullYear(), thisM = parseKey(t).getMonth();
+    if (!S.diaryYear) S.diaryYear = thisY;
+    var y = S.diaryYear;
+    var card = el('section', { class: 'lh-card lh-yearview' });
+    var head = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: 'السنة كلها' }));
+    add(left, el('h3', { class: 'lh-card-title', text: 'سنة ' + y + ' بالألوان' }));
+    add(head, left);
+    var nav = el('div', { class: 'lh-yearnav' });
+    add(nav, el('button', {
+      class: 'lh-yearnav-btn', type: 'button', 'aria-label': 'السنة اللي قبل', onclick: function () { S.diaryYear = y - 1; save(); draw(); }
+    }, '‹'));
+    add(nav, el('span', { class: 'lh-yearnav-y', text: String(y) }));
+    add(nav, el('button', {
+      class: 'lh-yearnav-btn', type: 'button', 'aria-label': 'السنة اللي بعد', onclick: function () { S.diaryYear = y + 1; save(); draw(); }
+    }, '›'));
+    add(head, nav);
+    add(card, head);
+
+    var lg = el('div', { class: 'lh-legend' });
+    MOODS14.forEach(function (m) {
+      var it = el('div', { class: 'lh-legend-item' });
+      add(it, moodFace(m.id, 26));
+      add(it, el('span', { class: 'lh-legend-ar', text: m.ar }));
+      add(it, el('span', { class: 'lh-legend-en', text: m.en }));
+      add(lg, it);
+    });
+    add(card, lg);
+
+    var total = 0, best = { k: '', n: 0 };
+    var byMood = {};
+    for (var m = 0; m < 12; m++) {
+      var dim = new Date(y, m + 1, 0).getDate();
+      var block = el('div', { class: 'lh-yblock' + (y === thisY && m === thisM ? ' now' : '') });
+      var bhead = el('div', { class: 'lh-yblock-head' });
+      add(bhead, el('span', { class: 'lh-yblock-name', text: AR_MONTHS[m] }));
+      var cnt = 0;
+      var mrow = el('div', { class: 'lh-mgrid' });
+      ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'].forEach(function (w) {
+        add(mrow, el('span', { class: 'lh-mgrid-dow', text: w }));
+      });
+      var off = (new Date(y, m, 1).getDay() + 1) % 7;
+      for (var e = 0; e < off; e++) add(mrow, el('span', { class: 'lh-mgrid-pad' }));
+      for (var dd = 1; dd <= dim; dd++) {
+        (function (day) {
+          var k = moodKey(y, m, day);
+          var rec = S.diary[k];
+          var mid = rec ? moodId(rec.mood) : '';
+          var col = moodColor(mid);
+          var isToday = k === t;
+          var future = k > t;
+          if (mid) { cnt++; total++; byMood[mid] = (byMood[mid] || 0) + 1; }
+          var cell = el('button', {
+            class: 'lh-mgrid-day' + (col ? ' has' : '') + (isToday ? ' now' : '') + (future ? ' fut' : ''), type: 'button',
+            style: col ? 'background:' + col + ';border-color:' + col : '',
+            'aria-label': String(day) + (mid ? ' · ' + ((moodMeta(mid) || {}).ar || '') : ''),
+            onclick: function () { S.diarySel = k; draw(); window.scrollTo(0, 0); }
+          });
+          add(cell, el('span', { class: 'lh-mgrid-num', text: String(day) }));
+          add(mrow, cell);
+        })(dd);
+      }
+      add(bhead, el('span', { class: 'lh-yblock-count', text: cnt ? cnt + ' يوم' : '—' }));
+      add(block, bhead);
+      add(block, mrow);
+      add(card, block);
+      if (cnt > best.n) best = { k: AR_MONTHS[m], n: cnt };
+    }
+    var topMood = Object.keys(byMood).sort(function (a, b) { return byMood[b] - byMood[a]; })[0];
+    var hint = total
+      ? total + ' يوم متلوّن في ' + y + (best.k ? ' · أكتر شهر ' + best.k + ' (' + best.n + ')' : '') + (topMood ? ' · غالب مزاجك ' + (moodMeta(topMood) || {}).ar : '')
+      : 'كل المربعات فاضية لحد دلوقتي. أول وش بتختاريه بيلوّن يومه.';
+    add(card, el('p', { class: 'lh-card-hint', text: hint }));
+    return card;
+  }
+
   function viewHome() {
     var t = today(), d = daySafe(t);
     var wrap = el('div');
@@ -797,6 +1000,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     add(batWrap, batRow);
     add(sum0, batWrap);
     put('summary', withArt(sum0, '\u2726'));
+    put('mood', moodHomeCard());
     put('daily', viewDailyCard());
     put('daytrack', dayTracker());
     put('habits', viewHabitsHome());
@@ -5807,8 +6011,117 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   }
 
   /* ============================ german tab ============================ */
+  /* ============================ دولينجو ============================ */
+  function duoBox() {
+    if (!S.duo || typeof S.duo !== 'object') S.duo = {};
+    var d = S.duo;
+    if (!d.days || typeof d.days !== 'object') d.days = {};
+    if (typeof d.xp !== 'number') d.xp = 0;
+    if (typeof d.league !== 'string') d.league = '';
+    if (typeof d.username !== 'string') d.username = '';
+    return d;
+  }
+  function duoStreak() {
+    var d = duoBox(), n = 0, t = today();
+    for (var i = 0; i < 400; i++) {
+      var k = addDays(t, -i);
+      if (d.days[k]) n++;
+      else if (i > 0) break;
+    }
+    return n;
+  }
+  function duoOwl(size) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('viewBox', '0 0 100 100');
+    sv.setAttribute('class', 'lh-duo-owl');
+    sv.setAttribute('width', String(size || 46));
+    sv.setAttribute('height', String(size || 46));
+    sv.setAttribute('aria-hidden', 'true');
+    function mk(tag, a) { var n = document.createElementNS(NS, tag); Object.keys(a).forEach(function (k) { n.setAttribute(k, a[k]); }); sv.appendChild(n); return n; }
+    mk('path', { d: 'M50 5 C75 5 90 24 90 49 C90 75 73 94 50 94 C27 94 10 75 10 49 C10 24 25 5 50 5 Z', fill: '#58CC02' });
+    mk('path', { d: 'M20 22 C24 14 32 12 36 16 C32 22 26 25 20 26 Z', fill: '#4CAD02' });
+    mk('path', { d: 'M80 22 C76 14 68 12 64 16 C68 22 74 25 80 26 Z', fill: '#4CAD02' });
+    mk('ellipse', { cx: 34, cy: 45, rx: 15.5, ry: 17.5, fill: '#FFFFFF' });
+    mk('ellipse', { cx: 66, cy: 45, rx: 15.5, ry: 17.5, fill: '#FFFFFF' });
+    mk('circle', { cx: 34, cy: 47, r: 7.2, fill: '#3C2A1A' });
+    mk('circle', { cx: 66, cy: 47, r: 7.2, fill: '#3C2A1A' });
+    mk('path', { d: 'M50 58 L61 68 L50 79 L39 68 Z', fill: '#FF9600' });
+    return sv;
+  }
+  function duoCard() {
+    var d = duoBox();
+    var t = today();
+    var st = duoStreak();
+    var card = el('section', { class: 'lh-card lh-duo' });
+    var top = el('div', { class: 'lh-duo-top' });
+    var idb = el('div', { class: 'lh-duo-id' });
+    add(idb, duoOwl(46));
+    var nm = el('div', { class: 'lh-duo-name' });
+    add(nm, el('span', { class: 'lh-eyebrow', text: 'دولينجو' }));
+    add(nm, el('b', { text: 'الألماني كل يوم' }));
+    add(nm, el('span', { class: 'lh-duo-sub', text: d.username ? '@' + d.username : 'لسه من غير حساب' }));
+    add(idb, nm);
+    add(top, idb);
+    var big = el('div', { class: 'lh-duo-streak' });
+    add(big, el('span', { class: 'lh-duo-flame', text: '🔥' }));
+    add(big, el('span', { class: 'lh-duo-num', text: String(st) }));
+    add(big, el('span', { class: 'lh-duo-unit', text: st === 1 ? 'يوم' : 'يوم' }));
+    add(top, big);
+    add(card, top);
+
+    var figs = el('div', { class: 'lh-duo-figs' });
+    add(figs, el('div', { class: 'lh-figure' }, el('span', { class: 'lh-figure-value', text: String(d.xp || 0) }), el('span', { class: 'lh-figure-label', text: 'XP' })));
+    add(figs, el('div', { class: 'lh-figure' }, el('span', { class: 'lh-figure-value', text: d.league || '—' }), el('span', { class: 'lh-figure-label', text: 'الدوري' })));
+    add(figs, el('div', { class: 'lh-figure' }, el('span', { class: 'lh-figure-value', text: String(Object.keys(d.days).length) }), el('span', { class: 'lh-figure-label', text: 'أيام اتعلمتي' })));
+    add(card, figs);
+
+    var row = el('div', { class: 'lh-duo-week' });
+    lastNDays(7).forEach(function (k) {
+      var on = !!d.days[k];
+      var b = el('button', {
+        class: 'lh-duo-day' + (on ? ' on' : '') + (k === t ? ' now' : ''), type: 'button',
+        'aria-label': longDate(k) + (on ? ' اتعلمتي' : ''),
+        onclick: function () { if (d.days[k]) delete d.days[k]; else d.days[k] = 1; save(); draw(); }
+      });
+      add(b, el('span', { class: 'lh-duo-dow', text: AR_DAYS[parseKey(k).getDay()].replace('ال', '').slice(0, 3) }));
+      add(b, el('span', { class: 'lh-duo-dot' }));
+      add(row, b);
+    });
+    add(card, row);
+    add(card, el('p', { class: 'lh-card-hint', text: 'دوسي على اليوم اللي اتعلمتي فيه، والستريك بيتحسب لوحده من الأيام اللي ورا بعض.' }));
+
+    var btns = el('div', { class: 'lh-duo-btns' });
+    add(btns, el('a', { class: 'lh-duo-open', href: 'https://www.duolingo.com/learn', target: '_blank', rel: 'noopener' }, 'افتح دولينجو'));
+    add(card, btns);
+
+    var form = el('div', { class: 'lh-two lh-duo-form' });
+    var f1 = el('div', { class: 'lh-field' });
+    add(f1, el('span', { class: 'lh-field-label', text: 'XP' }));
+    var i1 = el('input', { type: 'number', inputmode: 'numeric', placeholder: '0', value: d.xp ? String(d.xp) : '' });
+    i1.addEventListener('change', function () { d.xp = num(i1.value); save(); draw(); });
+    add(f1, i1);
+    add(form, f1);
+    var f2 = el('div', { class: 'lh-field' });
+    add(f2, el('span', { class: 'lh-field-label', text: 'الدوري' }));
+    var i2 = el('input', { type: 'text', placeholder: 'برونزي / فضي / دهبي', value: d.league || '' });
+    i2.addEventListener('change', function () { d.league = i2.value.trim(); save(); draw(); });
+    add(f2, i2);
+    add(form, f2);
+    add(card, form);
+    var f3 = el('div', { class: 'lh-field' });
+    add(f3, el('span', { class: 'lh-field-label', text: 'اسم حسابك على دولينجو' }));
+    var i3 = el('input', { type: 'text', placeholder: 'مثال: saraora', value: d.username || '', dir: 'ltr' });
+    i3.addEventListener('change', function () { d.username = i3.value.trim().replace(/^@/, ''); save(); draw(); });
+    add(f3, i3);
+    add(card, f3);
+    add(card, el('p', { class: 'lh-card-hint', text: d.username ? 'الحساب متسجل. أول ما الأرقام تتوصل بالبروفايل، الستريك والـXP هيتقروا منه بدل الإدخال اليدوي.' : 'الستريك والـXP هنا بإيدك دلوقتي. أول ما يبقى في اسم حساب، الكارت هيقرا من بروفايلك.' }));
+    return card;
+  }
+
   function viewGerman() {
     var wrap = el('div');
+    add(wrap, duoCard());
     add(wrap, germanCard());
     add(wrap, germanTracker());
     return wrap;
@@ -9196,7 +9509,6 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   }
 
   /* ============================ يومياتي ============================ */
-  var MOODS = [['😄', 'مبسوطة'], ['🙂', 'حلوة'], ['😐', 'عادي'], ['😔', 'وحشة'], ['😤', 'متضايقة'], ['😴', 'تعبانة']];
   var PROMPTS = [
     'إيه أحسن حاجة حصلت النهاردة؟',
     'إيه اللي شغل بالك أكتر من اللازم؟',
@@ -9264,25 +9576,26 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       });
       add(b, el('span', { class: 'lh-diary-dow', text: AR_DAYS[parseKey(k).getDay()].replace('ال', '').slice(0, 3) }));
       add(b, el('span', { class: 'lh-diary-num', text: String(parseKey(k).getDate()) }));
-      add(b, el('span', { class: 'lh-diary-mood', text: (e && e.mood) || (diaryFilled(k) ? '·' : '') }));
+      var mid = e ? moodId(e.mood) : '';
+      var mspan = el('span', { class: 'lh-diary-mood' });
+      if (mid) add(mspan, moodFace(mid, 22));
+      else if (diaryFilled(k)) add(mspan, el('span', { class: 'lh-diary-dot', text: '·' }));
+      add(b, mspan);
       add(row, b);
     });
     add(strip, row);
-    add(strip, el('p', { class: 'lh-card-hint', text: 'النقطة تحت اليوم معناها إنك كتبتي فيه.' }));
+    add(strip, el('p', { class: 'lh-card-hint', text: 'الوش الصغير تحت اليوم هو المزاج اللي اخترتيه. النقطة معناها إنك كتبتي.' }));
     add(wrap, strip);
 
     var ent = diaryEntry(sel);
     var card = el('section', { class: 'lh-card' });
     add(card, el('span', { class: 'lh-eyebrow', text: sel === t ? 'النهاردة' : 'يوم محفوظ' }));
     add(card, el('h3', { class: 'lh-card-title', text: longDate(sel) }));
-    var moods = el('div', { class: 'lh-moods' });
-    MOODS.forEach(function (m) {
-      add(moods, el('button', {
-        class: 'lh-mood' + (ent.mood === m[0] ? ' on' : ''), type: 'button', 'aria-label': m[1], title: m[1],
-        onclick: function () { ent.mood = (ent.mood === m[0] ? '' : m[0]); save(); draw(); }
-      }, m[0]));
-    });
-    add(card, moods);
+    add(card, el('span', { class: 'lh-field-label', text: 'مزاج اليوم' }));
+    add(card, moodGrid(moodId(ent.mood), function (id) {
+      ent.mood = (moodId(ent.mood) === id ? '' : id);
+      save(); draw();
+    }));
 
     var lf = el('div', { class: 'lh-field' });
     add(lf, el('span', { class: 'lh-field-label', text: 'إيه اللي حصل النهاردة' }));
@@ -9306,6 +9619,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     add(tf, saved);
     add(card, tf);
     add(wrap, card);
+    add(wrap, moodYearView());
 
     var past = el('section', { class: 'lh-card' });
     add(past, el('span', { class: 'lh-eyebrow', text: 'اللي كتبتيه قبل كده' }));
@@ -9317,7 +9631,13 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       var item = el('div', { class: 'lh-diary-item' });
       var top = el('div', { class: 'lh-diary-itop' });
       add(top, el('b', { text: longDate(k) }));
-      if (e.mood) add(top, el('span', { class: 'lh-diary-imood', text: e.mood }));
+      if (moodId(e.mood)) {
+        var mm = moodMeta(moodId(e.mood));
+        var ms = el('span', { class: 'lh-diary-imood' });
+        add(ms, moodFace(moodId(e.mood), 18));
+        if (mm) add(ms, el('span', { text: mm.ar }));
+        add(top, ms);
+      }
       add(item, top);
       if (e.line) add(item, el('p', { class: 'lh-diary-iline', text: e.line }));
       if (e.text) add(item, el('p', { class: 'lh-diary-itext', text: e.text.length > 180 ? e.text.slice(0, 180) + '…' : e.text }));

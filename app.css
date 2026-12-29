@@ -1388,3 +1388,79 @@ html[data-theme="night"] .lh-lcell{background:#302b33;border-color:#463d48}
 .lh-pill-on{background:#FFE9EC;border-color:#D2727F;color:#AB4F5D}
 .lh-study-frame{width:100%;height:440px;border:1px solid #EBDDD1;border-radius:12px;background:#FFFDF8;display:block}
 @media(max-width:640px){.lh-two{grid-template-columns:1fr}.lh-study-frame{height:380px}}
+
+/* ===== مزاج النهاردة: ١٤ وش ===== */
+.lh-face{display:block;flex:0 0 auto;overflow:visible}
+.lh-moods14{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:9px 0 2px}
+.lh-mood14{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;border-radius:14px;border:1px solid transparent;background:transparent;cursor:pointer;font-family:inherit;transition:background .15s,transform .12s}
+.lh-mood14:hover{background:#FFF7F8;transform:translateY(-1px)}
+.lh-mood14.on{border-color:#D2727F;background:#FFF3F4;box-shadow:0 0 0 2px #FFD1D5 inset}
+.lh-mood14-ar{font-size:10.5px;font-weight:600;color:#5B4B51;line-height:1.2;text-align:center}
+.lh-mood14-en{font-size:8px;color:#B7A79C;line-height:1;direction:ltr;letter-spacing:.02em}
+.lh-moodcard-foot{display:flex;gap:8px;margin-top:9px}
+.lh-diary-mood{display:flex;align-items:center;justify-content:center;height:24px}
+.lh-diary-dot{font-size:12px;line-height:1;color:#C9BDB2}
+.lh-diary-imood{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#5B4B51}
+
+/* legend */
+.lh-legend{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:10px 0 2px;padding:10px 6px 8px;border-radius:15px;background:#FFF9F2;border:1px solid #F6EADF}
+.lh-legend-item{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 1px}
+.lh-legend-ar{font-size:10px;font-weight:600;color:#5B4B51;line-height:1.25;text-align:center}
+.lh-legend-en{font-size:7.5px;color:#BCACA1;direction:ltr;line-height:1}
+
+/* year view */
+.lh-yearview .lh-view-head{padding:0;border:0;background:none;box-shadow:none;align-items:flex-start;margin-bottom:2px}
+.lh-yearview .lh-view-head::after{display:none}
+.lh-yearnav{display:flex;align-items:center;gap:4px;background:#FFF9F2;border:1px solid #F6EADF;border-radius:12px;padding:3px 5px}
+.lh-yearnav-btn{border:0;background:transparent;font-size:16px;line-height:1;color:#AB4F5D;cursor:pointer;padding:1px 5px;font-family:inherit;border-radius:8px}
+.lh-yearnav-btn:hover{background:#FFE9EC}
+.lh-yearnav-y{font-size:12px;font-weight:700;color:#5B4B51;min-width:34px;text-align:center;direction:ltr}
+.lh-yblock{padding:13px 2px 11px;border-bottom:1px dashed #F2E4D8}
+.lh-yblock:last-of-type{border-bottom:0}
+.lh-yblock.now{background:#FFF8F4;border-radius:15px;padding:13px 8px 11px;border-bottom:0;box-shadow:0 0 0 1px #FADFE3 inset}
+.lh-yblock-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.lh-yblock-name{font-family:'Baloo Bhaijaan 2',Rubik,sans-serif;font-size:23px;line-height:1;color:#AB4F5D}
+.lh-yblock-count{font-size:10px;color:#B7A79C}
+.lh-mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.lh-mgrid-dow{font-size:9px;color:#C6B6AA;text-align:center;padding-bottom:3px}
+.lh-mgrid-pad{display:block}
+.lh-mgrid-day{position:relative;aspect-ratio:1/1;border-radius:9px;border:1px dashed #EFE2D6;background:#FFFDF8;display:grid;place-items:center;cursor:pointer;font-family:inherit;padding:0;transition:transform .12s}
+.lh-mgrid-day.has{border-style:solid}
+.lh-mgrid-day.fut{opacity:.4}
+.lh-mgrid-day.now{box-shadow:0 0 0 2px #D2727F;z-index:1}
+.lh-mgrid-day:hover{transform:scale(1.07)}
+.lh-mgrid-num{font-size:10.5px;color:#4A3B41;line-height:1;opacity:.85}
+html[data-theme="night"] .lh-legend,html[data-theme="night"] .lh-yearnav{background:#2f2a33;border-color:#463d48}
+html[data-theme="night"] .lh-yblock.now{background:#332e39;box-shadow:0 0 0 1px #5b4149 inset}
+html[data-theme="night"] .lh-mgrid-day{background:#332e39;border-color:#4b4148}
+html[data-theme="night"] .lh-mgrid-num{color:#F3E7DF}
+
+/* ===== دولينجو ===== */
+.lh-duo{position:relative;overflow:hidden}
+.lh-duo-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lh-duo-id{display:flex;align-items:center;gap:10px;min-width:0}
+.lh-duo-owl{flex:0 0 auto;filter:drop-shadow(0 3px 6px rgba(88,204,2,.22))}
+.lh-duo-name{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lh-duo-name b{font-size:14.5px;color:#40353A;line-height:1.2}
+.lh-duo-sub{font-size:10px;color:#A7978D;direction:ltr;text-align:right}
+.lh-duo-streak{display:flex;align-items:baseline;gap:3px;background:#F2FBEA;border:1px solid #D7EFC6;border-radius:14px;padding:6px 11px}
+.lh-duo-flame{font-size:14px;line-height:1}
+.lh-duo-num{font-family:'Baloo Bhaijaan 2',Rubik,sans-serif;font-size:26px;line-height:1;color:#3E8B0B}
+.lh-duo-unit{font-size:9.5px;color:#6E9B4B}
+.lh-duo-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:11px 0 4px;text-align:center}
+.lh-duo-figs .lh-figure{align-items:center;background:#FBFBF7;border:1px solid #F0EBE1;border-radius:13px;padding:8px 4px}
+.lh-duo-week{display:flex;justify-content:space-between;gap:4px;margin:10px 0 2px}
+.lh-duo-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 5px;border-radius:11px;border:1px solid #EFE9E0;background:#FFFDF8;cursor:pointer;font-family:inherit}
+.lh-duo-day.on{background:#F2FBEA;border-color:#BEE3A0}
+.lh-duo-day.now{box-shadow:0 0 0 2px #FFD1D5 inset}
+.lh-duo-dow{font-size:8.5px;color:#B0A296}
+.lh-duo-dot{width:9px;height:9px;border-radius:50%;background:#EFE7DC}
+.lh-duo-day.on .lh-duo-dot{background:#58CC02}
+.lh-duo-btns{margin:11px 0 2px}
+.lh-duo-open{display:block;text-align:center;text-decoration:none;font-family:inherit;font-weight:700;font-size:13.5px;color:#fff;background:#58CC02;border-radius:14px;padding:11px 12px;box-shadow:0 4px 0 #46A802}
+.lh-duo-open:active{transform:translateY(2px);box-shadow:0 2px 0 #46A802}
+.lh-duo-form{margin-top:10px}
+html[data-theme="night"] .lh-duo-streak{background:#243020;border-color:#39512c}
+html[data-theme="night"] .lh-duo-num{color:#9BDC6A}
+html[data-theme="night"] .lh-duo-figs .lh-figure,html[data-theme="night"] .lh-duo-day{background:#332e39;border-color:#463d48}
+html[data-theme="night"] .lh-duo-name b{color:#F3E7DF}
