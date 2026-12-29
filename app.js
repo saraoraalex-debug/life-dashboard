@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v59';
+var APP_VERSION = 'v60';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -9000,8 +9000,578 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   }
 
   /* ============================ shell ============================ */
+  /* ============================ مكتبة ============================ */
+  var LIB_TYPES = ['كتاب', 'فيلم', 'مسلسل'];
+  var LIB_STATUS = ['عايزة', 'بقرأ', 'خلصت'];
+  var LIB_F = { type: 'الكل', status: 'الكل' };
+
+  function libInit() {
+    if (!Array.isArray(S.lib)) S.lib = [];
+    S.lib.forEach(function (b) {
+      if (!b.id) b.id = uid();
+      if (!Array.isArray(b.quotes)) b.quotes = [];
+    });
+  }
+  function libCover(b, big) {
+    var c = el('div', { class: 'lh-lib-cover' + (big ? ' big' : '') + (b.type === 'فيلم' ? ' fl' : b.type === 'مسلسل' ? ' sr' : ' bk') });
+    if (b.cover) add(c, el('img', { src: b.cover, alt: '' }));
+    else {
+      add(c, el('span', { class: 'lh-lib-ini', text: String(b.title || '؟').trim().slice(0, 1) }));
+      add(c, el('span', { class: 'lh-lib-ctype', text: b.type }));
+    }
+    return c;
+  }
+  function libStars(b) {
+    var row = el('div', { class: 'lh-lib-stars' });
+    for (var i = 1; i <= 5; i++) {
+      (function (n) {
+        add(row, el('button', {
+          class: 'lh-star' + (num(b.rate) >= n ? ' on' : ''), type: 'button', 'aria-label': n + ' من ٥',
+          onclick: function () { b.rate = (num(b.rate) === n ? 0 : n); save(); draw(); }
+        }, '★'));
+      })(i);
+    }
+    return row;
+  }
+  function libPct(b) {
+    if (b.type === 'كتاب' && num(b.total)) return Math.min(100, Math.round(num(b.page) / num(b.total) * 100));
+    if (b.type === 'مسلسل' && num(b.eps)) return Math.min(100, Math.round(num(b.ep) / num(b.eps) * 100));
+    return b.status === 'خلصت' ? 100 : 0;
+  }
+  function libProgText(b) {
+    if (b.type === 'كتاب') return (num(b.page) || 0) + (num(b.total) ? ' من ' + num(b.total) + ' صفحة' : ' صفحة');
+    if (b.type === 'مسلسل') return (num(b.ep) || 0) + (num(b.eps) ? ' من ' + num(b.eps) + ' حلقة' : ' حلقة');
+    return b.status === 'خلصت' ? 'اتفرجت عليه' : 'لسه ما اتفرجتيش';
+  }
+  function viewLibrary() {
+    libInit();
+    var wrap = el('div');
+    var done = S.lib.filter(function (b) { return b.status === 'خلصت'; }).length;
+    var reading = S.lib.filter(function (b) { return b.status === 'بقرأ'; }).length;
+    var want = S.lib.filter(function (b) { return b.status === 'عايزة'; }).length;
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '❑ مكتبة' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'كتب وأفلام ومسلسلات' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'اللي بتقرأيه واللي بتتفرجي عليه، حالتك فيه، وتقييمك.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: String(done) }));
+    add(sc, el('span', { class: 'lh-view-done', text: 'خلصت' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    var counts = el('section', { class: 'lh-card' });
+    add(counts, el('span', { class: 'lh-eyebrow', text: 'العدّاد' }));
+    add(counts, el('h3', { class: 'lh-card-title', text: 'إنتي فين دلوقتي' }));
+    add(counts, statRow(
+      stat('خلصت', String(done)),
+      stat('بقرأ / بتفرج', String(reading)),
+      stat('عايزة', String(want)),
+      stat('الكل', String(S.lib.length))));
+    add(wrap, counts);
+
+    var tabs = el('section', { class: 'lh-card' });
+    add(tabs, el('span', { class: 'lh-eyebrow', text: 'فلترة' }));
+    var tr = el('div', { class: 'lh-pills' });
+    ['الكل'].concat(LIB_TYPES).forEach(function (t) {
+      add(tr, el('button', {
+        class: 'lh-pill' + (LIB_F.type === t ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () { LIB_F.type = t; draw(); }
+      }, t));
+    });
+    add(tabs, tr);
+    var sr = el('div', { class: 'lh-pills' });
+    ['الكل'].concat(LIB_STATUS).forEach(function (t) {
+      add(sr, el('button', {
+        class: 'lh-pill' + (LIB_F.status === t ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () { LIB_F.status = t; draw(); }
+      }, t));
+    });
+    add(tabs, sr);
+    add(wrap, tabs);
+
+    var now = S.lib.filter(function (b) { return b.status === 'بقرأ'; })[0];
+    if (now) {
+      var nc = el('section', { class: 'lh-card lh-lib-now' });
+      add(nc, el('span', { class: 'lh-eyebrow', text: 'دلوقتي' }));
+      var nrow = el('div', { class: 'lh-lib-nowrow' });
+      add(nrow, libCover(now, true));
+      var ninfo = el('div', { class: 'lh-lib-nowinfo' });
+      add(ninfo, el('h3', { class: 'lh-card-title', text: now.title }));
+      add(ninfo, el('p', { class: 'lh-card-hint', text: now.type + ' · ' + libProgText(now) }));
+      add(ninfo, progressBar(libPct(now), 100));
+      var q = el('div', { class: 'lh-pills' });
+      if (now.type === 'كتاب') {
+        [10, 25, 50].forEach(function (n) {
+          add(q, el('button', { class: 'lh-pill', type: 'button', onclick: function () { now.page = (num(now.page) || 0) + n; save(); draw(); } }, '+' + n + ' صفحة'));
+        });
+      } else {
+        add(q, el('button', { class: 'lh-pill', type: 'button', onclick: function () { now.ep = (num(now.ep) || 0) + 1; save(); draw(); } }, '+ حلقة'));
+        add(q, el('button', { class: 'lh-pill', type: 'button', onclick: function () { now.ep = Math.max(0, (num(now.ep) || 0) - 1); save(); draw(); } }, '− حلقة'));
+      }
+      add(q, el('button', { class: 'lh-pill', type: 'button', onclick: function () { now.status = 'خلصت'; save(); draw(); } }, 'خلصتها'));
+      add(ninfo, q);
+      add(nrow, ninfo);
+      add(nc, nrow);
+      add(wrap, nc);
+    }
+
+    var listCard = el('section', { class: 'lh-card' });
+    add(listCard, el('span', { class: 'lh-eyebrow', text: 'الرف' }));
+    add(listCard, el('h3', { class: 'lh-card-title', text: 'كل حاجة على الرف' }));
+    var shown = S.lib.filter(function (b) {
+      if (LIB_F.type !== 'الكل' && b.type !== LIB_F.type) return false;
+      if (LIB_F.status !== 'الكل' && b.status !== LIB_F.status) return false;
+      return true;
+    }).sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
+    if (!shown.length) add(listCard, el('p', { class: 'lh-card-hint', text: 'مفيش حاجة هنا لسه. ضيفي أول واحدة من تحت.' }));
+    shown.forEach(function (b) {
+      var row = el('div', { class: 'lh-lib-item' });
+      add(row, libCover(b));
+      var m = el('div', { class: 'lh-lib-main' });
+      var top = el('div', { class: 'lh-lib-top' });
+      add(top, el('b', { class: 'lh-lib-title', text: b.title }));
+      add(top, el('span', { class: 'lh-lib-chip', text: b.type }));
+      add(top, el('span', { class: 'lh-lib-chip st', text: b.status }));
+      add(m, top);
+      add(m, el('p', { class: 'lh-item-meta', text: libProgText(b) + (b.note ? ' · ' + b.note : '') }));
+      if (b.status !== 'عايزة') add(m, progressBar(libPct(b), 100));
+      add(m, libStars(b));
+      if (b.quotes.length) {
+        b.quotes.forEach(function (qt, qi) {
+          var ql = el('p', { class: 'lh-lib-quote' });
+          add(ql, el('span', { text: '«' + qt + '»' }));
+          add(ql, el('button', { class: 'lh-del', type: 'button', onclick: function () { b.quotes.splice(qi, 1); save(); draw(); } }, '×'));
+          add(m, ql);
+        });
+      }
+      var acts = el('div', { class: 'lh-pills' });
+      LIB_STATUS.forEach(function (st) {
+        if (st === b.status) return;
+        add(acts, el('button', { class: 'lh-pill', type: 'button', onclick: function () { b.status = st; save(); draw(); } }, st));
+      });
+      add(m, acts);
+      var qi2 = el('input', { class: 'lh-lib-qin', type: 'text', placeholder: 'اقتباس تحبي تحفظيه' });
+      var qb = el('button', { class: 'lh-pill', type: 'button' }, '+ اقتباس');
+      qb.addEventListener('click', function () {
+        var v = String(qi2.value || '').trim();
+        if (!v) { qi2.focus(); return; }
+        b.quotes.push(v); qi2.value = ''; save(); draw();
+      });
+      var qrow = el('div', { class: 'lh-lib-qrow' });
+      add(qrow, qi2); add(qrow, qb);
+      add(m, qrow);
+      add(row, m);
+      add(row, el('button', { class: 'lh-del', type: 'button', 'aria-label': 'مسح', onclick: function () { S.lib.splice(S.lib.indexOf(b), 1); save(); draw(); } }, '×'));
+      add(listCard, row);
+    });
+    add(wrap, listCard);
+
+    var addCard = el('section', { class: 'lh-card' });
+    add(addCard, el('span', { class: 'lh-eyebrow', text: 'إضافة' }));
+    add(addCard, el('h3', { class: 'lh-card-title', text: 'حاجة جديدة على الرف' }));
+    add(addCard, addForm({
+      fields: [
+        { key: 'title', type: 'text', ph: 'الاسم' },
+        { key: 'type', type: 'select', options: LIB_TYPES },
+        { key: 'status', type: 'select', options: LIB_STATUS },
+        { key: 'total', type: 'number', ph: 'عدد الصفحات أو الحلقات' },
+        { key: 'cover', type: 'text', ph: 'لينك صورة الغلاف (اختياري)' }
+      ],
+      required: 'title',
+      addLabel: 'ضيفي على الرف',
+      add: function (v) {
+        S.lib.push({
+          id: uid(), title: v.title.trim(), type: v.type, status: v.status,
+          total: num(v.total) || 0, page: 0, ep: 0, eps: num(v.total) || 0,
+          rate: 0, note: '', quotes: [], cover: String(v.cover || '').trim(), added: today()
+        });
+        save(); draw();
+      }
+    }));
+    add(wrap, addCard);
+    return wrap;
+  }
+
+  /* ============================ يومياتي ============================ */
+  var MOODS = [['😄', 'مبسوطة'], ['🙂', 'حلوة'], ['😐', 'عادي'], ['😔', 'وحشة'], ['😤', 'متضايقة'], ['😴', 'تعبانة']];
+  var PROMPTS = [
+    'إيه أحسن حاجة حصلت النهاردة؟',
+    'إيه اللي شغل بالك أكتر من اللازم؟',
+    'حاجة صغيرة عملتيها النهاردة وفرحانة بيها؟',
+    'لو النهاردة يتعاد، هتغيري إيه؟',
+    'مين أو إيه اللي إدّاكي طاقة النهاردة؟',
+    'إيه الحاجة اللي عايزة تقوليها لحد ومقولتيهاش؟',
+    'إيه اللي اتعلمتيه عن نفسك النهاردة؟',
+    'حاجة بتشكري ربنا عليها دلوقتي؟',
+    'إيه أول حاجة هتعمليها بكرة؟',
+    'إيه اللي محتاجة تسيبيه وتمشي؟'
+  ];
+  function diaryInit() { if (!S.diary || typeof S.diary !== 'object') S.diary = {}; }
+  function diaryEntry(k) {
+    diaryInit();
+    if (!S.diary[k]) S.diary[k] = { mood: '', line: '', text: '', prompt: '' };
+    return S.diary[k];
+  }
+  function diaryFilled(k) {
+    var e = S.diary && S.diary[k];
+    return !!(e && ((e.text && e.text.trim()) || (e.line && e.line.trim()) || e.mood));
+  }
+  function diaryStreak() {
+    var n = 0, t = today();
+    for (var i = 0; i < 400; i++) {
+      var k = addDays(t, -i);
+      if (diaryFilled(k)) n++;
+      else if (i > 0) break;
+    }
+    return n;
+  }
+  function promptOf(k) {
+    var d = parseKey(k);
+    var idx = Math.floor(d.getTime() / 86400000) % PROMPTS.length;
+    return PROMPTS[idx];
+  }
+  function viewJournal() {
+    diaryInit();
+    var wrap = el('div');
+    var t = today();
+    if (!S.diarySel) S.diarySel = t;
+    var sel = S.diarySel;
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '✎ يومياتي' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'جورنال كل يوم' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'مزاجك، سطر واحد عن النهاردة، والكتابة الحرة.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: String(diaryStreak()) }));
+    add(sc, el('span', { class: 'lh-view-done', text: 'يوم ورا يوم' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    var strip = el('section', { class: 'lh-card' });
+    add(strip, el('span', { class: 'lh-eyebrow', text: 'آخر ١٤ يوم' }));
+    add(strip, el('h3', { class: 'lh-card-title', text: 'ارجعي لأي يوم' }));
+    var days = lastNDays(14);
+    var row = el('div', { class: 'lh-diary-strip' });
+    days.forEach(function (k) {
+      var e = S.diary[k];
+      var b = el('button', {
+        class: 'lh-diary-day' + (k === sel ? ' on' : '') + (diaryFilled(k) ? ' has' : ''), type: 'button',
+        onclick: function () { S.diarySel = k; draw(); }
+      });
+      add(b, el('span', { class: 'lh-diary-dow', text: AR_DAYS[parseKey(k).getDay()].replace('ال', '').slice(0, 3) }));
+      add(b, el('span', { class: 'lh-diary-num', text: String(parseKey(k).getDate()) }));
+      add(b, el('span', { class: 'lh-diary-mood', text: (e && e.mood) || (diaryFilled(k) ? '·' : '') }));
+      add(row, b);
+    });
+    add(strip, row);
+    add(strip, el('p', { class: 'lh-card-hint', text: 'النقطة تحت اليوم معناها إنك كتبتي فيه.' }));
+    add(wrap, strip);
+
+    var ent = diaryEntry(sel);
+    var card = el('section', { class: 'lh-card' });
+    add(card, el('span', { class: 'lh-eyebrow', text: sel === t ? 'النهاردة' : 'يوم محفوظ' }));
+    add(card, el('h3', { class: 'lh-card-title', text: longDate(sel) }));
+    var moods = el('div', { class: 'lh-moods' });
+    MOODS.forEach(function (m) {
+      add(moods, el('button', {
+        class: 'lh-mood' + (ent.mood === m[0] ? ' on' : ''), type: 'button', 'aria-label': m[1], title: m[1],
+        onclick: function () { ent.mood = (ent.mood === m[0] ? '' : m[0]); save(); draw(); }
+      }, m[0]));
+    });
+    add(card, moods);
+
+    var lf = el('div', { class: 'lh-field' });
+    add(lf, el('span', { class: 'lh-field-label', text: 'إيه اللي حصل النهاردة' }));
+    var li = el('input', { type: 'text', placeholder: 'سطر واحد بس', value: ent.line || '' });
+    li.addEventListener('change', function () { ent.line = li.value; save(); });
+    add(lf, li);
+    add(card, lf);
+
+    var pf = el('div', { class: 'lh-field' });
+    add(pf, el('span', { class: 'lh-field-label', text: 'سؤال النهاردة' }));
+    add(pf, el('p', { class: 'lh-diary-prompt', text: promptOf(sel) }));
+    add(card, pf);
+
+    var tf = el('div', { class: 'lh-field' });
+    add(tf, el('span', { class: 'lh-field-label', text: 'اكتبي براحتك' }));
+    var ta = el('textarea', { class: 'lh-diary-ta', rows: '6', placeholder: 'من غير فلتر. مفيش حد بيقرا غيرك.' });
+    ta.value = ent.text || '';
+    var saved = el('span', { class: 'lh-diary-saved', text: ent.text ? 'محفوظ' : '' });
+    ta.addEventListener('input', function () { ent.text = ta.value; save(); saved.textContent = 'بيتحفظ…'; clearTimeout(ta._t); ta._t = setTimeout(function () { saved.textContent = 'محفوظ'; }, 600); });
+    add(tf, ta);
+    add(tf, saved);
+    add(card, tf);
+    add(wrap, card);
+
+    var past = el('section', { class: 'lh-card' });
+    add(past, el('span', { class: 'lh-eyebrow', text: 'اللي كتبتيه قبل كده' }));
+    add(past, el('h3', { class: 'lh-card-title', text: 'أيام ليها كلام' }));
+    var keys = Object.keys(S.diary).filter(diaryFilled).sort().reverse().slice(0, 12);
+    if (!keys.length) add(past, el('p', { class: 'lh-card-hint', text: 'لسه مفيش أيام مكتوبة. ابدئي بسطر واحد النهاردة.' }));
+    keys.forEach(function (k) {
+      var e = S.diary[k];
+      var item = el('div', { class: 'lh-diary-item' });
+      var top = el('div', { class: 'lh-diary-itop' });
+      add(top, el('b', { text: longDate(k) }));
+      if (e.mood) add(top, el('span', { class: 'lh-diary-imood', text: e.mood }));
+      add(item, top);
+      if (e.line) add(item, el('p', { class: 'lh-diary-iline', text: e.line }));
+      if (e.text) add(item, el('p', { class: 'lh-diary-itext', text: e.text.length > 180 ? e.text.slice(0, 180) + '…' : e.text }));
+      add(item, el('button', { class: 'lh-pill', type: 'button', onclick: function () { S.diarySel = k; draw(); window.scrollTo(0, 0); } }, 'افتحيه'));
+      add(past, item);
+    });
+    add(wrap, past);
+    return wrap;
+  }
+
+  /* ============================ ركن اقتصادي ============================ */
+  var ECON_CATS = ['أكل', 'مواصلات', 'بيت', 'لبس', 'عناية', 'دراسة', 'خرج', 'هدايا', 'صحة', 'تاني'];
+  function econInit() {
+    if (!S.econ || typeof S.econ !== 'object') S.econ = {};
+    if (!Array.isArray(S.econ.cats) || !S.econ.cats.length) S.econ.cats = ECON_CATS.slice();
+    if (!Array.isArray(S.econ.piggy)) S.econ.piggy = [];
+    if (!S.econ.goal || typeof S.econ.goal !== 'object') S.econ.goal = { name: 'التحويش', target: 0, saved: 0 };
+  }
+  function ring(p, size, label) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var s = 96, r = 40, c = 2 * Math.PI * r;
+    var sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('viewBox', '0 0 ' + s + ' ' + s);
+    sv.setAttribute('class', 'lh-ring');
+    sv.setAttribute('width', String(size || 96));
+    sv.setAttribute('height', String(size || 96));
+    var bg = document.createElementNS(NS, 'circle');
+    bg.setAttribute('cx', '48'); bg.setAttribute('cy', '48'); bg.setAttribute('r', String(r));
+    bg.setAttribute('fill', 'none'); bg.setAttribute('stroke', '#F3E7DA'); bg.setAttribute('stroke-width', '9');
+    sv.appendChild(bg);
+    var fg = document.createElementNS(NS, 'circle');
+    fg.setAttribute('cx', '48'); fg.setAttribute('cy', '48'); fg.setAttribute('r', String(r));
+    fg.setAttribute('fill', 'none'); fg.setAttribute('stroke', '#D2727F'); fg.setAttribute('stroke-width', '9');
+    fg.setAttribute('stroke-linecap', 'round');
+    fg.setAttribute('stroke-dasharray', String(c));
+    fg.setAttribute('stroke-dashoffset', String(c * (1 - Math.max(0, Math.min(1, p / 100)))));
+    fg.setAttribute('transform', 'rotate(-90 48 48)');
+    sv.appendChild(fg);
+    var wrap = el('div', { class: 'lh-ring-wrap' });
+    add(wrap, sv);
+    add(wrap, el('span', { class: 'lh-ring-num', text: (label != null ? label : Math.round(p) + '%') }));
+    return wrap;
+  }
+  function econMonthTotals(mp) {
+    var inc = sum(S.income.filter(function (i) { return inMonth(i.date, mp); }), function (i) { return i.amount; });
+    var exp = sum(S.expenses.filter(function (e) { return inMonth(e.date, mp); }), function (e) { return e.amount; });
+    return { inc: inc, exp: exp, left: inc - exp };
+  }
+  function viewEconomy() {
+    econInit();
+    var wrap = el('div');
+    var t = today(), mp = monthPrefix(t);
+    var tot = econMonthTotals(mp);
+    var goal = S.econ.goal;
+    var savedAll = sum(S.savingsLog, function (s) { return s.amount; }) + sum(S.econ.piggy, function (s) { return s.amount; });
+    var gpct = num(goal.target) ? Math.round(num(goal.saved) / num(goal.target) * 100) : 0;
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '◇ ركن اقتصادي' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'فلوسك تحت السيطرة' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'الدخل والمصاريف، ميزانية لكل فئة، وحصالة صغيرة.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: money(tot.left) }));
+    add(sc, el('span', { class: 'lh-view-done', text: 'فاضل الشهر ده' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    var top = el('section', { class: 'lh-card' });
+    add(top, el('span', { class: 'lh-eyebrow', text: 'الشهر' }));
+    add(top, el('h3', { class: 'lh-card-title', text: 'أرقام ' + AR_MONTHS[parseKey(t).getMonth()] }));
+    add(top, statRow(
+      stat('دخل', money(tot.inc) + ' ج'),
+      stat('صرف', money(tot.exp) + ' ج'),
+      stat('فاضل', money(tot.left) + ' ج'),
+      stat('اتحوش', money(savedAll) + ' ج')));
+    var days6 = lastNDays(6);
+    var perMonth = [];
+    for (var i = 5; i >= 0; i--) {
+      var d = new Date(parseKey(t).getFullYear(), parseKey(t).getMonth() - i, 1);
+      var mk = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      perMonth.push({ k: mk, v: econMonthTotals(mk).exp, n: AR_MONTHS[d.getMonth()].slice(0, 3) });
+    }
+    add(top, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:12px', text: 'صرف آخر ٦ شهور' }));
+    add(top, miniBars(perMonth.map(function (m) { return m.v; }), perMonth.map(function (m) { return m.n; })));
+    var kvb = el('div', { class: 'lh-kv' });
+    perMonth.slice().reverse().forEach(function (m) {
+      add(kvb, el('span', { text: m.n }));
+      add(kvb, el('b', { text: money(m.v) + ' جنيه' }));
+    });
+    add(top, kvb);
+    add(wrap, top);
+
+    var bud = el('section', { class: 'lh-card' });
+    add(bud, el('span', { class: 'lh-eyebrow', text: 'الميزانية' }));
+    add(bud, el('h3', { class: 'lh-card-title', text: 'كل فئة وحدها' }));
+    var monthExp = S.expenses.filter(function (e) { return inMonth(e.date, mp); });
+    var byCat = {};
+    monthExp.forEach(function (e) { byCat[e.cat] = num(byCat[e.cat]) + num(e.amount); });
+    S.econ.cats.forEach(function (c) {
+      var limit = num(S.budgets[c]) || 0;
+      var used = num(byCat[c]) || 0;
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: c }));
+      var rest = limit - used;
+      add(m, el('span', { class: 'lh-item-meta', text: money(used) + ' من ' + money(limit || 0) + ' ج · ' + (limit ? (rest >= 0 ? 'فاضل ' + money(rest) : 'زيادة ' + money(-rest)) : 'مفيش حد') }));
+      add(head, m);
+      var bi = el('input', { type: 'number', class: 'lh-add-num', value: limit || '', placeholder: '0' });
+      bi.addEventListener('change', function () { S.budgets[c] = num(bi.value); save(); draw(); });
+      add(head, bi);
+      add(row, head);
+      if (limit) add(row, progressBar(used, limit));
+      add(bud, row);
+    });
+    var catAdd = el('div', { class: 'lh-lib-qrow' });
+    var ci = el('input', { type: 'text', placeholder: 'فئة جديدة' });
+    var cb = el('button', { class: 'lh-pill', type: 'button' }, '+ ضيفي فئة');
+    cb.addEventListener('click', function () {
+      var v = String(ci.value || '').trim();
+      if (!v) { ci.focus(); return; }
+      if (S.econ.cats.indexOf(v) < 0) S.econ.cats.push(v);
+      ci.value = ''; save(); draw();
+    });
+    add(catAdd, ci); add(catAdd, cb);
+    add(bud, catAdd);
+    add(wrap, bud);
+
+    var goalCard = el('section', { class: 'lh-card' });
+    add(goalCard, el('span', { class: 'lh-eyebrow', text: 'هدف التحويش' }));
+    add(goalCard, el('h3', { class: 'lh-card-title', text: goal.name || 'التحويش' }));
+    var grow = el('div', { class: 'lh-goal-row' });
+    add(grow, ring(gpct, 96, gpct + '%'));
+    var ginfo = el('div', { class: 'lh-goal-info' });
+    add(ginfo, el('p', { class: 'lh-item-meta', text: money(goal.saved) + ' من ' + money(goal.target) + ' جنيه' }));
+    add(ginfo, el('p', { class: 'lh-card-hint', text: goal.target ? (num(goal.saved) >= num(goal.target) ? 'وصلتي للهدف. حاجة جديدة بقى؟' : 'فاضل ' + money(num(goal.target) - num(goal.saved)) + ' جنيه') : 'حددي مبلغ الهدف من تحت.' }));
+    var gi = el('div', { class: 'lh-lib-qrow' });
+    var nam = el('input', { type: 'text', placeholder: 'اسم الهدف', value: goal.name || '' });
+    nam.addEventListener('change', function () { goal.name = nam.value; save(); draw(); });
+    var tgt = el('input', { type: 'number', placeholder: 'المبلغ', value: goal.target || '' });
+    tgt.addEventListener('change', function () { goal.target = num(tgt.value); save(); draw(); });
+    add(gi, nam); add(gi, tgt);
+    add(ginfo, gi);
+    var addRow = el('div', { class: 'lh-lib-qrow' });
+    var gv = el('input', { type: 'number', placeholder: 'مبلغ تضيفيه' });
+    var gb = el('button', { class: 'lh-pill', type: 'button' }, '+ حوشت');
+    gb.addEventListener('click', function () {
+      var v = num(gv.value);
+      if (!v) { gv.focus(); return; }
+      goal.saved = num(goal.saved) + v;
+      S.savingsLog.push({ id: uid(), date: today(), amount: v, note: goal.name || 'تحويش' });
+      gv.value = ''; save(); draw();
+    });
+    add(addRow, gv); add(addRow, gb);
+    add(ginfo, addRow);
+    add(grow, ginfo);
+    add(goalCard, grow);
+    add(wrap, goalCard);
+
+    var pig = el('section', { class: 'lh-card' });
+    add(pig, el('span', { class: 'lh-eyebrow', text: 'حصالة' }));
+    add(pig, el('h3', { class: 'lh-card-title', text: 'الفكة الصغيرة' }));
+    var pigTotal = sum(S.econ.piggy, function (p) { return p.amount; });
+    add(pig, el('p', { class: 'lh-card-hint', text: 'كل مبلغ صغير بتحوشيه، حتى ١٠ جنيه، بيتجمع هنا. المجموع ' + money(pigTotal) + ' جنيه.' }));
+    if (S.econ.piggy.length) {
+      var pl = el('ul', { class: 'lh-list' });
+      S.econ.piggy.slice().sort(byDateDesc).slice(0, 10).forEach(function (p) {
+        var li = el('li', { class: 'lh-item' });
+        var mm = el('div', { class: 'lh-item-main' });
+        add(mm, el('b', { text: money(p.amount) + ' جنيه' }));
+        add(mm, el('span', { class: 'lh-item-meta', text: shortDate(p.date) + (p.note ? ' · ' + p.note : '') }));
+        add(li, mm);
+        add(li, el('button', { class: 'lh-del', type: 'button', onclick: function () { S.econ.piggy.splice(S.econ.piggy.indexOf(p), 1); save(); draw(); } }, '×'));
+        add(pl, li);
+      });
+      add(pig, pl);
+    }
+    add(pig, addForm({
+      fields: [{ key: 'amount', type: 'number', ph: 'المبلغ' }, { key: 'note', type: 'text', ph: 'من إيه (اختياري)' }],
+      required: 'amount', addLabel: 'في الحصالة',
+      add: function (v) { S.econ.piggy.push({ id: uid(), date: today(), amount: num(v.amount), note: String(v.note || '').trim() }); save(); draw(); }
+    }));
+    add(wrap, pig);
+
+    var mov = el('section', { class: 'lh-card' });
+    add(mov, el('span', { class: 'lh-eyebrow', text: 'الحركة' }));
+    add(mov, el('h3', { class: 'lh-card-title', text: 'ضيفي دخل أو مصروف' }));
+    var two = el('div', { class: 'lh-two' });
+    var incForm = el('div', { class: 'lh-mini-form' });
+    add(incForm, el('span', { class: 'lh-field-label', text: 'دخل' }));
+    add(incForm, addForm({
+      fields: [{ key: 'amount', type: 'number', ph: 'المبلغ' }, { key: 'src', type: 'text', ph: 'من فين' }],
+      required: 'amount', addLabel: 'ضيفي دخل',
+      add: function (v) { S.income.push({ id: uid(), date: today(), amount: num(v.amount), src: String(v.src || '').trim() }); save(); draw(); }
+    }));
+    add(two, incForm);
+    var expForm = el('div', { class: 'lh-mini-form' });
+    add(expForm, el('span', { class: 'lh-field-label', text: 'مصروف' }));
+    add(expForm, addForm({
+      fields: [
+        { key: 'amount', type: 'number', ph: 'المبلغ' },
+        { key: 'cat', type: 'select', options: S.econ.cats },
+        { key: 'note', type: 'text', ph: 'ملاحظة' }
+      ],
+      required: 'amount', addLabel: 'ضيفي مصروف',
+      add: function (v) { S.expenses.push({ id: uid(), date: today(), amount: num(v.amount), cat: v.cat, note: String(v.note || '').trim() }); save(); draw(); }
+    }));
+    add(two, expForm);
+    add(mov, two);
+    var recent = S.expenses.slice().sort(byDateDesc).slice(0, 12);
+    if (recent.length) {
+      var ul2 = el('ul', { class: 'lh-list' });
+      recent.forEach(function (e) {
+        var li = el('li', { class: 'lh-item' });
+        var mm = el('div', { class: 'lh-item-main' });
+        add(mm, el('b', { text: money(e.amount) + ' ج · ' + e.cat }));
+        add(mm, el('span', { class: 'lh-item-meta', text: shortDate(e.date) + (e.note ? ' · ' + e.note : '') }));
+        add(li, mm);
+        add(li, el('button', { class: 'lh-del', type: 'button', onclick: function () { S.expenses.splice(S.expenses.indexOf(e), 1); save(); draw(); } }, '×'));
+        add(ul2, li);
+      });
+      add(mov, ul2);
+    }
+    add(wrap, mov);
+    return wrap;
+  }
+
+  /* ============================ ركن المذاكرة ============================ */
+  function viewStudy() {
+    var wrap = el('div');
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '✎ ركن المذاكرة' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'ركن المذاكرة' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'موقعك الكامل، جوه اللوحة.' }));
+    add(hd, left);
+    add(wrap, hd);
+    var c = el('section', { class: 'lh-card' });
+    var fr = el('iframe', { class: 'lh-study-frame', src: 'https://saraoraalex-debug.github.io/study-corner/', title: 'ركن المذاكرة', loading: 'lazy' });
+    add(c, fr);
+    add(c, el('p', { class: 'lh-card-hint', text: 'لو الشاشة مش بتحمّل جوه اللوحة، افتحيها في تاب لوحدها.' }));
+    add(c, el('button', {
+      class: 'lh-btn', type: 'button',
+      onclick: function () { window.open('https://saraoraalex-debug.github.io/study-corner/', '_blank', 'noopener'); }
+    }, 'افتحي ركن المذاكرة في تاب جديد ←'));
+    add(wrap, c);
+    return wrap;
+  }
+
   var NAV = [{ key: 'home', name: 'الرئيسية' }]
     .concat(AREAS.map(function (a) { return { key: a.key, name: a.name }; }))
+    .concat([{ key: 'library', name: 'مكتبة' }, { key: 'journal', name: 'يومياتي' }, { key: 'economy', name: 'ركن اقتصادي' }, { key: 'study', name: 'ركن المذاكرة' }])
     .concat([{ key: 'german', name: 'A1 ألماني' }, { key: 'selina', name: 'سيلين' }, { key: 'habits', name: 'عادات' }, { key: 'sleep', name: 'نوم' }, { key: 'goalgrid', name: 'شبكة الهدف' }, { key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
 
   var root = document.getElementById('root');
@@ -9017,7 +9587,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon' || h === 'med' || h === 'habits' || h === 'sleep' || h === 'goalgrid' || h === 'german' || h === 'selina') return h;
+    if (h === 'library' || h === 'journal' || h === 'economy' || h === 'study' || h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon' || h === 'med' || h === 'habits' || h === 'sleep' || h === 'goalgrid' || h === 'german' || h === 'selina') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -9088,6 +9658,10 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     else if (route === 'sleep') view = viewSleep();
     else if (route === 'goalgrid') view = viewGoalGrid();
     else if (route === 'german') view = viewGerman();
+    else if (route === 'library') view = viewLibrary();
+    else if (route === 'journal') view = viewJournal();
+    else if (route === 'economy') view = viewEconomy();
+    else if (route === 'study') view = viewStudy();
     else if (route === 'selina') view = viewSelina();
     else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
