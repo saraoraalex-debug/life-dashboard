@@ -1237,3 +1237,18 @@ html[data-theme="night"] .lh-lcell{background:#302b33;border-color:#463d48}
 .lh-igp-cap{font-size:10px;color:#40353A;line-height:1.8;margin:0;white-space:pre-line}
 .lh-igp-cm{font-size:9.5px;color:#40353A;margin:5px 0 0;line-height:1.6}
 .lh-igp-cmw{font-weight:700}
+
+/* ---------- سيلين: عمودين على الشاشة الكبيرة ---------- */
+.lh-sel-stack{display:grid;gap:14px}
+@media(min-width:900px){
+  .lh-sel-stack{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .lh-sel-stack>.lh-sel-hero,.lh-sel-stack>.lh-world{grid-column:1 / -1}
+  .lh-sel-stack>.lh-card{margin:0}
+}
+
+/* ---------- أيقونات التطبيقات ---------- */
+.lh-ph-ico{background:linear-gradient(160deg,#241d1a,#171414);border:1px solid rgba(201,162,39,.42);color:#E9C868;box-shadow:0 3px 9px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05)}
+.lh-appsvg{width:23px;height:23px;display:block}
+.lh-ph-glyph{font-size:20px;line-height:1;color:#E9C868}
+.lh-ph-ico.g{background:#fff;border-color:#e6e6e6;color:inherit}
+.lh-ph-ico.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%);border-color:transparent;color:#fff}

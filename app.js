@@ -6240,12 +6240,69 @@
     });
     return sv;
   }
+  function svgApp(kind) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var sv = document.createElementNS(ns, 'svg');
+    sv.setAttribute('viewBox', '0 0 24 24');
+    sv.setAttribute('class', 'lh-appsvg');
+    function pth(d) {
+      var e = document.createElementNS(ns, 'path');
+      e.setAttribute('d', d);
+      e.setAttribute('fill', 'none');
+      e.setAttribute('stroke', 'currentColor');
+      e.setAttribute('stroke-width', '1.7');
+      e.setAttribute('stroke-linecap', 'round');
+      e.setAttribute('stroke-linejoin', 'round');
+      sv.appendChild(e);
+    }
+    function circ(cx, cy, r) {
+      var e = document.createElementNS(ns, 'circle');
+      e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', r);
+      e.setAttribute('fill', 'none');
+      e.setAttribute('stroke', 'currentColor');
+      e.setAttribute('stroke-width', '1.7');
+      sv.appendChild(e);
+    }
+    if (kind === 'msgs') {
+      pth('M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H10l-4.6 4v-4A3 3 0 0 1 4 12z');
+      pth('M8.5 8.6h7 M8.5 11.4h4.5');
+    } else if (kind === 'mail') {
+      pth('M3 7.5h18v9.2a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 16.7z');
+      pth('M3.4 8 12 13.4 20.6 8');
+    } else if (kind === 'camera') {
+      pth('M3.2 9.2h3.3L8 6.6h8l1.5 2.6h3.3v8.6a1.6 1.6 0 0 1-1.6 1.6H4.8a1.6 1.6 0 0 1-1.6-1.6z');
+      circ(12, 13.4, 3.2);
+    } else if (kind === 'gallery') {
+      pth('M3.6 5.4h16.8v13.2H3.6z');
+      pth('M4.2 16.4 9 11.4l3.8 4.3 2.4-2.4 4.4 4.6');
+      circ(8.6, 9.2, 1.3);
+    } else if (kind === 'notes') {
+      pth('M6.2 3.6h8.4l3.6 3.6v13.2H6.2z');
+      pth('M14.4 3.8v3.6h3.6');
+      pth('M9 12.4h6 M9 15.6h6 M9 9.2h2.6');
+    } else if (kind === 'cal') {
+      pth('M3.8 6.6h16.4v13H3.8z');
+      pth('M3.8 10.4h16.4 M8.2 4.4v3.2 M15.8 4.4v3.2');
+      var tx = document.createElementNS(ns, 'text');
+      tx.setAttribute('x', '12'); tx.setAttribute('y', '17.2');
+      tx.setAttribute('text-anchor', 'middle');
+      tx.setAttribute('font-size', '6.2');
+      tx.setAttribute('font-family', 'Rubik, sans-serif');
+      tx.setAttribute('fill', 'currentColor');
+      tx.textContent = '29';
+      sv.appendChild(tx);
+    }
+    return sv;
+  }
+
   function phIcon(a) {
     var cls = 'lh-ph-ico' + (a.k === 'google' ? ' g' : (a.k === 'igapp' ? ' ig' : ''));
     var ico = el('span', { class: cls });
     if (a.k === 'google') add(ico, svgG());
     else if (a.k === 'igapp') add(ico, el('span', { class: 'lh-ig-glyph' }));
-    else add(ico, el('span', { class: 'lh-ph-mono', text: a.g }));
+    else if (a.k === 'music') add(ico, el('span', { class: 'lh-ph-glyph', text: '\u266b' }));
+    else if (a.k === 'settings') add(ico, el('span', { class: 'lh-ph-glyph', text: '\u2699' }));
+    else add(ico, svgApp(a.k));
     return ico;
   }
 
@@ -7563,7 +7620,7 @@
   function viewSelina() {
     if (celInt) { clearInterval(celInt); celInt = null; }
     var c = celineBox();
-    var wrap = el('div');
+    var wrap = el('div', { class: 'lh-sel-stack' });
     var tk = today();
 
     /* ---------- hero ---------- */
