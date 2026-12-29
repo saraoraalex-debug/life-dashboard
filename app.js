@@ -89,6 +89,7 @@
       periodDays: {}, periodCycles: [], moonNotes: {},
       med: { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [{ id: 'hypermob', name: 'فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'تشخيص مؤكد' }], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [], symptoms: [] },
       habits: habitSeed(), sleepLog: {}, trackers: { aff: { log: {} }, day: { log: {} } },
+      german: { vocab: [], routine: [], log: {} },
       products: [], hairLog: [], washLog: [],
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
@@ -1010,6 +1011,8 @@
     if (a.key === 'man') add(wrap, manInnerCard());
     if (a.key === 'man') add(wrap, affTracker());
     if (a.key === 'acad') add(wrap, studyTracker());
+    if (a.key === 'acad') add(wrap, germanCard());
+    if (a.key === 'acad') add(wrap, germanTracker());
     if (a.key === 'hair') add(wrap, hairProfileCard());
     if (a.key === 'soul') {
       var mi0 = moonInfo(today()), nx0 = moonNext(today());
@@ -4987,6 +4990,112 @@
     add(wrap, lc);
 
     return wrap;
+  }
+
+  /* ============================ german ============================ */
+  function germanBox() {
+    if (!S.german || typeof S.german !== 'object') S.german = {};
+    if (!S.german.log || typeof S.german.log !== 'object') S.german.log = {};
+    if (!Array.isArray(S.german.vocab)) S.german.vocab = [];
+    if (!Array.isArray(S.german.routine)) S.german.routine = [];
+    return S.german;
+  }
+  function germanTracker() {
+    var g = germanBox();
+    var cfg = {
+      id: 'german', color: '#3f8f86', eyebrow: '\u0623\u0644\u0645\u0627\u0646\u064a', title: '\u0623\u064a\u0627\u0645 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a',
+      hint: '\u062f\u0648\u0633\u0629 \u0639\u0644\u0649 \u0627\u0644\u064a\u0648\u0645 \u0627\u0644\u0644\u064a \u0630\u0627\u0643\u0631\u062a\u064a \u0641\u064a\u0647 \u0623\u0644\u0645\u0627\u0646\u064a\u060c \u0648\u062f\u0648\u0633\u0629 \u062a\u0627\u0646\u064a\u0629 \u062a\u0634\u064a\u0644\u0647. \u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u063a\u0627\u0645\u0642 \u0645\u0639\u0646\u0627\u0647 \u0627\u0644\u064a\u0648\u0645 \u0645\u062a\u0633\u062c\u0644.',
+      steps: 1, legend: ['\u0630\u0627\u0643\u0631\u062a \u0623\u0644\u0645\u0627\u0646\u064a'],
+      level: function (k) { return g.log[k] ? 1 : 0; },
+      set: function (k, lv) { if (lv) g.log[k] = 1; else delete g.log[k]; save(); draw(); }
+    };
+    return trackerCard(cfg);
+  }
+  function germanCard() {
+    var g = germanBox();
+    var t = today();
+    var c = el('section', { class: 'lh-card' });
+    withArt(c, '\u270e', '', 'lh-art-thin');
+    add(c, el('span', { class: 'lh-eyebrow', text: '\u0623\u0644\u0645\u0627\u0646\u064a' }));
+    add(c, el('h3', { class: 'lh-card-title', text: '\u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a \u0643\u0644 \u064a\u0648\u0645' }));
+    add(c, el('p', { class: 'lh-card-hint', text: '\u0666\u0660 \u062f\u0642\u064a\u0642\u0629 \u0641\u064a \u0627\u0644\u064a\u0648\u0645: \u0631\u0648\u062a\u064a\u0646 \u062b\u0627\u0628\u062a\u060c \u0643\u0644\u0645\u0627\u062a \u062c\u062f\u064a\u062f\u0629\u060c \u0648\u0639\u0644\u0627\u0645\u0629 \u0639\u0644\u0649 \u0643\u0644 \u064a\u0648\u0645 \u0630\u0627\u0643\u0631\u062a\u064a \u0641\u064a\u0647.' }));
+
+    /* the 60-minute routine */
+    add(c, subHead('\u0631\u0648\u062a\u064a\u0646 \u0627\u0644\u0640\u0666\u0660 \u062f\u0642\u064a\u0642\u0629', '\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0644\u064a \u0628\u062a\u0645\u0634\u064a \u0639\u0644\u064a\u0647 \u0643\u0644 \u064a\u0648\u0645\u060c \u0628\u0627\u0644\u062f\u0642\u0627\u064a\u0642.'));
+    if (!g.routine.length) {
+      add(c, emptyLine('\u0627\u0644\u062a\u0642\u0633\u064a\u0645\u0629 \u0628\u062a\u062a\u0638\u0628\u0637 \u062f\u0644\u0648\u0642\u062a\u064a\u060c \u0648\u0623\u0648\u0644 \u0645\u0627 \u062a\u062c\u0647\u0632 \u0647\u062a\u062a\u062d\u0637 \u0647\u0646\u0627 \u0628\u0627\u0644\u062f\u0642\u0627\u064a\u0642 \u0648\u0628\u0643\u0644 \u0628\u0644\u0648\u0643 \u0628\u064a\u0639\u0645\u0644 \u0625\u064a\u0647.'));
+    } else {
+      var total = 0;
+      g.routine.forEach(function (r0, i) {
+        total += num(r0.mins);
+        var row = el('div', { class: 'lh-track' });
+        var head = el('div', { class: 'lh-track-head' });
+        var m = el('div', { class: 'lh-item-main' });
+        add(m, el('b', { text: num(r0.mins) + ' \u062f\u0642\u064a\u0642\u0629 \u00b7 ' + (r0.title || '') }));
+        if (r0.what) add(m, el('span', { class: 'lh-item-meta', text: r0.what }));
+        add(head, m);
+        add(row, head);
+        if (r0.why) add(row, el('p', { class: 'lh-card-hint', style: 'margin-top:6px', text: r0.why }));
+        add(c, row);
+      });
+      add(c, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639: ' + total + ' \u062f\u0642\u064a\u0642\u0629.' }));
+    }
+
+    /* vocabulary */
+    add(c, subHead('\u0643\u0644\u0645\u0627\u062a\u064a \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629', '\u0643\u0644 \u0643\u0644\u0645\u0629 \u062a\u062a\u0639\u0644\u0645\u0647\u0627 \u0628\u0645\u0639\u0646\u0627\u0647\u0627\u060c \u0648\u062a\u0642\u062f\u0631\u064a \u062a\u0631\u062c\u0639\u064a \u0644\u064a\u0647\u0627 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.'));
+    var addedToday = g.vocab.filter(function (v) { return v.added === t; }).length;
+    add(c, statRow(
+      stat('\u0643\u0644\u0645\u0627\u062a', String(g.vocab.length)),
+      stat('\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', String(addedToday)),
+      stat('\u0623\u064a\u0627\u0645 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a', String(Object.keys(g.log).length))));
+    if (!g.vocab.length) add(c, emptyLine('\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0643\u0644\u0645\u0627\u062a. \u0623\u0648\u0644 \u0643\u0644\u0645\u0629 \u062a\u062a\u0636\u0627\u0641 \u0645\u0646 \u062a\u062d\u062a.'));
+    g.vocab.slice().reverse().slice(0, EXPANDED['vocab'] ? 500 : 12).forEach(function (v) {
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: v.de + (v.ar ? ' \u2014 ' + v.ar : '') }));
+      var bits = [];
+      if (v.note) bits.push(v.note);
+      if (v.added) bits.push(shortDate(v.added));
+      if (bits.length) add(m, el('span', { class: 'lh-item-meta', text: bits.join(' \u00b7 ') }));
+      add(head, m);
+      add(head, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': '\u0645\u0633\u062d',
+        onclick: function () { var ix = g.vocab.indexOf(v); if (ix >= 0) g.vocab.splice(ix, 1); save(); draw(); }
+      }, '\u00d7'));
+      add(row, head);
+      add(c, row);
+    });
+    if (g.vocab.length > 12) {
+      add(c, el('button', {
+        class: 'lh-more', type: 'button',
+        onclick: function () { EXPANDED['vocab'] = !EXPANDED['vocab']; draw(); }
+      }, EXPANDED['vocab'] ? '\u0623\u0642\u0644' : '\u0643\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062a (' + g.vocab.length + ')'));
+    }
+    add(c, addForm({
+      fields: [
+        { key: 'de', ph: 'الكلمة بالألماني', def: '' },
+        { key: 'ar', ph: 'المعنى بالعربي' },
+        { key: 'note', ph: 'مثال أو ملاحظة (اختياري)' }
+      ],
+      required: 'de',
+      addLabel: '\u0636\u064a\u0641\u064a \u0643\u0644\u0645\u0629',
+      add: function (v) {
+        var de = String(v.de || '').trim();
+        if (!de) return;
+        g.vocab.push({ id: uid(), de: de, ar: String(v.ar || '').trim(), note: String(v.note || '').trim(), added: today() });
+        save(); draw();
+      }
+    }));
+    add(c, el('button', {
+      class: 'lh-daily-btn', type: 'button', style: 'margin-top:9px',
+      onclick: function () {
+        var lv = g.log[t] ? 0 : 1;
+        if (lv) g.log[t] = 1; else delete g.log[t];
+        save(); draw();
+      }
+    }, g.log[t] ? '\u0634\u064a\u0644\u064a \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' : '\u0639\u0644\u0645\u062a \u0623\u0644\u0645\u0627\u0646\u064a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629'));
+    return c;
   }
 
   /* ============================ shell ============================ */
