@@ -888,3 +888,19 @@ html[data-theme="night"] .lh-lcell{background:#302b33;border-color:#463d48}
 .lh-wiki-sec{margin-top:12px}
 .lh-wiki-h{width:100%;box-sizing:border-box;border:none;background:transparent;font-family:'Baloo Bhaijaan 2',sans-serif;font-size:14px;color:#2A2118;padding:0 0 2px;border-bottom:1px solid #efe6dd}
 .lh-wiki-sec .lh-sel-note{margin-top:6px}
+
+.lh-ig-top{display:flex;align-items:center;gap:6px;border-bottom:1px solid #efe6dd;padding-bottom:8px;margin-bottom:10px}
+.lh-ig-top .lh-ig-handle{font-size:17px}
+.lh-ig-ver{flex:0 0 auto;width:17px;height:17px;border-radius:50%;border:none;background:#d9d2c9;color:#fff;font-size:10px;line-height:1;cursor:pointer;padding:0}
+.lh-ig-ver.on{background:#2f7fe0}
+.lh-ig-menu{flex:0 0 auto;font-size:15px;color:#2A2118;margin-inline-start:auto}
+.lh-ig-counts{display:flex;gap:10px;flex:1 1 auto;justify-content:space-around}
+.lh-ig-count{align-items:center;text-align:center}
+.lh-ig-countin{width:66px;border:1px solid #efe6dd;border-radius:7px;background:#fffdf8;padding:3px 4px;font-family:inherit;font-size:13px;font-weight:700;color:#2A2118;text-align:center}
+.lh-ig-countl{font-size:10.5px;color:#8a7c76;margin-top:2px}
+.lh-ig-name{width:100%;box-sizing:border-box;border:none;background:transparent;font-family:inherit;font-size:14px;font-weight:700;color:#2A2118;padding:0;margin-top:8px}
+.lh-ig-name:focus{outline:none}
+.lh-ig-bio{margin-top:2px}
+.lh-ig-bioin{width:100%;box-sizing:border-box;border:none;background:transparent;font-family:inherit;font-size:12.5px;line-height:1.65;color:#40353A;padding:0;resize:vertical;direction:ltr;text-align:left}
+.lh-ig-bioin:focus{outline:none}
+.lh-ig-prof{align-items:center}

@@ -5941,10 +5941,16 @@
     var c = celineBox();
     if (!c.world || typeof c.world !== 'object') c.world = {};
     var w = c.world;
-    if (!w.ig || typeof w.ig !== 'object') w.ig = {
-      handle: '@ladyplotwist',
-      bio: 'bright ethereal baddie \u00b7 \u0623\u0633\u0648\u062f \u0648\u0630\u0647\u0628\u064a \u00b7 \u0627\u0644\u0642\u0627\u0647\u0631\u0629',
-      followers: 7000000, following: 318, avatar: '',
+    if (!w.ig || typeof w.ig !== 'object' || w.ig.v !== 2) w.ig = {
+      v: 2,
+      handle: '@seyolql',
+      name: 'Sara De Lauretz',
+      verified: 1,
+      bio: 'Author | Entrepreneur | Public Figure\nFounder @Perseatea\nNYT Bestselling Author \u2014 When Belladonna Season Arrives',
+      posts_count: 86,
+      followers: 7400000,
+      following: 24,
+      avatar: '',
       highlights: [
         { id: 'hl1', n: '\u0623\u0633\u0648\u062f' },
         { id: 'hl2', n: '\u0630\u0647\u0628\u064a' },
@@ -5952,16 +5958,17 @@
         { id: 'hl4', n: '\u0643\u0631\u064a\u0645\u064a' }
       ],
       posts: [
-        { id: 'p1', date: '2027-01-04', img: '', likes: 1840, cap: '\u0627\u0644\u064a\u0648\u0645 \u0645\u0634 \u0645\u0632\u0627\u062c. \u0628\u0633 ٢\u0660 \u062f\u0642\u064a\u0642\u0629 \u0648\u0627\u062a\u0639\u0645\u0644\u062a.', comments: [
-          { id: 'c1', who: 'nour', t: '\u0628\u0631\u0627\u0641\u0648 \u064a\u0627 \u0628\u0637\u0629' },
-          { id: 'c2', who: 'studio7', t: '\u0627\u0644\u062c\u0644\u0633\u0629 \u0627\u0644\u062c\u0627\u064a\u0629 \u0627\u0644\u062e\u0645\u064a\u0633' }
+        { id: 'p1', date: '2027-01-05', img: '', likes: 41200, cap: '\u0627\u0644\u0628\u0646\u063a\u0627\u0644 \u0628\u064a\u0639\u0631\u0641 \u064a\u062e\u062a\u0627\u0631 \u0627\u0644\u063a\u0631\u0636 \u0627\u0644\u063a\u0644\u0637 \u0648\u0627\u0644\u0623\u0631\u064a\u0643\u0629 \u0627\u0644\u063a\u0644\u0637\u0629\u060c \u0648\u0628\u064a\u0628\u0637\u0644 \u064a\u0628\u0635 \u0644\u0644\u0643\u0627\u0645\u064a\u0631\u0627.', comments: [
+          { id: 'c1', who: 'nour', t: '\u0627\u0644\u0642\u0637 \u062f\u0647 \u0639\u0627\u0631\u0641 \u0642\u064a\u0645\u062a\u0647' }
         ] },
-        { id: 'p2', date: '2027-01-02', img: '', likes: 2310, cap: '\u0623\u0633\u0648\u062f \u0648\u0630\u0647\u0628\u064a\u060c \u0648\u0645\u0641\u064a\u0634 \u062a\u0641\u0633\u064a\u0631.', comments: [
-          { id: 'c3', who: 'nour', t: '\u0627\u0644\u0644\u0648\u0643 \u062f\u0647 \u064a\u0627 \u0633\u064a\u0644\u064a\u0646' }
+        { id: 'p2', date: '2027-01-03', img: '', likes: 28800, cap: '\u0645\u0643\u062a\u0628\u060c \u0642\u0647\u0648\u0629\u060c \u0648\u0634\u0627\u0634\u062a\u064a\u0646. \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062c\u062f\u064a\u062f \u0645\u0634 \u0647\u064a\u062a\u0643\u062a\u0628 \u0628\u062d\u0645\u0627\u0633\u060c \u0647\u064a\u062a\u0643\u062a\u0628 \u0628\u0645\u0648\u0627\u0639\u064a\u062f.', comments: [] },
+        { id: 'p3', date: '2026-12-29', img: '', likes: 52100, cap: '\u0635\u0641\u062d\u0629 \u0627\u0644\u062a\u0648\u0642\u064a\u0639. \u0623\u0648\u0644 \u0645\u0631\u0629 \u0623\u0634\u0648\u0641 \u0627\u0633\u0645\u064a \u0645\u0637\u0628\u0648\u0639 \u0628\u0627\u0644\u062d\u0628\u0631.', comments: [
+          { id: 'c2', who: 'publisher', t: '\u0645\u0628\u0631\u0648\u0643 \u064a\u0627 \u0633\u0627\u0631\u0629' }
         ] },
-        { id: 'p3', date: '2026-12-28', img: '', likes: 1520, cap: 'd\u00e9sol\u00e9. \u0628\u0633 \u0644\u0645\u0627 \u0627\u0644\u0645\u0648\u0642\u0641 \u064a\u0633\u062a\u0627\u0647\u0644.', comments: [] },
-        { id: 'p4', date: '2026-12-21', img: '', likes: 3020, cap: '\u0645\u0631\u062d\u0629\u060c \u0628\u0633 \u0645\u0634 \u0633\u0647\u0644\u0629.', comments: [
-          { id: 'c4', who: 'kareem', t: '\u0645\u062a\u0641\u0642\u064a\u0646' }
+        { id: 'p4', date: '2026-12-22', img: '', likes: 33600, cap: '\u062a\u0644\u062c \u0648\u0644\u0648\u062d \u0648\u062a\u0646\u0641\u0633. \u0623\u062d\u0633\u0646 \u062d\u0627\u062c\u0629 \u0641\u064a \u0627\u0644\u0645\u0631\u062a\u0641\u0639\u0627\u062a: \u0645\u0641\u064a\u0634 \u062d\u062f \u0628\u064a\u0639\u0631\u0641\u0643.', comments: [] },
+        { id: 'p5', date: '2026-12-15', img: '', likes: 47300, cap: '\u0634\u0646\u0637\u0629 \u0633\u0648\u062f\u0627\u0621\u060c \u0643\u0639\u0628 \u0639\u0627\u0644\u064a\u060c \u0648\u0642\u0647\u0648\u0629 \u0628\u0627\u0631\u062f\u0629. \u0627\u0644\u0644\u0648\u0643 \u0627\u0644\u0645\u062d\u0633\u0648\u0628 \u062f\u0647 \u0645\u0634 \u0635\u062f\u0641\u0629.', comments: [] },
+        { id: 'p6', date: '2026-12-08', img: '', likes: 61500, cap: '\u0627\u0644\u062e\u064a\u0644 \u0628\u064a\u0639\u0644\u0651\u0645 \u0627\u0644\u0647\u062f\u0648\u0621 \u0642\u0628\u0644 \u0627\u0644\u0633\u0631\u0639\u0629. \u0648\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629 \u0643\u0646\u062a \u0645\u062d\u062a\u0627\u062c\u0629 \u0627\u0644\u0647\u062f\u0648\u0621 \u0623\u0643\u062a\u0631.', comments: [
+          { id: 'c3', who: 'studio7', t: '\u0635\u0648\u0631 \u0627\u0644\u062c\u0644\u0633\u0629 \u062c\u0627\u0647\u0632\u0629' }
         ] }
       ]
     };
@@ -5997,14 +6004,16 @@
       { id: 'pr2', out: '\u0630\u0627 \u0643\u0627\u064a\u0631\u0648 \u0631\u064a\u0641\u064a\u0648', head: '\u0645\u0646 \u0627\u0644\u062f\u0627\u062e\u0644: \u0639\u0642\u062f \u0627\u0644\u062b\u0642\u0629', date: '2026-12-26', body: '\u0628\u062a\u062d\u0643\u064a \u0639\u0646 \u0627\u0644\u0627\u0646\u0636\u0628\u0627\u0637 \u0643\u0623\u0646\u0647 \u062d\u0627\u062c\u0629 \u0645\u0645\u0644\u0629\u060c \u0644\u0643\u0646\u0647\u0627 \u0628\u062a\u062a\u0643\u0644\u0645 \u0639\u0646\u0647 \u0628\u0628\u0633\u0627\u0637\u0629: \u062a\u062a\u062d\u0631\u0643\u060c \u062d\u062a\u0649 \u0644\u0648 \u0627\u0644\u062d\u0645\u0627\u0633 \u063a\u0627\u064a\u0628.' },
       { id: 'pr3', out: '\u0623\u0648\u0631\u0627\u0642', head: '\u0627\u0644\u0644\u064a \u0645\u0634 \u0633\u0639\u0631\u0647', date: '2026-12-18', body: '\u0641\u064a \u0645\u0642\u0627\u0628\u0644\u0629 \u0642\u0635\u064a\u0631\u0629\u060c \u062a\u0631\u0641\u0636 \u062a\u062d\u062f\u064a\u062f \u0633\u0639\u0631 \u0644\u0646\u0641\u0633\u0647\u0627. \u00ab\u062f\u0647 \u0645\u0634 \u0633\u0639\u0631\u0647\u00bb\u060c \u0628\u062a\u0642\u0648\u0644\u060c \u0648\u062a\u0633\u0643\u062a.' }
     ];
-    if (!w.wiki || typeof w.wiki !== 'object') w.wiki = {
-      title: '\u0633\u064a\u0644\u064a\u0646 \u062f\u064a \u0644\u0627\u0643\u0631\u0648\u0641\u0648\u0631\u062f',
-      sub: 'The Lady Plotwist',
+    if (!w.wiki || typeof w.wiki !== 'object' || w.wiki.v !== 2) w.wiki = {
+      v: 2,
+      title: 'Sara De Lauretz',
+      sub: '\u0633\u064a\u0644\u064a\u0646 \u062f\u064a \u0644\u0627\u0643\u0631\u0648\u0641\u0648\u0631\u062f \u00b7 The Lady Plotwist',
       info: [
+        { k: '\u0627\u0644\u0627\u0633\u0645', v: 'Sara De Lauretz' },
+        { k: '\u0627\u0644\u0644\u0642\u0628', v: '\u0633\u064a\u0644\u064a\u0646 \u062f\u064a \u0644\u0627\u0643\u0631\u0648\u0641\u0648\u0631\u062f' },
         { k: '\u0627\u0644\u0645\u0648\u0644\u062f', v: '\u0668 \u0646\u0648\u0641\u0645\u0628\u0631' },
         { k: '\u0627\u0644\u0645\u0643\u0627\u0646', v: '\u0627\u0644\u0625\u0633\u0643\u0646\u062f\u0631\u064a\u0629' },
-        { k: '\u0627\u0644\u0645\u0647\u0646\u0629', v: '\u0635\u0627\u0646\u0639\u0629 \u0645\u062d\u062a\u0648\u0649 \u0648\u0645\u062f\u0631\u0628\u0629' },
-        { k: '\u0627\u0644\u0644\u0642\u0628', v: 'The Lady Plotwist' }
+        { k: '\u0627\u0644\u0645\u0647\u0646\u0629', v: '\u0635\u0627\u0646\u0639\u0629 \u0645\u062d\u062a\u0648\u0649 \u0648\u0645\u062f\u0631\u0628\u0629' }
       ],
       sections: [
         { id: 's1', h: '\u0627\u0644\u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0628\u0643\u0631\u0629', b: '\u0627\u062a\u0631\u0628\u062a \u0641\u064a \u0628\u064a\u062a \u0641\u064a\u0647 \u0643\u062a\u0628 \u0643\u062a\u064a\u0631 \u0648\u0645\u0633\u0627\u062d\u0629 \u0642\u0644\u064a\u0644\u0629. \u0627\u0644\u0647\u062f\u0648\u0621 \u062f\u0647 \u0647\u0648 \u0627\u0644\u0644\u064a \u0639\u0644\u0651\u0645\u0647\u0627 \u062a\u0634\u0648\u0641 \u0627\u0644\u0645\u0648\u0642\u0641 \u0645\u0646 \u0628\u0631\u0647 \u0642\u0628\u0644 \u0645\u0627 \u062a\u062f\u062e\u0644\u0647.' },
@@ -6035,6 +6044,21 @@
   function celX(fn, label) {
     return el('button', { class: 'lh-del', type: 'button', 'aria-label': 'مسح', onclick: fn }, label || '×');
   }
+  function celShort(v) {
+    var n = num(v);
+    if (n >= 1000000) return (Math.round(n / 100000) / 10) + 'M';
+    if (n >= 1000) return (Math.round(n / 100) / 10) + 'k';
+    return String(n);
+  }
+  function celParseNum(v) {
+    var t = String(v || '').trim().toLowerCase().replace(/,/g, '');
+    var m = t.match(/^([0-9]*\.?[0-9]+)\s*([km])?/);
+    if (!m) return num(v);
+    var n = parseFloat(m[1]);
+    if (m[2] === 'k') n *= 1000;
+    if (m[2] === 'm') n *= 1000000;
+    return Math.round(n);
+  }
   function celNum(v) {
     var n = num(v);
     if (n >= 1000) return (Math.round(n / 100) / 10) + 'k';
@@ -6059,25 +6083,36 @@
 
     if (w.tab === 'ig') {
       var ig = w.ig;
+      var top = el('div', { class: 'lh-ig-top' });
+      add(top, celField(ig.handle, '@handle', function (v) { ig.handle = v; }, 'lh-ig-handle'));
+      add(top, el('button', {
+        class: 'lh-ig-ver' + (ig.verified ? ' on' : ''), type: 'button', title: 'verified',
+        onclick: function () { ig.verified = ig.verified ? 0 : 1; save(); draw(); }
+      }, '\u2713'));
+      add(top, el('span', { class: 'lh-ig-menu', text: '\u2630' }));
+      add(body, top);
       var prof = el('div', { class: 'lh-ig-prof' });
       var av = el('div', { class: 'lh-ig-av' });
       if (ig.avatar) add(av, el('img', { src: ig.avatar, alt: '' }));
       add(prof, av);
-      var pinfo = el('div', { class: 'lh-ig-info' });
-      add(pinfo, celField(ig.handle, '@handle', function (v) { ig.handle = v; }, 'lh-ig-handle'));
       var counts = el('div', { class: 'lh-ig-counts' });
-      [['\u0645\u062a\u0627\u0628\u0639', 'followers'], ['\u0628\u062a\u062a\u0627\u0628\u0639', 'following']].forEach(function (p) {
+      [['\u0645\u0646\u0634\u0648\u0631', 'posts_count'], ['\u0645\u062a\u0627\u0628\u0639', 'followers'], ['\u0628\u062a\u062a\u0627\u0628\u0639', 'following']].forEach(function (p) {
         var cell = el('div', { class: 'lh-ig-count' });
-        var inp = el('input', { type: 'text', class: 'lh-ig-countin', value: String(ig[p[1]] || 0) });
-        inp.addEventListener('change', function () { ig[p[1]] = num(inp.value); save(); draw(); });
+        var inp = el('input', { type: 'text', class: 'lh-ig-countin', value: celShort(ig[p[1]] || 0) });
+        inp.addEventListener('change', function () { ig[p[1]] = celParseNum(inp.value); save(); draw(); });
         add(cell, inp);
         add(cell, el('span', { class: 'lh-ig-countl', text: p[0] }));
         add(counts, cell);
       });
-      add(pinfo, counts);
-      add(prof, pinfo);
+      add(prof, counts);
       add(body, prof);
-      add(body, celField(ig.bio, 'bio', function (v) { ig.bio = v; }));
+      add(body, celField(ig.name, '\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0638\u0627\u0647\u0631', function (v) { ig.name = v; }, 'lh-ig-name'));
+      var bioWrap = el('div', { class: 'lh-ig-bio' });
+      var bioIn = el('textarea', { class: 'lh-ig-bioin', rows: '4' });
+      bioIn.value = ig.bio || '';
+      bioIn.addEventListener('change', function () { ig.bio = bioIn.value; save(); });
+      add(bioWrap, bioIn);
+      add(body, bioWrap);
       add(body, celField(ig.avatar, '\u0644\u064a\u0646\u0643 \u0635\u0648\u0631\u0629 \u0627\u0644\u0628\u0631\u0648\u0641\u0627\u064a\u0644', function (v) { ig.avatar = v; }, 'lh-sel-url'));
       var hl = el('div', { class: 'lh-ig-hl' });
       ig.highlights.forEach(function (h) {
