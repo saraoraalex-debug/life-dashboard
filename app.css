@@ -646,3 +646,11 @@ html[data-theme="night"] .lh-inner-meta{color:#bdaeb5}
 .lh-moonday{font-size:9.5px;color:var(--ink-3)}
 html[data-theme="night"] .lh-mooncell{background:#302b33;border-color:#463d48}
 @media(min-width:900px){.lh-moonstrip{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.lh-print{display:none}
+@media print{
+  body *{visibility:hidden}
+  .lh-print,.lh-print *{visibility:visible}
+  .lh-print{display:block;position:absolute;inset-inline-start:0;top:0;width:100%;padding:0 12px;font-size:12px;line-height:1.7}
+  .lh-print h2{font-size:18px;margin:0 0 4px}
+  .lh-print h3{font-size:14px;margin:14px 0 4px}
+}

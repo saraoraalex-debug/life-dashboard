@@ -87,6 +87,7 @@
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
       periodDays: {}, periodCycles: [], moonNotes: {},
+      med: { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [] },
       products: [], hairLog: [], washLog: [],
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
@@ -1022,6 +1023,13 @@
       add(pEnt, el('p', { class: 'lh-card-hint', text: ps0.last ? 'آخر دورة ' + shortDate(ps0.last) + ' · المتوسط ' + ps0.avg + ' يوم · الجاية ' + shortDate(ps0.next) : 'كل يوم بيتسجل لوحده: النزول، اللون، التقلصات، الأعراض، المنتجات، والنوم.' }));
       add(pEnt, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('period'); } }, 'افتحي سجل الدورة \u2190'));
       add(wrap, pEnt);
+      var mEnt = el('section', { class: 'lh-card' });
+      withArt(mEnt, '\u2695', '', 'lh-art-thin');
+      add(mEnt, el('span', { class: 'lh-eyebrow', text: 'صحة' }));
+      add(mEnt, el('h3', { class: 'lh-card-title', text: 'سجلي الطبي' }));
+      add(mEnt, el('p', { class: 'lh-card-hint', text: 'فصيلة الدم، الحساسية، الأدوية، التحاليل، الدكاترة والمواعيد. محفوظ على المتصفح ده بس.' }));
+      add(mEnt, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('med'); } }, 'افتحي السجل الطبي \u2190'));
+      add(wrap, mEnt);
     }
 
     /* today card */
@@ -3389,6 +3397,216 @@
     return wrap;
   }
 
+  /* ============================ medical record ============================ */
+  var BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'مش عارفة'];
+  function med() {
+    if (!S.med) S.med = { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [] };
+    return S.med;
+  }
+  function medList(card, title, key, fields, empty, render) {
+    var m = med();
+    m[key] = m[key] || [];
+    add(card, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:13px', text: title }));
+    if (!m[key].length) add(card, emptyLine(empty));
+    m[key].slice().reverse().forEach(function (item) {
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var box = el('div', { class: 'lh-item-main' });
+      add(box, el('b', { text: render(item)[0] }));
+      add(box, el('span', { class: 'lh-item-meta', text: render(item)[1] || '—' }));
+      add(head, box);
+      add(head, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+        onclick: function () { m[key].splice(m[key].indexOf(item), 1); save(); draw(); }
+      }, '×'));
+      add(row, head);
+      add(card, row);
+    });
+    add(card, addForm({
+      fields: fields,
+      required: fields[0].key,
+      addLabel: 'ضيفي',
+      add: function (v) {
+        var item = { id: uid() };
+        fields.forEach(function (f) { item[f.key] = String(v[f.key] || '').trim(); });
+        if (!item[fields[0].key]) return;
+        m[key].push(item); save(); draw();
+      }
+    }));
+  }
+  function viewMed() {
+    var t = today();
+    var m = med();
+    var wrap = el('div');
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    var vh = el('div', { class: 'lh-view-head-ico' });
+    add(vh, areaIcon('body', 'lg'));
+    add(vh, el('span', { class: 'lh-eyebrow', text: 'صحة' }));
+    add(left, vh);
+    add(left, el('h2', { class: 'lh-view-title', text: 'سجلي الطبي' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'فصيلة الدم، الحساسية، الأدوية، الأمراض، العمليات، التطعيمات، التحاليل، التاريخ العائلي، الدكاترة والمواعيد، وسجل الزيارات.' }));
+    add(hd, left);
+    add(wrap, hd);
+
+    add(wrap, el('p', { class: 'lh-card-hint', style: 'margin:8px 2px 0', text: 'الملف بيتبني مع الوقت. مش لازم تكمليه النهاردة — أي حاجة تضيفيها بتقعد هنا وبتظهر في الملخص.' }));
+    var priv = el('div', { class: 'lh-pills' });
+    add(priv, el('span', { class: 'lh-pill lh-pill-soft', style: 'border-style:solid', text: 'محفوظ على المتصفح ده بس — مش مرفوع على الموقع.' }));
+    add(wrap, priv);
+    var bl = el('div', { class: 'lh-pills' });
+    add(bl, el('button', { class: 'lh-pill lh-pill-soft', type: 'button', onclick: function () { go('body'); } }, '\u2192 \u0631\u062c\u0648\u0639\u064a \u0644\u062c\u0633\u0645'));
+    add(wrap, bl);
+
+    /* basics */
+    var bc = el('section', { class: 'lh-card' });
+    withArt(bc, '\u2695', '', 'lh-art-thin');
+    add(bc, el('span', { class: 'lh-eyebrow', text: 'الأساسيات' }));
+    add(bc, el('h3', { class: 'lh-card-title', text: 'فصيلة الدم والقياسات' }));
+    var b1 = el('div', { class: 'lh-note' });
+    add(b1, el('span', { class: 'lh-field-label', text: 'فصيلة الدم' }));
+    var sel = el('select', { class: 'lh-add-num' });
+    BLOOD.forEach(function (b) { add(sel, el('option', { value: b }, b)); });
+    sel.value = m.blood || 'مش عارفة';
+    sel.addEventListener('change', function () { m.blood = sel.value; save(); draw(); });
+    add(b1, sel);
+    add(bc, b1);
+    add(bc, goalInput('الطول', num(m.height) || 0, function (v) { m.height = v; }, 'سم', 1));
+    add(bc, goalInput('الوزن', num(m.weight) || 0, function (v) { m.weight = v; }, 'كجم', 1));
+    if (num(m.height) > 0 && num(m.weight) > 0) {
+      var bmi = num(m.weight) / Math.pow(num(m.height) / 100, 2);
+      add(bc, el('p', { class: 'lh-card-hint', text: 'مؤشر كتلة الجسم: ' + round1(bmi) + ' (محسوب من الطول والوزن اللي كتبتيهم).' }));
+    }
+    add(wrap, bc);
+
+    /* allergies, meds, conditions */
+    var ac = el('section', { class: 'lh-card' });
+    add(ac, el('span', { class: 'lh-eyebrow', text: 'مهم' }));
+    add(ac, el('h3', { class: 'lh-card-title', text: 'حساسية وأدوية وحالات' }));
+    medList(ac, 'الحساسية', 'allergies', [{ key: 'name', type: 'text', ph: 'من إيه' }, { key: 'reaction', type: 'text', ph: 'إيه اللي بيحصل' }], 'لسه مفيش حساسية مسجلة.', function (x) { return [x.name, x.reaction]; });
+    medList(ac, 'أدوية باخدها دلوقتي', 'meds', [{ key: 'name', type: 'text', ph: 'اسم الدوا' }, { key: 'dose', type: 'text', ph: 'الجرعة' }, { key: 'freq', type: 'text', ph: 'كل قد إيه' }], 'لسه مفيش أدوية.', function (x) { return [x.name, [x.dose, x.freq].filter(Boolean).join(' · ')]; });
+    medList(ac, 'أمراض أو حالات مزمنة', 'conditions', [{ key: 'name', type: 'text', ph: 'الحالة' }, { key: 'since', type: 'text', ph: 'من إمتى' }, { key: 'note', type: 'text', ph: 'ملاحظة' }], 'لسه مفيش حالات مسجلة.', function (x) { return [x.name, [x.since, x.note].filter(Boolean).join(' · ')]; });
+    add(wrap, ac);
+
+    /* surgeries + vaccines */
+    var sc2 = el('section', { class: 'lh-card' });
+    add(sc2, el('span', { class: 'lh-eyebrow', text: 'تاريخ' }));
+    add(sc2, el('h3', { class: 'lh-card-title', text: 'عمليات وتطعيمات' }));
+    medList(sc2, 'عمليات', 'surgeries', [{ key: 'name', type: 'text', ph: 'اسم العملية' }, { key: 'date', type: 'date' }, { key: 'hospital', type: 'text', ph: 'المستشفى' }], 'لسه مفيش عمليات.', function (x) { return [x.name, [x.date ? shortDate(x.date) : '', x.hospital].filter(Boolean).join(' · ')]; });
+    medList(sc2, 'تطعيمات', 'vaccines', [{ key: 'name', type: 'text', ph: 'التطعيم' }, { key: 'date', type: 'date' }, { key: 'dose', type: 'text', ph: 'الجرعة' }], 'لسه مفيش تطعيمات مسجلة.', function (x) { return [x.name, [x.date ? shortDate(x.date) : '', x.dose].filter(Boolean).join(' · ')]; });
+    add(wrap, sc2);
+
+    /* labs */
+    var lc = el('section', { class: 'lh-card' });
+    add(lc, el('span', { class: 'lh-eyebrow', text: 'تحاليل' }));
+    add(lc, el('h3', { class: 'lh-card-title', text: 'نتايج التحاليل' }));
+    add(lc, el('p', { class: 'lh-card-hint', text: 'اسم التحليل، النتيجة، والوحدة أو المعدل الطبيعي لو مكتوب.' }));
+    medList(lc, 'التحاليل', 'labs', [{ key: 'name', type: 'text', ph: 'اسم التحليل' }, { key: 'date', type: 'date' }, { key: 'result', type: 'text', ph: 'النتيجة' }, { key: 'ref', type: 'text', ph: 'المعدل الطبيعي' }], 'لسه مفيش تحاليل.', function (x) { return [x.name, [x.result, x.ref].filter(Boolean).join(' · ') + (x.date ? ' · ' + shortDate(x.date) : '')]; });
+    add(wrap, lc);
+
+    /* family */
+    var fc = el('section', { class: 'lh-card' });
+    add(fc, el('span', { class: 'lh-eyebrow', text: 'العيلة' }));
+    add(fc, el('h3', { class: 'lh-card-title', text: 'التاريخ العائلي' }));
+    medList(fc, 'التاريخ العائلي', 'family', [{ key: 'who', type: 'text', ph: 'مين (أم، أب، جدّة...)' }, { key: 'condition', type: 'text', ph: 'الحالة' }], 'لسه مفيش تاريخ عائلي مسجل.', function (x) { return [x.who, x.condition]; });
+    add(wrap, fc);
+
+    /* doctors */
+    var dc = el('section', { class: 'lh-card' });
+    add(dc, el('span', { class: 'lh-eyebrow', text: 'الدكاترة' }));
+    add(dc, el('h3', { class: 'lh-card-title', text: 'دكاترتي' }));
+    medList(dc, 'الدكاترة', 'doctors', [{ key: 'name', type: 'text', ph: 'اسم الدكتور' }, { key: 'spec', type: 'text', ph: 'التخصص' }, { key: 'phone', type: 'text', ph: 'التليفون' }], 'لسه مفيش دكاترة.', function (x) { return [x.name + (x.spec ? ' · ' + x.spec : ''), x.phone]; });
+    add(wrap, dc);
+
+    /* appointments + visits */
+    var vc = el('section', { class: 'lh-card' });
+    add(vc, el('span', { class: 'lh-eyebrow', text: 'المواعيد' }));
+    add(vc, el('h3', { class: 'lh-card-title', text: 'مواعيد جاية وزيارات' }));
+    medList(vc, 'مواعيد جاية', 'appts', [{ key: 'date', type: 'date' }, { key: 'with', type: 'text', ph: 'مع مين' }, { key: 'note', type: 'text', ph: 'ملاحظة' }], 'لسه مفيش مواعيد.', function (x) {
+      var dd = x.date ? Math.round((parseKey(x.date) - parseKey(t)) / 86400000) : null;
+      return [x.with, (x.date ? shortDate(x.date) : '') + (dd == null ? '' : dd === 0 ? ' · النهاردة' : dd > 0 ? ' · باقي ' + dd + ' يوم' : ' · فات ' + Math.abs(dd) + ' يوم')];
+    });
+    medList(vc, 'سجل الزيارات', 'visits', [{ key: 'date', type: 'date' }, { key: 'doctor', type: 'text', ph: 'عند مين' }, { key: 'reason', type: 'text', ph: 'السبب' }, { key: 'note', type: 'text', ph: 'اللي اتقال' }], 'لسه مفيش زيارات.', function (x) { return [x.doctor + (x.reason ? ' · ' + x.reason : ''), x.date ? shortDate(x.date) : '']; });
+    add(wrap, vc);
+
+    /* symptom log */
+    var sy = el('section', { class: 'lh-card' });
+    add(sy, el('span', { class: 'lh-eyebrow', text: 'أعراض' }));
+    add(sy, el('h3', { class: 'lh-card-title', text: 'سجل الأعراض' }));
+    add(sy, el('p', { class: 'lh-card-hint', text: 'كل مرة تحسي فيها بحاجة: النوع، إمتى، شدته، قد إيه قعد، كنتي بتعملي إيه، وإيه اللي خففه.' }));
+    m.symptoms = m.symptoms || [];
+    var quick = el('div', { class: 'lh-pills' });
+    ['غثيان', 'ضيق تنفس', 'دوخة', 'صداع', 'تقلصات', 'خفقان'].forEach(function (nm) {
+      add(quick, el('button', {
+        class: 'lh-pill', type: 'button',
+        onclick: function () {
+          m.symptoms.push({ id: uid(), type: nm, date: t, time: '', severity: '', dur: '', trigger: '', helped: '', note: '' });
+          save(); draw();
+        }
+      }, '+ ' + nm));
+    });
+    add(sy, quick);
+    add(sy, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: 'دوسة على النوع بتسجل حلقة بتاريخ النهاردة، وتقدري تكملي التفاصيل من القايمة تحت.' }));
+    if (!m.symptoms.length) add(sy, emptyLine('لسه مفيش حلقات مسجلة.'));
+    m.symptoms.slice().reverse().forEach(function (x) {
+      var open = !!EXPANDED['sym' + x.id];
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var box = el('div', { class: 'lh-item-main' });
+      add(box, el('b', { text: x.type }));
+      add(box, el('span', { class: 'lh-item-meta', text: [x.date ? shortDate(x.date) : '', x.time, x.severity ? 'شدة ' + x.severity : '', x.dur ? x.dur + ' دقيقة' : ''].filter(Boolean).join(' · ') }));
+      add(head, box);
+      add(head, el('button', { class: 'lh-bar-btn', type: 'button', onclick: function () { EXPANDED['sym' + x.id] = !open; draw(); } }, open ? 'أقل' : 'تفاصيل'));
+      add(head, el('button', { class: 'lh-del', type: 'button', 'aria-label': 'مسح', onclick: function () { m.symptoms.splice(m.symptoms.indexOf(x), 1); save(); draw(); } }, '×'));
+      add(row, head);
+      if (open) {
+        var eb = el('div', { class: 'lh-note' });
+        add(eb, el('span', { class: 'lh-field-label', text: 'الشدة (١-٥)' }));
+        var sev = el('div', { class: 'lh-pills' });
+        ['1', '2', '3', '4', '5'].forEach(function (v) {
+          add(sev, el('button', {
+            class: 'lh-pill' + (String(x.severity) === v ? ' lh-pill-on' : ''), type: 'button',
+            onclick: function () { x.severity = String(x.severity) === v ? '' : v; save(); draw(); }
+          }, v));
+        });
+        add(eb, sev);
+        [['time', 'الوقت', 'text'], ['dur', 'قعد كام دقيقة', 'number'], ['trigger', 'كنتي بتعملي إيه', 'text'], ['helped', 'إيه اللي خففه', 'text'], ['note', 'ملاحظات', 'text']].forEach(function (f) {
+          var line = el('div', { class: 'lh-note', style: 'margin-top:8px' });
+          add(line, el('span', { class: 'lh-field-label', text: f[1] }));
+          var i2 = el('input', { type: f[2] === 'number' ? 'number' : 'text', class: 'lh-add-num', value: x[f[0]] || '', placeholder: f[1] });
+          i2.addEventListener('change', function () { x[f[0]] = i2.value; save(); draw(); });
+          add(line, i2);
+          add(eb, line);
+        });
+        var dt = el('input', { type: 'date', class: 'lh-add-date', value: x.date || '' });
+        dt.addEventListener('change', function () { x.date = dt.value; save(); draw(); });
+        add(eb, dt);
+        add(row, eb);
+      }
+      add(sy, row);
+    });
+    add(sy, el('button', {
+      class: 'lh-daily-btn', type: 'button', style: 'margin-top:12px',
+      onclick: function () { window.print(); }
+    }, 'اطبعي ملخص للطبيب'));
+    add(sy, el('p', { class: 'lh-card-hint', style: 'margin-top:6px', text: 'الملخص بيطلع فصيلة الدم والحساسية والأدوية والحالات، وبعده كل حلقات الأعراض بالتفاصيل.' }));
+    add(wrap, sy);
+
+    /* printable summary */
+    var pr = el('div', { class: 'lh-print' });
+    add(pr, el('h2', { text: 'ملخص طبي — ' + 'لوحة حياتي' }));
+    add(pr, el('p', { text: 'اتطبع في ' + longDate(t) }));
+    add(pr, el('p', { text: 'فصيلة الدم: ' + (m.blood || '—') + ' · الطول: ' + (m.height || '—') + ' سم · الوزن: ' + (m.weight || '—') + ' كجم' }));
+    add(pr, el('p', { text: 'الحساسية: ' + ((m.allergies || []).map(function (a) { return a.name + (a.reaction ? ' (' + a.reaction + ')' : ''); }).join('، ') || '—') }));
+    add(pr, el('p', { text: 'أدوية: ' + ((m.meds || []).map(function (a) { return a.name + (a.dose ? ' ' + a.dose : ''); }).join('، ') || '—') }));
+    add(pr, el('p', { text: 'حالات مزمنة: ' + ((m.conditions || []).map(function (a) { return a.name; }).join('، ') || '—') }));
+    add(pr, el('h3', { text: 'حلقات الأعراض' }));
+    (m.symptoms || []).slice().sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; }).forEach(function (x) {
+      add(pr, el('p', { text: [x.date ? shortDate(x.date) : '', x.time, x.type, x.severity ? 'شدة ' + x.severity + '/5' : '', x.dur ? x.dur + ' دقيقة' : '', x.trigger ? 'وقت: ' + x.trigger : '', x.helped ? 'خففه: ' + x.helped : '', x.note ? 'ملاحظات: ' + x.note : ''].filter(Boolean).join(' — ') }));
+    });
+    add(wrap, pr);
+    return wrap;
+  }
+
   /* ============================ moon ============================ */
   var MOON_REF = Date.UTC(2000, 0, 6, 18, 14);
   var SYN = 29.530588853;
@@ -3401,6 +3619,16 @@
     ['أحدب أخير', '\ud83c\udf16'],
     ['تربيع أخير', '\ud83c\udf17'],
     ['هلال أخير', '\ud83c\udf18']
+  ];
+  var MOON_MEAN = [
+    'محاق: بداية هادية. بيتقال إنه وقت تخطيط ونية جديدة، مش وقت تنفيذ.',
+    'هلال أول: حركة. بيتقال إنه وقت أول خطوة صغيرة ناحية اللي ناويه.',
+    'تربيع أول: دفع. بيتقال إنه وقت عقبات بسيطة بتخليكي تشدي حيلك.',
+    'أحدب أول: تعديل. بيتقال إنه وقت مراجعة وتظبيط قبل الذروة.',
+    'بدر: ذروة ووضوح. بيتقال إنه وقت طاقة عالية ونتايج باينة.',
+    'أحدب أخير: تنظيم. بيتقال إنه وقت شكر وترتيب وتخفيف اللي مش محتاجاه.',
+    'تربيع أخير: مراجعة. بيتقال إنه وقت تسألي نفسك إيه اللي نفع وإيه اللي لأ.',
+    'هلال أخير: راحة. بيتقال إنه وقت تفريغ وسكون قبل بداية جديدة.'
   ];
   function moonAge(dateKey) {
     var ms = parseKey(dateKey).getTime() - MOON_REF;
@@ -3499,6 +3727,33 @@
       })));
     }
     add(wrap, cc);
+
+    /* her last start, and the pattern across starts */
+    var pat = el('section', { class: 'lh-card' });
+    add(pat, el('span', { class: 'lh-eyebrow', text: 'الربط بدورتك' }));
+    add(pat, el('h3', { class: 'lh-card-title', text: 'آخر دورة والقمر' }));
+    if (cs.length) {
+      var lastC = cs[cs.length - 1];
+      var lm = moonInfo(lastC.start);
+      add(pat, el('p', { class: 'lh-daily-line', text: lm.glyph + ' ' + lm.name }));
+      add(pat, el('p', { class: 'lh-card-hint', text: 'دورتك اللي بدأت ' + shortDate(lastC.start) + ' كان القمر فيها ' + lm.name + ' (نوره ' + lm.illum + '%).' }));
+      add(pat, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: MOON_MEAN[lm.ix] }));
+      var tally = {};
+      cs.forEach(function (c) {
+        var mm3 = moonInfo(c.start);
+        tally[mm3.name] = (tally[mm3.name] || 0) + 1;
+      });
+      var top = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0];
+      if (cs.length >= 2) {
+        add(pat, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: 'أكتر مرحلة تكررت مع بداية دورتك: ' + top + ' (' + tally[top] + ' من ' + cs.length + ').' }));
+      } else {
+        add(pat, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: 'سجلي دورتين أو أكتر عشان النمط يبان.' }));
+      }
+      add(pat, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: 'ده ربط بالتاريخ مش سبب: القمر مش بيمنع أو بيسبب حاجة، بس بيسهل إنك تشوفي لو في نمط ثابت عندك.' }));
+    } else {
+      add(pat, emptyLine('أول ما تسجلي بداية دورة في جسم، هقولك القمر كان في أنهي مرحلة اليوم ده.'));
+    }
+    add(wrap, pat);
 
     /* how each phase felt */
     var nc = el('section', { class: 'lh-card' });
@@ -4096,7 +4351,7 @@
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon') return h;
+    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon' || h === 'med') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -4162,6 +4417,7 @@
     else if (route === 'supra') view = viewSupra();
     else if (route === 'period') view = viewPeriod();
     else if (route === 'moon') view = viewMoon();
+    else if (route === 'med') view = viewMed();
     else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
     add(contentEl, view);
