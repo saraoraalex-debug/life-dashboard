@@ -1025,15 +1025,6 @@
     if (a.key === 'man') add(wrap, manInnerCard());
     if (a.key === 'man') add(wrap, affTracker());
     if (a.key === 'acad') add(wrap, studyTracker());
-    if (a.key === 'acad') add(wrap, germanCard());
-    if (a.key === 'acad') add(wrap, germanTracker());
-    if (a.key === 'acad') {
-      var gj = el('section', { class: 'lh-card lh-card-tight' });
-      add(gj, el('span', { class: 'lh-eyebrow', text: 'A1 \u0623\u0644\u0645\u0627\u0646\u064a' }));
-      add(gj, el('p', { class: 'lh-card-hint', text: '\u0631\u0643\u0646 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a \u0628\u0642\u0649 \u0644\u0648 \u0634\u0627\u0634\u0629 \u0644\u0648\u062d\u062f\u0647 \u0641\u064a \u0627\u0644\u0642\u0627\u064a\u0645\u0629 \u0627\u0644\u0641\u0648\u0642\u060c \u0648\u0644\u0633\u0647 \u0645\u0648\u062c\u0648\u062f \u0647\u0646\u0627 \u0628\u0631\u0636\u0647.' }));
-      add(gj, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('german'); } }, '\u0627\u0641\u062a\u062d\u064a \u0631\u0643\u0646 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a \u2190'));
-      add(wrap, gj);
-    }
     if (a.key === 'hair') add(wrap, hairProfileCard());
     if (a.key === 'soul') {
       var mi0 = moonInfo(today()), nx0 = moonNext(today());
@@ -5860,6 +5851,8 @@
     ['no', 'near', 'away'].forEach(function (k2) { if (!Array.isArray(c.bounds[k2])) c.bounds[k2] = []; });
     if (!c.value || typeof c.value !== 'object') c.value = { wont: ['', '', ''], say: '' };
     if (!Array.isArray(c.value.wont)) c.value.wont = ['', '', ''];
+    if (typeof c.future !== 'string') c.future = '';
+    if (typeof c.futureReads !== 'number') c.futureReads = 0;
     return c;
   }
   function celLog() { if (!Array.isArray(S.celineLog)) S.celineLog = []; return S.celineLog; }
@@ -6404,6 +6397,23 @@
       add(lw, el('p', { class: 'lh-card-hint', text: shortDate(w.date) + ' · ' + w.minutes + ' دقيقة' + (w.tag ? ' · ' + w.tag : '') + (w.decision ? ' · قررتي: ' + w.decision : '') }));
     });
     add(wrap, lw);
+
+    /* ---------- selina in a year ---------- */
+    var fc = el('section', { class: 'lh-card lh-future-card' });
+    add(fc, el('span', { class: 'lh-eyebrow', text: 'بعد سنة' }));
+    add(fc, el('h3', { class: 'lh-card-title', text: 'سيلين بعد سنة' }));
+    add(fc, el('p', { class: 'lh-card-hint', text: 'اكتبيها مرة واحدة. بتتقرا مرة في الأسبوع.' }));
+    var fta = el('textarea', { class: 'lh-sel-note', rows: '4', placeholder: 'سيلين بعد سنة بتكون فين؟ وبتعمل إيه في يومها؟' });
+    fta.value = c.future || '';
+    fta.addEventListener('change', function () { c.future = fta.value.trim(); save(); });
+    add(fc, fta);
+    var reads = num(c.futureReads);
+    add(fc, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: 'قرأتها ' + reads + ' مرات' + (c.futureLast ? ' · آخر مرة ' + shortDate(c.futureLast) : '') }));
+    add(fc, el('button', {
+      class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:7px',
+      onclick: function () { c.futureReads = num(c.futureReads) + 1; c.futureLast = today(); save(); draw(); }
+    }, 'قرأتها'));
+    add(wrap, fc);
 
     return wrap;
   }
