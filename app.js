@@ -5803,133 +5803,299 @@
     return wrap;
   }
 
-  /* ============================ alter ego: selina ============================ */
-  var SEL_TRAITS = [
-    { n: 'الانضباط كعادة مش حالة مزاجية', rule: 'تتحركي حتى لو الحماس غايب.', shows: '٢٠ دقيقة عمل أو مذاكرة، وبعدها القرار قرارك — مش المزاج.' },
-    { n: 'تنظيم المشاعر من مسافة آمنة', rule: 'التوتر والضغط إشارات محتاجة إدارة.', shows: 'مش أوامر بتوقف اليوم كله. تسمّيه، تبعّديه خطوة، وتكمّلي.' },
-    { n: 'حدود واضحة وحضور محسوب', rule: 'الاعتذار قليل ومقصود.', shows: 'بدّل الاعتذار التلقائي بـ«désolé» لما الموقف يستاهل فعلاً، من غير جلد ذات.' },
-    { n: 'حضور يعرف إمتى يقرب وإمتى يختفي', rule: 'من غير ما تشرح نفسها.', shows: 'تقرّب لما ليها قيمة، وتبعد في هدوء، والسؤال مش لازم إجابة.' },
-    { n: 'وضوح في الرغبات واعتزاز بالذات', rule: 'رفض التنازل عن القيمة الشخصية.', shows: 'تقول عايزة إيه بصراحة، وترفض اللي بيقلّلها من غير محاضرة.' }
+  /* ============================ celine (alter ego) ============================ */
+  var CEL_LEVELS = ['مش النهاردة', 'شوية', 'أغلب اليوم', 'طول اليوم'];
+  var CEL_TRAITS = [
+    { k: 'discipline', n: 'الانضباط كعادة مش حالة مزاجية', rule: 'التحرك حتى لو الحماس غايب.', line: '٢٠ دقيقة عمل أو مذاكرة، وبعدها القرار قرارك.' },
+    { k: 'distance', n: 'تنظيم المشاعر من مسافة آمنة', rule: 'التوتر والضغط إشارات محتاجة إدارة.', line: 'مش أوامر بتوقف اليوم.' },
+    { k: 'bounds', n: 'حدود واضحة وحضور محسوب', rule: 'اعتذار قليل ومقصود.', line: 'désolé لما الموقف يستاهل، ومن غير جلد ذات.' },
+    { k: 'presence', n: 'حضور يعرف إمتى يقرب وإمتى يختفي', rule: 'من غير ما تشرح نفسها.', line: 'تقرّب لما ليها قيمة، وتبعد في هدوء.' },
+    { k: 'value', n: 'وضوح في الرغبات واعتزاز بالذات', rule: 'مفيش تنازل عن القيمة الشخصية.', line: 'تقول عايزة إيه، وترفض اللي بيقلّلها.' }
   ];
-  var SEL_TICKS = ['اتحركت من غير حماس', 'سمّيت اللي حسيته', 'حدود من غير اعتذار زيادة', 'حضور محسوب', 'قلت اللي عايزاه'];
-  var SEL_MOODS = [
-    { id: 'm-black', label: 'أسود', bg: '#171414', fg: '#F6EFE3' },
-    { id: 'm-gold', label: 'ذهبي', bg: '#C9A227', fg: '#2A2118' },
-    { id: 'm-cream', label: 'كريمي', bg: '#F6EFE3', fg: '#4A3B2E' },
-    { id: 'm-leopard', label: 'ليوبارد', bg: '#D9B382', fg: '#2A2118' }
+  var CEL_LINES = [
+    ['٢٠ دقيقة. بعدها أقرر.', 'discipline'],
+    ['مش مستنية حماس. ببدأ.', 'discipline'],
+    ['التوتر إشارة، مش أمر.', 'distance'],
+    ['مش مطلوب مني أفهم كل حاجة دلوقتي.', 'distance'],
+    ['désolé.', 'bounds'],
+    ['مش مضطرة أشرح نفسي.', 'presence'],
+    ['أقرب لما أحب، وأبعد من غير تفسير.', 'presence'],
+    ['ده مش سعره.', 'value'],
+    ['مرحة، بس مش سهلة.', 'value']
   ];
-  var SEL_LINES = [
-    'أنا مش مضطرة أشرح نفسي.',
-    'désolé — بس لما أكون غلطت فعلاً.',
-    'هعمل ٢٠ دقيقة، وبعدها أشوف.',
-    'التوتر إشارة، مش أمر.',
-    'بقرب لما يستاهل، وببعد في هدوء.',
-    'مش بتنازل عن قيمتي عشان أكون مقبولة.',
-    'مرحة، بس مش سهلة.'
+  var CEL_MOODS = [
+    { id: 'c-black', label: 'أسود', bg: '#171414', fg: '#F6EFE3' },
+    { id: 'c-gold', label: 'ذهبي', bg: '#C9A227', fg: '#2A2118' },
+    { id: 'c-cream', label: 'كريمي', bg: '#F6EFE3', fg: '#4A3B2E' },
+    { id: 'c-leopard', label: 'ليوبارد', bg: '#D9B382', fg: '#2A2118' }
   ];
+  var CEL_TWENTY = 20 * 60 * 1000;
+  var celInt = null;
 
-  function selinaBox() {
-    if (!S.selina || typeof S.selina !== 'object') S.selina = {};
-    var x = S.selina;
-    if (!Array.isArray(x.lines)) x.lines = SEL_LINES.map(function (t) { return { id: uid(), t: t }; });
-    if (!x.checks || typeof x.checks !== 'object') x.checks = {};
-    if (!Array.isArray(x.mood)) x.mood = SEL_MOODS.map(function (m) { return { id: m.id, label: m.label, url: '' }; });
-    if (!Array.isArray(x.when)) x.when = [];
+  function celineBox() {
+    if (!S.celine || typeof S.celine !== 'object') S.celine = {};
+    var c = S.celine;
+    if (typeof c.key !== 'string') c.key = '';
+    if (!Array.isArray(c.lines)) c.lines = CEL_LINES.map(function (p) { return { id: uid(), t: p[0], k: p[1], said: 0 }; });
+    if (!c.traits || typeof c.traits !== 'object') c.traits = {};
+    CEL_TRAITS.forEach(function (t) { if (!c.traits[t.k]) c.traits[t.k] = { when: '', used: {} }; });
+    if (!Array.isArray(c.when)) c.when = [];
+    if (!Array.isArray(c.mood)) c.mood = CEL_MOODS.map(function (m) { return { id: m.id, url: '' }; });
+    if (!c.check || typeof c.check !== 'object') c.check = {};
+    if (c.timer === undefined) c.timer = null;
+    return c;
+  }
+  function celLog() { if (!Array.isArray(S.celineLog)) S.celineLog = []; return S.celineLog; }
+  function celCheck(d) {
+    var c = celineBox();
+    if (!c.check[d]) c.check[d] = { level: -1, traits: [], note: '' };
+    var x = c.check[d];
+    if (!Array.isArray(x.traits)) x.traits = [];
+    if (typeof x.level !== 'number') x.level = -1;
     return x;
   }
-  function selCheck(d) {
-    var x = selinaBox();
-    if (!x.checks[d]) x.checks[d] = { t: [], note: '' };
-    if (!Array.isArray(x.checks[d].t)) x.checks[d].t = [];
-    return x.checks[d];
+  function celSessions() {
+    return celLog().filter(function (e) { return e.type === 'twenty'; });
   }
-  function selinaStreak() {
-    var x = selinaBox(), k = today(), n = 0, guard = 0;
-    while (guard++ < 400) {
-      var c = x.checks[k];
-      if (!c || !(c.t || []).length) break;
-      n++;
-      k = addDays(k, -1);
-    }
+  function celTodayMins() {
+    var t = today(), m = 0;
+    celSessions().forEach(function (e) { if (e.date === t) m += num(e.minutes); });
+    return m;
+  }
+  function celTodayCount() {
+    var t = today(), n = 0;
+    celSessions().forEach(function (e) { if (e.date === t) n++; });
     return n;
   }
-  function selinaDays() {
-    var x = selinaBox();
-    return Object.keys(x.checks).filter(function (k) { return (x.checks[k].t || []).length; }).length;
+  function celWeekCount() {
+    var d7 = lastNDays(7), n = 0;
+    celSessions().forEach(function (e) { if (d7.indexOf(e.date) >= 0) n++; });
+    return n;
+  }
+  function celDays() {
+    var c = celineBox(), n = 0;
+    Object.keys(c.check).forEach(function (k) { if (c.check[k].level >= 0) n++; });
+    return n;
+  }
+  function celLongest() {
+    var c = celineBox(), best = 0, run = 0, k = addDays(today(), -60), i;
+    for (i = 0; i < 62; i++) {
+      var rec = c.check[k];
+      if (rec && rec.level >= 0) { run++; if (run > best) best = run; } else run = 0;
+      k = addDays(k, 1);
+    }
+    return best;
+  }
+  function celTopTrait() {
+    var c = celineBox(), best = null, bn = 0;
+    CEL_TRAITS.forEach(function (t) {
+      var n = Object.keys(c.traits[t.k].used || {}).length;
+      if (n > bn) { bn = n; best = t; }
+    });
+    return best ? best.n : '—';
+  }
+  function celStartTimer(tag) {
+    var c = celineBox();
+    c.timer = { start: Date.now(), tag: tag || 'مذاكرة' };
+    save(); draw();
+  }
+  function celStopTimer(decision) {
+    var c = celineBox();
+    if (!c.timer) return;
+    var mins = Math.round((Date.now() - c.timer.start) / 60000);
+    var tag = c.timer.tag;
+    c.timer = null;
+    if (mins < 1) { save(); draw(); return; }
+    celLog().unshift({ date: today(), type: 'twenty', minutes: mins, tag: tag, decision: decision || '' });
+    if (tag === 'مذاكرة' && mins >= 20) {
+      try {
+        var h = round1(mins / 60), t = today();
+        S.studyLog.unshift({ id: uid(), date: t, subject: 'مذاكرة ٢٠ دقيقة', hours: h });
+        if (S.studyLog.length > 400) S.studyLog.length = 400;
+        var nd = nOf(t); nd.study = round1(num(nd.study) + h);
+        habits().forEach(function (hh) { if (hh.id === 'hab-study') { if (!hh.log) hh.log = {}; hh.log[t] = 1; } });
+      } catch (e) { }
+    }
+    save(); draw();
   }
 
   function viewSelina() {
-    var x = selinaBox();
+    if (celInt) { clearInterval(celInt); celInt = null; }
+    var c = celineBox();
     var wrap = el('div');
+    var tk = today();
 
-    /* hero */
+    /* ---------- hero ---------- */
     var hero = el('section', { class: 'lh-card lh-sel-hero' });
     add(hero, el('span', { class: 'lh-eyebrow', text: '✧ التير إيجو' }));
     add(hero, el('h2', { class: 'lh-sel-name', text: 'سيلين دي لاكروفورد' }));
     add(hero, el('p', { class: 'lh-sel-title', text: 'The Lady Plotwist' }));
     add(hero, el('p', { class: 'lh-sel-tag', text: 'bright ethereal baddie · مرحة وفي نفس الوقت حادة' }));
-    add(hero, el('p', { class: 'lh-card-hint', text: 'دي النسخة اللي بتتحرك الأول وبعدين تحس. مش نسخة تانية منك — نفس البنت، بس بحدود أوضح وحضور محسوب. الصفحة دي بتفكّرك بقواعدها، وبتسجّل الأيام اللي كنتي فيها سيلين فعلاً.' }));
-    var hstats = el('div', { class: 'lh-sel-stats' });
-    [['أيام سيلين', String(selinaDays())], ['السلسلة', selinaStreak() + ' يوم'], ['الملامح', String(SEL_TRAITS.length)]].forEach(function (p) {
-      var s0 = el('div', { class: 'lh-sel-stat' });
-      add(s0, el('span', { class: 'lh-sel-stat-n', text: p[1] }));
-      add(s0, el('span', { class: 'lh-sel-stat-l', text: p[0] }));
-      add(hstats, s0);
-    });
-    add(hero, hstats);
+    add(hero, el('button', {
+      class: 'lh-sel-call', type: 'button',
+      onclick: function () { celStartTimer('مذاكرة'); }
+    }, 'استدعيها'));
+    add(hero, el('p', { class: 'lh-sel-under', text: 'مش لازم تكوني في مود. ٢٠ دقيقة، وبعدها القرار.' }));
+    var kw = el('input', { type: 'text', class: 'lh-sel-key', placeholder: 'الكلمة اللي بتفتحها…', value: c.key || '' });
+    kw.addEventListener('change', function () { c.key = kw.value.trim(); save(); draw(); });
+    add(hero, kw);
     add(wrap, hero);
 
-    /* daily check-in */
+    /* ---------- 20 minutes ---------- */
+    var tw = el('section', { class: 'lh-card lh-sel-tw' });
+    add(tw, el('span', { class: 'lh-eyebrow', text: 'الفعل' }));
+    add(tw, el('h3', { class: 'lh-card-title', text: '٢٠ دقيقة' }));
+    add(tw, el('p', { class: 'lh-card-hint', text: 'مش شرط حماس. ٢٠ دقيقة وبس.' }));
+
+    if (!c.timer) {
+      var tags = el('div', { class: 'lh-sel-chips' });
+      ['مذاكرة', 'عمل', 'حاجة تانية'].forEach(function (tg) {
+        add(tags, el('button', { class: 'lh-sel-chip', type: 'button', onclick: function () { celStartTimer(tg); } }, tg));
+      });
+      add(tw, tags);
+      add(tw, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: 'دوسة واحدة تبدأ العداد. لو التصنيف مذاكرة، الجلسة بتتكتب لوحدها في أكاديمي وتتعلّم عادة المذاكرة.' }));
+    } else {
+      var leftMs = CEL_TWENTY - (Date.now() - c.timer.start);
+      var over = leftMs <= 0;
+      var disp = el('div', { class: 'lh-sel-clock' });
+      var mm = el('span', { class: 'lh-sel-clock-n', text: over ? 'خلصت' : fmtClock(leftMs) });
+      add(disp, mm);
+      add(disp, el('span', { class: 'lh-sel-clock-l', text: c.timer.tag }));
+      add(tw, disp);
+      var bar = el('div', { class: 'lh-progress' });
+      var fill = el('div', { class: 'lh-progress-fill', style: 'width:' + clamp(Math.round((Date.now() - c.timer.start) / CEL_TWENTY * 100), 0, 100) + '%;background:#C9A227' });
+      add(bar, fill);
+      add(tw, bar);
+      if (!over) {
+        celInt = setInterval(function () {
+          var ms = CEL_TWENTY - (Date.now() - c.timer.start);
+          if (ms <= 0) { clearInterval(celInt); celInt = null; draw(); return; }
+          if (mm) mm.textContent = fmtClock(ms);
+          if (fill) fill.setAttribute('style', 'width:' + clamp(Math.round((Date.now() - c.timer.start) / CEL_TWENTY * 100), 0, 100) + '%;background:#C9A227');
+        }, 1000);
+        add(tw, el('button', {
+          class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:9px',
+          onclick: function () { celStopTimer(''); }
+        }, 'وقفت هنا'));
+      } else {
+        add(tw, el('p', { class: 'lh-card-hint', style: 'margin-top:9px;font-weight:600', text: 'قررتي إيه؟' }));
+        var dd = el('div', { class: 'lh-sel-chips' });
+        [['كمل', 'كمل'], ['وقفت', 'وقفت'], ['بدّلت', 'بدّلت']].forEach(function (p) {
+          add(dd, el('button', { class: 'lh-sel-chip on', type: 'button', onclick: function () { celStopTimer(p[1]); } }, p[0]));
+        });
+        add(tw, dd);
+      }
+    }
+    add(tw, el('p', { class: 'lh-card-hint', style: 'margin-top:9px', text: 'النهاردة: ' + celTodayCount() + ' جلسات · ' + celTodayMins() + ' دقيقة · الأسبوع: ' + celWeekCount() }));
+    add(wrap, tw);
+
+    /* ---------- graded check-in ---------- */
     var ck = el('section', { class: 'lh-card' });
     add(ck, el('span', { class: 'lh-eyebrow', text: 'اليوم' }));
     add(ck, el('h3', { class: 'lh-card-title', text: 'كنت سيلين النهاردة؟' }));
-    add(ck, el('p', { class: 'lh-card-hint', text: 'خمس دوسات صغيرة، مش تقييم. اللي يتعلّم يتحسب.' }));
-    var cur = selCheck(today());
-    var tg = el('div', { class: 'lh-sel-ticks' });
-    SEL_TICKS.forEach(function (t, i) {
-      var on = cur.t.indexOf(i) >= 0;
-      add(tg, el('button', {
-        class: 'lh-sel-tick' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on,
-        onclick: function () {
-          var ix = cur.t.indexOf(i);
-          if (ix >= 0) cur.t.splice(ix, 1); else cur.t.push(i);
-          save(); draw();
-        }
-      }, (on ? '✓ ' : '') + t));
+    var cur = celCheck(tk);
+    var lv = el('div', { class: 'lh-sel-levels' });
+    CEL_LEVELS.forEach(function (nm, i) {
+      add(lv, el('button', {
+        class: 'lh-sel-level' + (cur.level === i ? ' on' : ''), type: 'button', 'aria-pressed': cur.level === i,
+        onclick: function () { cur.level = i; save(); draw(); }
+      }, nm));
     });
-    add(ck, tg);
-    var nt = el('textarea', { class: 'lh-sel-note', rows: '2', placeholder: 'سطر واحد: إيه اللي عملته النهاردة كسيلين؟' });
-    nt.value = cur.note || '';
-    nt.addEventListener('change', function () { cur.note = nt.value.trim(); save(); });
-    add(ck, nt);
-    add(ck, el('p', { class: 'lh-card-hint', style: 'margin-top:7px', text: cur.t.length + ' من 5 النهاردة · ' + selinaStreak() + ' يوم ورا بعض' }));
+    add(ck, lv);
+    if (cur.level >= 0) {
+      add(ck, el('p', { class: 'lh-card-hint', style: 'margin-top:10px', text: 'إيه اللي ظهر؟' }));
+      var tc = el('div', { class: 'lh-sel-chips' });
+      CEL_TRAITS.forEach(function (t) {
+        var on = cur.traits.indexOf(t.k) >= 0;
+        add(tc, el('button', {
+          class: 'lh-sel-chip' + (on ? ' on' : ''), type: 'button',
+          onclick: function () {
+            var ix = cur.traits.indexOf(t.k);
+            if (ix >= 0) cur.traits.splice(ix, 1); else cur.traits.push(t.k);
+            save(); draw();
+          }
+        }, t.n.split(' ')[0]));
+      });
+      add(ck, tc);
+      var nt = el('input', { type: 'text', class: 'lh-sel-add', placeholder: 'إيه اللي عملتيه وأنتي مش في المود؟ (اختياري)' });
+      nt.value = cur.note || '';
+      nt.addEventListener('change', function () { cur.note = nt.value.trim(); save(); });
+      add(ck, nt);
+    }
+    var stats = el('div', { class: 'lh-sel-stats2' });
+    [['أيام سيلين', celDays() + ' من ٣٠'], ['أطول سلسلة', String(celLongest())], ['أكتر ملمح', celTopTrait()]].forEach(function (p) {
+      var s0 = el('div', { class: 'lh-sel-stat2' });
+      add(s0, el('span', { class: 'lh-sel-stat-n2', text: p[1] }));
+      add(s0, el('span', { class: 'lh-sel-stat-l2', text: p[0] }));
+      add(stats, s0);
+    });
+    add(ck, stats);
+    var strip = el('div', { class: 'lh-sel-strip' });
+    for (var i2 = 29; i2 >= 0; i2--) {
+      var kk = addDays(tk, -i2), rr = c.check[kk];
+      var lvv = rr ? rr.level : -1;
+      var sq = el('span', { class: 'lh-sel-sq lv' + (lvv < 0 ? 'x' : lvv), title: kk });
+      add(strip, sq);
+    }
+    add(ck, strip);
+    add(ck, el('p', { class: 'lh-card-hint', text: 'آخر ٣٠ يوم. مفيش سلسلة بتتكسر ومفيش «خسرتي» — الدرجة الأدنى بتتسجل عادي.' }));
     add(wrap, ck);
 
-    /* traits */
-    add(wrap, subHead('ملامحها', 'خمس ملامح، كل واحدة قاعدة وقصة قصيرة بتوضّح شكلها في اليوم.'));
-    SEL_TRAITS.forEach(function (t, i) {
-      var c = el('section', { class: 'lh-card lh-sel-trait' });
+    /* ---------- traits ---------- */
+    add(wrap, subHead('ملامحها', 'خمس ملامح، كل واحدة قاعدة. علّمي «استخدمتها النهاردة» لما تشوفيها بتحصل، واكتبي بتظهر إمتى.'));
+    CEL_TRAITS.forEach(function (t, i) {
+      var rec = c.traits[t.k];
+      var cc = el('section', { class: 'lh-card lh-sel-trait' });
       var hd = el('div', { class: 'lh-sel-trait-head' });
       add(hd, el('span', { class: 'lh-sel-num', text: String(i + 1) }));
       add(hd, el('h3', { class: 'lh-card-title', text: t.n }));
-      add(c, hd);
-      add(c, el('p', { class: 'lh-sel-rule', text: t.rule }));
-      add(c, el('p', { class: 'lh-card-hint', text: t.shows }));
-      add(wrap, c);
+      add(cc, hd);
+      add(cc, el('p', { class: 'lh-sel-rule', text: t.rule }));
+      add(cc, el('p', { class: 'lh-card-hint', text: t.line }));
+      var wi = el('input', { type: 'text', class: 'lh-sel-add', placeholder: 'بتظهر إمتى؟' });
+      wi.value = rec.when || '';
+      wi.addEventListener('change', function () { rec.when = wi.value.trim(); save(); });
+      add(cc, wi);
+      var usedToday = !!(rec.used && rec.used[tk]);
+      add(cc, el('button', {
+        class: 'lh-sel-used' + (usedToday ? ' on' : ''), type: 'button',
+        onclick: function () {
+          if (!rec.used) rec.used = {};
+          if (rec.used[tk]) delete rec.used[tk];
+          else { rec.used[tk] = 1; celLog().unshift({ date: tk, type: 'trait', trait: t.k }); }
+          save(); draw();
+        }
+      }, usedToday ? '✓ استخدمتها النهاردة' : 'استخدمتها النهاردة'));
+      add(wrap, cc);
     });
 
-    /* her lines */
+    /* ---------- her lines ---------- */
     var lc = el('section', { class: 'lh-card' });
     add(lc, el('span', { class: 'lh-eyebrow', text: 'صوتها' }));
     add(lc, el('h3', { class: 'lh-card-title', text: 'جمل سيلين' }));
-    add(lc, el('p', { class: 'lh-card-hint', text: 'جمل قصيرة تقوليها لنفسك. زوّدي اللي بيطلع منك، وامسحي اللي مش بتحسيه.' }));
+    add(lc, el('p', { class: 'lh-card-hint', text: 'كلام جاهز للحظة. عدّلي، امسحي، وزوّدي بتاعك.' }));
     var ll = el('div', { class: 'lh-sel-lines' });
-    x.lines.forEach(function (ln) {
+    c.lines.forEach(function (ln) {
       var row = el('div', { class: 'lh-sel-line' });
-      add(row, el('span', { class: 'lh-sel-line-t', text: ln.t }));
+      var body = el('div', { class: 'lh-sel-linebody' });
+      add(body, el('span', { class: 'lh-sel-line-t', text: ln.t }));
+      var tr = CEL_TRAITS.filter(function (q) { return q.k === ln.k; })[0];
+      if (tr) add(body, el('span', { class: 'lh-sel-linetag', text: tr.n.split(' ')[0] }));
+      add(row, body);
+      add(row, el('button', {
+        class: 'lh-sel-said', type: 'button', title: 'اتقالت',
+        onclick: function () { ln.said = num(ln.said) + 1; celLog().unshift({ date: tk, type: 'line', t: ln.t }); save(); draw(); }
+      }, String(num(ln.said))));
+      add(row, el('button', {
+        class: 'lh-sel-copy', type: 'button', title: 'copy',
+        onclick: function () {
+          try { navigator.clipboard.writeText(ln.t); } catch (e) { }
+          ln.copied = 1; save(); draw();
+        }
+      }, ln.copied ? '✓' : '⧉'));
       add(row, el('button', {
         class: 'lh-del', type: 'button', 'aria-label': 'مسح',
-        onclick: function () { x.lines = x.lines.filter(function (q) { return q.id !== ln.id; }); save(); draw(); }
+        onclick: function () { c.lines = c.lines.filter(function (q) { return q.id !== ln.id; }); save(); draw(); }
       }, '×'));
       add(ll, row);
     });
@@ -5941,35 +6107,56 @@
       onclick: function () {
         var v = li.value.trim();
         if (!v) { li.focus(); return; }
-        x.lines.push({ id: uid(), t: v });
+        c.lines.push({ id: uid(), t: v, k: '', said: 0 });
         li.value = ''; save(); draw();
       }
     }, '+ ضيفي جملة'));
     add(wrap, lc);
 
-    /* mood & style */
+    /* ---------- when to call her ---------- */
+    var wc = el('section', { class: 'lh-card' });
+    add(wc, el('span', { class: 'lh-eyebrow', text: 'الاستدعاء' }));
+    add(wc, el('h3', { class: 'lh-card-title', text: 'إمتى أستدعيها' }));
+    add(wc, el('p', { class: 'lh-card-hint', text: '٣ مواقف. لو مش عارفة، فكري في آخر مرة حسيتي إنك محتاجة حد يمشيها بدالك.' }));
+    c.when.forEach(function (w) {
+      var box = el('div', { class: 'lh-sel-whenbox' });
+      [['s', 'الموقف'], ['f', 'أول ٢٠ دقيقة'], ['l', 'الجملة اللي هقولها']].forEach(function (f) {
+        var inp = el('input', { type: 'text', class: 'lh-sel-add', placeholder: f[1] });
+        inp.value = w[f[0]] || '';
+        inp.addEventListener('change', function () { w[f[0]] = inp.value.trim(); save(); });
+        add(box, inp);
+      });
+      add(box, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+        onclick: function () { c.when = c.when.filter(function (q) { return q.id !== w.id; }); save(); draw(); }
+      }, '×'));
+      add(wc, box);
+    });
+    add(wc, el('button', {
+      class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:9px',
+      onclick: function () { c.when.push({ id: uid(), s: '', f: '', l: '' }); save(); draw(); }
+    }, '+ موقف'));
+    add(wrap, wc);
+
+    /* ---------- look ---------- */
     var mc = el('section', { class: 'lh-card' });
     add(mc, el('span', { class: 'lh-eyebrow', text: 'الشكل' }));
-    add(mc, el('h3', { class: 'lh-card-title', text: 'مود وستايل' }));
-    add(mc, el('p', { class: 'lh-card-hint', text: 'أسود، ذهبي، كريمي، وليوبارد. حطي لينك صورة لركنك أو للوك اللي بتستدعيها بيه، وهتظهر هنا.' }));
+    add(mc, el('h3', { class: 'lh-card-title', text: 'لوكها' }));
+    add(mc, el('p', { class: 'lh-card-hint', text: 'أسود، ذهبي، كريمي، ليوبارد. اللوك تذكير، مش شرط. حطي لينك صورة لو حبيتي.' }));
     var mg = el('div', { class: 'lh-sel-moods' });
-    SEL_MOODS.forEach(function (m) {
-      var rec = x.mood.filter(function (q) { return q.id === m.id; })[0] || { id: m.id, label: m.label, url: '' };
+    CEL_MOODS.forEach(function (m) {
+      var rec = c.mood.filter(function (q) { return q.id === m.id; })[0] || { id: m.id, url: '' };
       var box = el('div', { class: 'lh-sel-mood' });
-      var sw = el('div', { class: 'lh-sel-swatch' + (m.id === 'm-leopard' ? ' leo' : '') });
+      var sw = el('div', { class: 'lh-sel-swatch' + (m.id === 'c-leopard' ? ' leo' : '') });
       sw.setAttribute('style', 'background:' + m.bg + ';color:' + m.fg);
       add(sw, el('span', { text: m.label }));
       add(box, sw);
-      if (rec.url) {
-        var im = el('img', { class: 'lh-sel-img', src: rec.url, alt: m.label });
-        add(box, im);
-      }
+      if (rec.url) add(box, el('img', { class: 'lh-sel-img', src: rec.url, alt: m.label }));
       var ui = el('input', { type: 'url', class: 'lh-sel-url', placeholder: 'لينك صورة…', value: rec.url || '' });
       ui.addEventListener('change', function () {
         rec.url = ui.value.trim();
-        x.mood = x.mood.filter(function (q) { return q.id !== m.id; });
-        x.mood.push(rec);
-        save(); draw();
+        c.mood = c.mood.filter(function (q) { return q.id !== m.id; });
+        c.mood.push(rec); save(); draw();
       });
       add(box, ui);
       add(mg, box);
@@ -5977,54 +6164,24 @@
     add(mc, mg);
     add(wrap, mc);
 
-    /* when to call her */
-    var wc = el('section', { class: 'lh-card' });
-    add(wc, el('span', { class: 'lh-eyebrow', text: 'الاستدعاء' }));
-    add(wc, el('h3', { class: 'lh-card-title', text: 'إمتى أستدعيها' }));
-    add(wc, el('p', { class: 'lh-card-hint', text: 'المواقف اللي بتحتاج سيلين: مقابلة، مكالمة صعبة، حد عدّى حد، يوم الحماس فيه صفر. اكتبيها هنا وهتلاقيها قدامك.' }));
-    if (!x.when.length) add(wc, el('p', { class: 'lh-card-hint', style: 'opacity:.75', text: 'لسه فاضية — أول موقف تكتبيه هو اللي هيفتح القايمة.' }));
-    var wl = el('div', { class: 'lh-sel-when' });
-    x.when.forEach(function (w) {
-      var row = el('div', { class: 'lh-sel-whenrow' });
-      add(row, el('span', { class: 'lh-sel-whennum', text: '✦' }));
-      add(row, el('span', { class: 'lh-sel-line-t', text: w.t }));
-      add(row, el('button', {
-        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
-        onclick: function () { x.when = x.when.filter(function (q) { return q.id !== w.id; }); save(); draw(); }
-      }, '×'));
-      add(wl, row);
+    /* ---------- last win ---------- */
+    var wins = celSessions().slice(0, 3);
+    var lw = el('section', { class: 'lh-card' });
+    add(lw, el('span', { class: 'lh-eyebrow', text: 'الدليل' }));
+    add(lw, el('h3', { class: 'lh-card-title', text: 'آخر مرة نجحت' }));
+    if (!wins.length) add(lw, el('p', { class: 'lh-card-hint', text: 'لسه مفيش جلسات مسجّلة. أول ٢٠ دقيقة هتبقى أول سطر هنا.' }));
+    wins.forEach(function (w) {
+      add(lw, el('p', { class: 'lh-card-hint', text: shortDate(w.date) + ' · ' + w.minutes + ' دقيقة' + (w.tag ? ' · ' + w.tag : '') + (w.decision ? ' · قررتي: ' + w.decision : '') }));
     });
-    add(wc, wl);
-    var wi = el('input', { type: 'text', class: 'lh-sel-add', placeholder: 'موقف…' });
-    add(wc, wi);
-    add(wc, el('button', {
-      class: 'lh-btn', type: 'button', style: 'margin-top:8px',
-      onclick: function () {
-        var v = wi.value.trim();
-        if (!v) { wi.focus(); return; }
-        x.when.push({ id: uid(), t: v });
-        wi.value = ''; save(); draw();
-      }
-    }, '+ ضيفي موقف'));
-    add(wrap, wc);
-
-    /* last week */
-    var hist = el('section', { class: 'lh-card' });
-    add(hist, el('span', { class: 'lh-eyebrow', text: 'آخر أسبوع' }));
-    add(hist, el('h3', { class: 'lh-card-title', text: 'أيام سيلين' }));
-    var hg = el('div', { class: 'lh-sel-week' });
-    for (var d = 6; d >= 0; d--) {
-      var k = addDays(today(), -d), c0 = x.checks[k] || { t: [], note: '' };
-      var cell = el('div', { class: 'lh-sel-day' + ((c0.t || []).length ? ' on' : '') });
-      add(cell, el('span', { class: 'lh-sel-dayn', text: String((c0.t || []).length) }));
-      add(cell, el('span', { class: 'lh-sel-dayl', text: shortDate(k).split(' ')[0] }));
-      add(hg, cell);
-    }
-    add(hist, hg);
-    add(hist, el('p', { class: 'lh-card-hint', text: 'الرقم = كام دوسة من خمسة اتعلّمت في اليوم.' }));
-    add(wrap, hist);
+    add(wrap, lw);
 
     return wrap;
+  }
+
+  function fmtClock(ms) {
+    var s0 = Math.max(0, Math.round(ms / 1000));
+    var m = Math.floor(s0 / 60), s = s0 % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
   /* ============================ shell ============================ */
@@ -6035,6 +6192,12 @@
   var root = document.getElementById('root');
   var contentEl = null, navEl = null, statusEl = null;
   var route = 'home';
+
+  (function () {
+    var at = -1;
+    NAV.forEach(function (n, k) { if (n.key === 'selina') at = k; });
+    if (at > 3) { var it = NAV.splice(at, 1)[0]; NAV.splice(3, 0, it); }
+  })();
 
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
