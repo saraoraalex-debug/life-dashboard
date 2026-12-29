@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v51';
+var APP_VERSION = 'v52';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7574,13 +7574,25 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     var t = String(q || '').trim().toLowerCase().replace(/@/g, '');
     if (!t) return null;
     var ids = ['alex', 'lydia', 'rain'];
-    for (var i = 0; i < ids.length; i++) {
-      var pn = PH_PEOPLE[ids[i]];
-      for (var j = 0; j < pn.m.length; j++) {
-        if (t.indexOf(pn.m[j].toLowerCase()) >= 0) return pn;
+    var first = {
+      alex: ['alexander', '\u0627\u0644\u0643\u0633\u0646\u062f\u0631'],
+      lydia: ['lydia', '\u0644\u064a\u062f\u064a\u0627', '\u0644\u064a\u062f\u0627'],
+      rain: ['ryan', '\u0631\u0627\u064a\u0646', '\u0631\u064a\u0627\u0646']
+    };
+    var i, j;
+    for (i = 0; i < ids.length; i++) {
+      for (j = 0; j < first[ids[i]].length; j++) {
+        if (t.indexOf(first[ids[i]][j]) >= 0) return PH_PEOPLE[ids[i]];
       }
     }
-    return null;
+    var hit = null, hits = 0;
+    for (i = 0; i < ids.length; i++) {
+      var pn = PH_PEOPLE[ids[i]];
+      for (j = 0; j < pn.m.length; j++) {
+        if (t.indexOf(pn.m[j].toLowerCase()) >= 0) { hit = pn; hits++; break; }
+      }
+    }
+    return hits === 1 ? hit : null;
   }
 
   function phMatches(q) {
