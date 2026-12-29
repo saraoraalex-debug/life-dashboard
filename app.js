@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v55';
+var APP_VERSION = 'v56';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7955,6 +7955,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       var row = el('button', { class: 'lh-igf-row', type: 'button', onclick: function () { phNav('igapp', it.k); } });
       var av = el('span', { class: 'lh-igf-av' });
       if (it.prof.avatar) add(av, el('img', { src: it.prof.avatar, alt: '' }));
+      else add(av, el('span', { class: 'lh-igf-avini', text: String(it.prof.name || '?').slice(0, 1) }));
       add(row, av);
       var nm = el('div', { class: 'lh-igf-nm' });
       add(nm, el('p', { class: 'lh-igf-name', text: it.prof.name || '' }));
@@ -7966,7 +7967,10 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
         add(ib, el('img', { src: it.p.img, alt: '', style: it.p.st || '' }));
         add(post, ib);
       } else {
-        add(post, el('button', { class: 'lh-igf-txt', type: 'button', onclick: function () { phNav('igpost', it.p.id); } }, it.p.cap || ''));
+        var tb = el('button', { class: 'lh-igf-txt', type: 'button', onclick: function () { phNav('igpost', it.p.id); } });
+        add(tb, el('b', { class: 'lh-igf-txtn', text: (it.prof.name || '') }));
+        add(tb, el('span', { text: it.p.cap || '' }));
+        add(post, tb);
       }
       var act = el('div', { class: 'lh-igf-act' });
       add(act, el('button', { type: 'button', 'aria-label': 'إعجاب', onclick: function (e) { if (e && e.currentTarget) e.currentTarget.classList.toggle('on'); } }, '♡'));
