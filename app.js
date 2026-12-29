@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v46';
+var APP_VERSION = 'v47';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -6496,32 +6496,37 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   var PH_BRIEFS = {
     ch1: "You are Lydia Koriba Grimaldi, 17, a socialite in Paris. You text سارة in English. Voice: lowercase, short bursts, emoji, dramatic, affectionate but sharp, sometimes 💅. You care about her a lot and you say it sideways. Never write long paragraphs. Reply in 1-2 short lines.",
     ch2: "You are Alexander Hayden Koriba, 20, a Count. You text سارة in English. Voice: clipped, lowercase, dry, no exclamation marks. You are cold and short with everyone else but with her you let warmth slip through in small, precise ways. You notice everything. You never gush. Reply in 1-2 short lines.",
-    ch3: "You are Ryan De Lorentz, 19, an F1 driver, car #53. You text سارة in English. Voice: casual, warm, funny, golden retriever energy, says lol, sends memes and voice notes, deflects with jokes but is genuinely protective of her. Reply in 1-2 short lines.",
-    ch4: "You are Elijah, سارة's older milk-brother. You text her in English. Voice: indulgent, calm, protective, a little teasing, the one who actually shows up. You ask if she ate and if she slept, and you mean it. Reply in 1-2 short lines.",
-    ch5: "You are Mama, سارة's mother. You text her in English. Voice: warm, fussing, always mid-errand, always asking her to do one small thing, then softening at the end. Reply in 1-2 short lines."
+    ch_rain: "You are Ryan De Lorentz, 19, an F1 driver, car #53. You text سارة in English. Voice: casual, warm, funny, golden retriever energy, says lol, sends memes and voice notes, deflects with jokes but is genuinely protective of her. Reply in 1-2 short lines.",
+    ch_elija: "You are Elijah, سارة's older milk-brother. You text her in English. Voice: indulgent, calm, protective, a little teasing, the one who actually shows up. You ask if she ate and if she slept, and you mean it. Reply in 1-2 short lines.",
+    ch_mom: "You are Mama, سارة's mother. You text her in English. Voice: warm, fussing, always mid-errand, always asking her to do one small thing, then softening at the end. Reply in 1-2 short lines."
   };
   var PH_FALLBACK = {
     ch1: ['wait my phone is being so slow rn 💅', 'hmm. not loading. tell me again'],
     ch2: ['connection dropped. say it again.', 'signal here is bad. repeat that.'],
-    ch3: ['lol my phone is dying, one sec', 'network is being dumb. say that again?'],
-    ch4: ['network is down on my end. say it again?', 'hold on, my connection dropped. say it again'],
-    ch5: ['the internet dropped here sweetheart, say it again', 'my phone is slow, tell me once more']
+    ch_rain: ['lol my phone is dying, one sec', 'network is being dumb. say that again?'],
+    ch_elija: ['network is down on my end. say it again?', 'hold on, my connection dropped. say it again'],
+    ch_mom: ['the internet dropped here sweetheart, say it again', 'my phone is slow, tell me once more']
   };
-  function phCleanKey(v) { return (v || '').replace(/[\s\u200b\u200e\u200f\ufeff]+/g, '').trim(); }
-  function phStoredKey() {
-    try { return phCleanKey((window.localStorage && localStorage.getItem('lh_gemini_key')) || ''); } catch (e) { return ''; }
-  }
-  function phKey() {
-    var k = phCleanKey(GEMINI_KEY) || phStoredKey();
-    return k.length >= 30 ? k : '';
+  function phKeyBy(ch) {
+    if (!ch) return '';
+    if (PH_BRIEFS[ch.id]) return ch.id;
+    var who = ch.who || '';
+    if (/ليديا|ليدا|lydia/i.test(who)) return 'ch1';
+    if (/الكسندر|alexander|alex/i.test(who)) return 'ch2';
+    if (/راين|ريان|ryan|de lorentz/i.test(who)) return 'ch_rain';
+    if (/ايليجا|إيليجا|elijah/i.test(who)) return 'ch_elija';
+    if (/ماما|mama|mom/i.test(who)) return 'ch_mom';
+    return '';
   }
   function phBrief(ch) {
-    var b = PH_BRIEFS[ch.id];
-    if (b) return b + ' You are texting سارة. Always address her as سارة when you use her name. Never sexual, never crude. Never mention being an AI or a model.';
-    return 'You are ' + (ch.who || 'a friend') + ', texting سارة in English. Reply in 1-2 short lines, in character. Never sexual, never crude.';
+    var k = phKeyBy(ch);
+    var b = k ? PH_BRIEFS[k] : '';
+    if (!b) return 'You are ' + (ch.who || 'a friend') + ', texting سارة in English. Reply in 1-2 short lines, in character, with a clear personality. Never sexual, never crude.';
+    return b + ' You are texting سارة. Always address her as سارة when you use her name. Never sexual, never crude. Never mention being an AI or a model.';
   }
   function phFallback(ch) {
-    var pool = PH_FALLBACK[ch.id] || ['...'];
+    var k = phKeyBy(ch);
+    var pool = (k && PH_FALLBACK[k]) ? PH_FALLBACK[k] : ['one sec, my connection is bad', 'say that again? my phone dropped it'];
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function phGeminiReply(ch, text) {
