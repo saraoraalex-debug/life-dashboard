@@ -291,8 +291,8 @@
   }
 
   /* ---- home card order & visibility, saved on her device ---- */
-  var HOME_DEFAULT = ['summary', 'daytrack', 'daily', 'habits', 'quick', 'month', 'goals', 'up', 'note'];
-  var CARD_NAMES = { summary: '\u0646\u0638\u0631\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', daily: '\u0643\u0627\u0631\u062a \u0627\u0644\u064a\u0648\u0645', daytrack: '\u062a\u0631\u0627\u0643\u0631 \u0627\u0644\u064a\u0648\u0645', habits: '\u0639\u0627\u062f\u0627\u062a', quick: '\u0642\u0648\u0627\u0626\u0645', month: '\u0627\u0644\u0634\u0647\u0631', goals: '\u0623\u0647\u062f\u0627\u0641\u064a', up: '\u0642\u0631\u064a\u0628', note: '\u0645\u0644\u0627\u062d\u0638\u0629' };
+  var HOME_DEFAULT = ['summary', 'daytrack', 'daily', 'sentence', 'habits', 'quick', 'month', 'goals', 'up', 'note'];
+  var CARD_NAMES = { summary: '\u0646\u0638\u0631\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', daily: '\u0643\u0627\u0631\u062a \u0627\u0644\u064a\u0648\u0645', daytrack: '\u062a\u0631\u0627\u0643\u0631 \u0627\u0644\u064a\u0648\u0645', sentence: '\u062c\u0645\u0644\u0629 \u0627\u0644\u064a\u0648\u0645', habits: '\u0639\u0627\u062f\u0627\u062a', quick: '\u0642\u0648\u0627\u0626\u0645', month: '\u0627\u0644\u0634\u0647\u0631', goals: '\u0623\u0647\u062f\u0627\u0641\u064a', up: '\u0642\u0631\u064a\u0628', note: '\u0645\u0644\u0627\u062d\u0638\u0629' };
   function homeOrder(ids) {
     var stored = (S.settings.homeOrder || []).filter(function (x) { return ids.indexOf(x) >= 0; });
     ids.forEach(function (x) { if (stored.indexOf(x) < 0) stored.push(x); });
@@ -780,6 +780,7 @@
     put('daily', viewDailyCard());
     put('daytrack', dayTracker());
     put('habits', viewHabitsHome());
+    put('sentence', withArt(sentenceCard(), '\u270e', '', 'lh-art-thin'));
 
     /* ---- quick links to the list screens ---- */
     var ql = el('section', { class: 'lh-card' });
@@ -4998,6 +4999,7 @@
     if (!S.german.log || typeof S.german.log !== 'object') S.german.log = {};
     if (!Array.isArray(S.german.vocab)) S.german.vocab = [];
     if (!Array.isArray(S.german.routine)) S.german.routine = [];
+    if (!S.german.quiz || typeof S.german.quiz !== 'object') S.german.quiz = { best: 0, last: null };
     return S.german;
   }
   function germanTracker() {
@@ -5051,91 +5053,247 @@
     if (!S.german.log || typeof S.german.log !== 'object') S.german.log = {};
   }
 
+  /* ---- german corner: lesson plan, notes, vocab, sessions, recordings ---- */
+  var VSEARCH = '';
+
+  function lessonDone(n) { var g = germanBox(); return (g.done || []).indexOf(n) >= 0; }
+  function germanCurrent() {
+    var g = germanBox();
+    if (num(g.lesson) > 0 && num(g.lesson) <= 76) return num(g.lesson);
+    for (var i = 1; i <= 76; i++) if (!lessonDone(i)) return i;
+    return 76;
+  }
+  function germanProgress() { var g = germanBox(); return pct((g.done || []).length, 76); }
+  function germanWeek() {
+    var g = germanBox(), s = weekStartOf(today()), n = 0;
+    for (var i = 0; i < 7; i++) if (g.log[addDays(s, i)]) n++;
+    return n;
+  }
+  function germanStreak() {
+    var g = germanBox(), k = today(), n = 0, guard = 0;
+    if (!g.log[k]) k = addDays(k, -1);
+    while (guard++ < 800) { if (!g.log[k]) break; n++; k = addDays(k, -1); }
+    return n;
+  }
+  function germanSessionMins() {
+    var g = germanBox();
+    return sum(g.sessions || [], function (s0) { return num(s0.mins); });
+  }
+
   function germanCard() {
     var g = germanBox();
     var t = today();
-    var c = el('section', { class: 'lh-card' });
-    withArt(c, '\u270e', '', 'lh-art-thin');
-    add(c, el('span', { class: 'lh-eyebrow', text: '\u0623\u0644\u0645\u0627\u0646\u064a' }));
-    add(c, el('h3', { class: 'lh-card-title', text: '\u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a \u0643\u0644 \u064a\u0648\u0645' }));
-    add(c, el('p', { class: 'lh-card-hint', text: '\u0666\u0660 \u062f\u0642\u064a\u0642\u0629 \u0641\u064a \u0627\u0644\u064a\u0648\u0645: \u0631\u0648\u062a\u064a\u0646 \u062b\u0627\u0628\u062a\u060c \u0643\u0644\u0645\u0627\u062a \u062c\u062f\u064a\u062f\u0629\u060c \u0648\u0639\u0644\u0627\u0645\u0629 \u0639\u0644\u0649 \u0643\u0644 \u064a\u0648\u0645 \u0630\u0627\u0643\u0631\u062a\u064a \u0641\u064a\u0647.' }));
+    g.done = g.done || [];
+    g.gram = g.gram || [];
+    g.sessions = g.sessions || [];
+    g.recs = g.recs || [];
+    if (!num(g.goal)) g.goal = 5;
+    var cur = germanCurrent();
+    var wrap = el('div');
 
-    /* the 60-minute routine */
-    add(c, subHead('\u0631\u0648\u062a\u064a\u0646 \u0627\u0644\u0640\u0666\u0660 \u062f\u0642\u064a\u0642\u0629', '\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0644\u064a \u0628\u062a\u0645\u0634\u064a \u0639\u0644\u064a\u0647 \u0643\u0644 \u064a\u0648\u0645\u060c \u0628\u0627\u0644\u062f\u0642\u0627\u064a\u0642.'));
-    if (!g.routine.length) {
-      add(c, emptyLine('\u0627\u0644\u062a\u0642\u0633\u064a\u0645\u0629 \u0628\u062a\u062a\u0638\u0628\u0637 \u062f\u0644\u0648\u0642\u062a\u064a\u060c \u0648\u0623\u0648\u0644 \u0645\u0627 \u062a\u062c\u0647\u0632 \u0647\u062a\u062a\u062d\u0637 \u0647\u0646\u0627 \u0628\u0627\u0644\u062f\u0642\u0627\u064a\u0642 \u0648\u0628\u0643\u0644 \u0628\u0644\u0648\u0643 \u0628\u064a\u0639\u0645\u0644 \u0625\u064a\u0647.'));
-    } else {
-      var total = 0;
-      g.routine.forEach(function (r0, i) {
-        total += num(r0.mins);
-        var row = el('div', { class: 'lh-track' });
-        var head = el('div', { class: 'lh-track-head' });
-        var m = el('div', { class: 'lh-item-main' });
-        add(m, el('b', { text: num(r0.mins) + ' \u062f\u0642\u064a\u0642\u0629 \u00b7 ' + (r0.title || '') }));
-        if (r0.what) add(m, el('span', { class: 'lh-item-meta', text: r0.what }));
-        add(head, m);
-        add(row, head);
-        if (r0.why) add(row, el('p', { class: 'lh-card-hint', style: 'margin-top:6px', text: r0.why }));
-        add(c, row);
-      });
-      add(c, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639: ' + total + ' \u062f\u0642\u064a\u0642\u0629.' }));
+    /* ---------- head: progress to A1 ---------- */
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '\u0623\u0644\u0645\u0627\u0646\u064a \u00b7 A1' }));
+    add(left, el('h2', { class: 'lh-view-title', text: '\u0631\u0643\u0646 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a' }));
+    add(left, el('p', { class: 'lh-view-line', text: '\u062f\u0631\u0633 \u0641\u064a \u0627\u0644\u064a\u0648\u0645\u060c \u0648\u0631\u0648\u062a\u064a\u0646 \u0666\u0660 \u062f\u0642\u064a\u0642\u0629\u060c \u0648\u0643\u0644 \u062d\u0627\u062c\u0629 \u0628\u062a\u062a\u0639\u0644\u0645\u064a\u0647\u0627 \u0645\u062d\u0641\u0648\u0638\u0629 \u0647\u0646\u0627.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: germanProgress() + '%' }));
+    add(sc, el('span', { class: 'lh-view-done', text: (g.done || []).length + ' \u0645\u0646 76 \u062d\u0644\u0642\u0629' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    /* ---------- lesson plan ---------- */
+    var lc = el('section', { class: 'lh-card' });
+    withArt(lc, '\u270e', '', 'lh-art-thin');
+    add(lc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u062e\u0637\u0629' }));
+    add(lc, el('h3', { class: 'lh-card-title', text: '\u062e\u0637\u0629 \u0627\u0644\u0640 76 \u062d\u0644\u0642\u0629' }));
+    add(lc, el('p', { class: 'lh-card-hint', text: 'Nicos Weg A1 \u0641\u064a\u0647 76 \u062d\u0644\u0642\u0629. \u062d\u0644\u0642\u0629 \u0641\u064a \u0627\u0644\u064a\u0648\u0645 = A1 \u0641\u064a \u062d\u0648\u0627\u0644\u064a 11 \u0623\u0633\u0628\u0648\u0639.' }));
+    add(lc, statRow(
+      stat('\u0627\u0644\u062d\u0644\u0642\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', String(cur)),
+      stat('\u0627\u0644\u0644\u064a \u0628\u0639\u062f\u0647\u0627', String(Math.min(76, cur + 1))),
+      stat('\u062e\u0644\u0635\u062a', (g.done || []).length + '/76'),
+      stat('\u0628\u0627\u0642\u064a', Math.max(0, 76 - (g.done || []).length) + ' \u062d\u0644\u0642\u0629')));
+    var pb = el('div', { class: 'lh-progress' });
+    add(pb, el('div', { class: 'lh-progress-fill', style: 'width:' + germanProgress() + '%;background:#3f8f86' }));
+    add(lc, pb);
+    var row = el('div', { class: 'lh-pills' });
+    add(row, el('button', {
+      class: 'lh-daily-btn', type: 'button',
+      onclick: function () {
+        var n = germanCurrent();
+        if (g.done.indexOf(n) < 0) g.done.push(n);
+        g.lesson = Math.min(76, n + 1);
+        g.log[t] = 1;
+        g.sessions.unshift({ id: uid(), date: t, mins: 60, lesson: n, what: '\u062d\u0644\u0642\u0629 ' + n + ' + \u0627\u0644\u0631\u0648\u062a\u064a\u0646', hard: '' });
+        save(); draw();
+      }
+    }, '\u062e\u0644\u0635\u062a \u0627\u0644\u062d\u0644\u0642\u0629 \u2190'));
+    add(row, el('button', {
+      class: 'lh-pill lh-pill-soft', type: 'button',
+      onclick: function () { g.log[t] ? delete g.log[t] : (g.log[t] = 1); save(); draw(); }
+    }, g.log[t] ? '\u0634\u064a\u0644\u064a \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' : '\u0639\u0644\u0645\u062a \u0623\u0644\u0645\u0627\u0646\u064a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629'));
+    add(lc, row);
+    var grid = el('div', { class: 'lh-lgrid' });
+    for (var i = 1; i <= 76; i++) {
+      (function (n) {
+        var dn = lessonDone(n);
+        var cell = el('button', {
+          class: 'lh-lcell' + (dn ? ' on' : '') + (n === cur ? ' now' : ''),
+          type: 'button', 'aria-label': '\u062d\u0644\u0642\u0629 ' + n,
+          onclick: function () {
+            var ix = g.done.indexOf(n);
+            if (ix >= 0) g.done.splice(ix, 1); else g.done.push(n);
+            g.lesson = germanCurrent();
+            save(); draw();
+          }
+        }, String(n));
+        add(grid, cell);
+      })(i);
     }
+    add(lc, grid);
+    add(lc, el('p', { class: 'lh-card-hint', style: 'margin-top:7px', text: '\u062f\u0648\u0633\u0629 \u0639\u0644\u0649 \u0623\u064a \u062d\u0644\u0642\u0629 \u062a\u0639\u0644\u0645\u0647\u0627 \u062e\u0644\u0635\u062a\u060c \u0648\u062f\u0648\u0633\u0629 \u062a\u0627\u0646\u064a\u0629 \u062a\u0634\u064a\u0644\u0647\u0627. \u0627\u0644\u062d\u0644\u0642\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629 \u0645\u062d\u062f\u062f\u0629 \u0628\u0625\u0637\u0627\u0631.' }));
+    add(wrap, lc);
+
+    /* ---------- week + streak ---------- */
+    var wc = el('section', { class: 'lh-card' });
+    add(wc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0623\u0633\u0628\u0648\u0639' }));
+    add(wc, el('h3', { class: 'lh-card-title', text: '\u0627\u0644\u062a\u0632\u0627\u0645 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a' }));
+    add(wc, statRow(
+      stat('\u0627\u0644\u0633\u0644\u0633\u0644\u0629', germanStreak() + ' \u064a\u0648\u0645'),
+      stat('\u0627\u0644\u0623\u0633\u0628\u0648\u0639', germanWeek() + '/' + num(g.goal)),
+      stat('\u0627\u0644\u062c\u0644\u0633\u0627\u062a', String((g.sessions || []).length)),
+      stat('\u062f\u0642\u0627\u064a\u0642', String(Math.round(germanSessionMins())))));
+    var gb = el('div', { class: 'lh-progress' });
+    add(gb, el('div', { class: 'lh-progress-fill', style: 'width:' + clamp(num(g.goal) > 0 ? germanWeek() / num(g.goal) * 100 : 0, 0, 100) + '%;background:#3f8f86' }));
+    add(wc, gb);
+    add(wc, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: '\u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 (\u0623\u064a\u0627\u0645)' }));
+    var gr = el('div', { class: 'lh-pills' });
+    [3, 4, 5, 6, 7].forEach(function (n0) {
+      add(gr, el('button', {
+        class: 'lh-pill' + (num(g.goal) === n0 ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () { g.goal = n0; save(); draw(); }
+      }, n0 + ' \u0623\u064a\u0627\u0645'));
+    });
+    add(wc, gr);
+    add(wrap, wc);
+
+    /* ---------- routine ---------- */
+    var rc = el('section', { class: 'lh-card' });
+    withArt(rc, '\u270e', '', 'lh-art-thin');
+    add(rc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0631\u0648\u062a\u064a\u0646' }));
+    add(rc, el('h3', { class: 'lh-card-title', text: '\u0631\u0648\u062a\u064a\u0646 \u0627\u0644\u0640 60 \u062f\u0642\u064a\u0642\u0629' }));
+    add(rc, el('p', { class: 'lh-card-hint', text: '\u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0644\u064a \u0628\u062a\u0645\u0634\u064a \u0639\u0644\u064a\u0647 \u0643\u0644 \u064a\u0648\u0645\u060c \u0628\u0627\u0644\u062f\u0642\u0627\u064a\u0642.' }));
+    var total = 0;
+    g.routine.forEach(function (r0) {
+      total += num(r0.mins);
+      var rw = el('div', { class: 'lh-track' });
+      var rh = el('div', { class: 'lh-track-head' });
+      var rm = el('div', { class: 'lh-item-main' });
+      add(rm, el('b', { text: num(r0.mins) + ' \u062f\u0642\u064a\u0642\u0629 \u00b7 ' + (r0.title || '') }));
+      if (r0.what) add(rm, el('span', { class: 'lh-item-meta', text: r0.what }));
+      add(rh, rm);
+      add(rw, rh);
+      if (r0.why) add(rw, el('p', { class: 'lh-card-hint', style: 'margin-top:6px', text: r0.why }));
+      add(rc, rw);
+    });
+    add(rc, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639: ' + total + ' \u062f\u0642\u064a\u0642\u0629.' }));
     var gn = g.notes || {};
     if (gn.short) {
-      add(c, el('div', { class: 'lh-track' }));
-      var sc2 = c.lastChild;
-      var sh = el('div', { class: 'lh-track-head' });
-      add(sh, el('div', { class: 'lh-item-main' }, el('b', { text: '\u0644\u0648 \u0627\u0644\u064a\u0648\u0645 \u0632\u062d\u0645\u0629' })));
-      add(sc2, sh);
-      add(sc2, el('p', { class: 'lh-card-hint', style: 'margin-top:6px', text: gn.short }));
+      var sw = el('div', { class: 'lh-track' });
+      add(sw, el('div', { class: 'lh-track-head' }, el('div', { class: 'lh-item-main' }, el('b', { text: '\u0644\u0648 \u0627\u0644\u064a\u0648\u0645 \u0632\u062d\u0645\u0629' }))));
+      add(sw, el('p', { class: 'lh-card-hint', style: 'margin-top:6px', text: gn.short }));
+      add(rc, sw);
     }
-    if (gn.rhythm) add(c, el('p', { class: 'lh-card-hint', style: 'margin-top:9px', text: gn.rhythm }));
-    if (gn.why) add(c, el('p', { class: 'lh-card-hint', style: 'margin-top:7px', text: gn.why }));
-    if (gn.sources && gn.sources.length) {
-      add(c, el('span', { class: 'lh-field-label', style: 'margin-top:10px', text: '\u0645\u0635\u0627\u062f\u0631 \u0645\u062c\u0627\u0646\u064a\u0629' }));
-      var srcs = el('div', { class: 'lh-pills' });
-      gn.sources.forEach(function (s1) {
-        add(srcs, el('a', { class: 'lh-pill lh-pill-soft', href: s1.url, target: '_blank', rel: 'noopener' }, s1.name));
-      });
-      add(c, srcs);
-    }
+    if (gn.rhythm) add(rc, el('p', { class: 'lh-card-hint', style: 'margin-top:9px', text: gn.rhythm }));
+    if (gn.why) add(rc, el('p', { class: 'lh-card-hint', style: 'margin-top:7px', text: gn.why }));
+    add(wrap, rc);
 
-    /* vocabulary */
-    add(c, subHead('\u0643\u0644\u0645\u0627\u062a\u064a \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629', '\u0643\u0644 \u0643\u0644\u0645\u0629 \u062a\u062a\u0639\u0644\u0645\u0647\u0627 \u0628\u0645\u0639\u0646\u0627\u0647\u0627\u060c \u0648\u062a\u0642\u062f\u0631\u064a \u062a\u0631\u062c\u0639\u064a \u0644\u064a\u0647\u0627 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.'));
-    var addedToday = g.vocab.filter(function (v) { return v.added === t; }).length;
-    add(c, statRow(
+    /* ---------- grammar notes ---------- */
+    var gc = el('section', { class: 'lh-card' });
+    add(gc, el('span', { class: 'lh-eyebrow', text: '\u0642\u0648\u0627\u0639\u062f' }));
+    add(gc, el('h3', { class: 'lh-card-title', text: '\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0627\u0644\u0642\u0648\u0627\u0639\u062f' }));
+    add(gc, el('p', { class: 'lh-card-hint', text: '\u0643\u0644 \u0645\u0644\u0627\u062d\u0638\u0629 \u0628\u062d\u0644\u0642\u062a\u0647\u0627\u060c \u0639\u0634\u0627\u0646 \u062a\u0631\u062c\u0639\u064a \u0644\u064a\u0647\u0627 \u0648\u0642\u062a \u0627\u0644\u0643\u062a\u0627\u0628\u0629.' }));
+    if (!g.gram.length) add(gc, emptyLine('\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0645\u0644\u0627\u062d\u0638\u0627\u062a. \u0623\u0648\u0644 \u0642\u0627\u0639\u062f\u0629 \u062a\u062a\u0636\u0627\u0641 \u0645\u0646 \u062a\u062d\u062a.'));
+    g.gram.slice().reverse().forEach(function (n0) {
+      var rw = el('div', { class: 'lh-track' });
+      var rh = el('div', { class: 'lh-track-head' });
+      var rm = el('div', { class: 'lh-item-main' });
+      add(rm, el('b', { text: (n0.title || '\u0645\u0644\u0627\u062d\u0638\u0629') + (n0.lesson ? ' \u00b7 \u062d\u0644\u0642\u0629 ' + n0.lesson : '') }));
+      add(rm, el('span', { class: 'lh-item-meta', text: n0.body || '' }));
+      add(rh, rm);
+      add(rh, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': '\u0645\u0633\u062d',
+        onclick: function () { var ix = g.gram.indexOf(n0); if (ix >= 0) g.gram.splice(ix, 1); save(); draw(); }
+      }, '\u00d7'));
+      add(rw, rh);
+      add(gc, rw);
+    });
+    add(gc, addForm({
+      fields: [
+        { key: 'lesson', type: 'number', ph: '\u062d\u0644\u0642\u0629' },
+        { key: 'title', ph: '\u0627\u0644\u0642\u0627\u0639\u062f\u0629 (\u0645\u062b\u0627\u0644: \u0627\u0644\u0641\u0639\u0644 \u0641\u064a \u0627\u0644\u0645\u0627\u0636\u064a)' },
+        { key: 'body', ph: '\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0629 \u0648\u0627\u0644\u0645\u062b\u0627\u0644' }
+      ],
+      required: 'title',
+      addLabel: '\u0636\u064a\u0641\u064a \u0645\u0644\u0627\u062d\u0638\u0629',
+      add: function (v) {
+        if (!String(v.title || '').trim()) return;
+        g.gram.push({ id: uid(), lesson: num(v.lesson) || '', title: String(v.title).trim(), body: String(v.body || '').trim(), date: today() });
+        save(); draw();
+      }
+    }));
+    add(wrap, gc);
+
+    /* ---------- vocabulary ---------- */
+    var vc = el('section', { class: 'lh-card' });
+    add(vc, el('span', { class: 'lh-eyebrow', text: '\u0645\u0641\u0631\u062f\u0627\u062a' }));
+    add(vc, el('h3', { class: 'lh-card-title', text: '\u0645\u0641\u0631\u062f\u0627\u062a\u064a \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629' }));
+    add(vc, el('p', { class: 'lh-card-hint', text: '\u0627\u0644\u0643\u0644\u0645\u0629 \u0628\u0645\u0639\u0646\u0627\u0647\u0627 \u0648\u0628\u062c\u0645\u0644\u0629 \u0643\u0627\u0645\u0644\u0629 \u0644\u0648 \u0623\u0645\u0643\u0646\u060c \u0648\u0627\u0644\u0628\u062d\u062b \u0628\u064a\u0644\u0627\u0642\u064a\u0647\u0627 \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0623\u0648 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a.' }));
+    add(vc, statRow(
       stat('\u0643\u0644\u0645\u0627\u062a', String(g.vocab.length)),
-      stat('\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', String(addedToday)),
+      stat('\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', String(g.vocab.filter(function (v) { return v.added === t; }).length)),
       stat('\u0623\u064a\u0627\u0645 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a', String(Object.keys(g.log).length))));
-    if (!g.vocab.length) add(c, emptyLine('\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0643\u0644\u0645\u0627\u062a. \u0623\u0648\u0644 \u0643\u0644\u0645\u0629 \u062a\u062a\u0636\u0627\u0641 \u0645\u0646 \u062a\u062d\u062a.'));
-    g.vocab.slice().reverse().slice(0, EXPANDED['vocab'] ? 500 : 12).forEach(function (v) {
-      var row = el('div', { class: 'lh-track' });
-      var head = el('div', { class: 'lh-track-head' });
-      var m = el('div', { class: 'lh-item-main' });
-      add(m, el('b', { text: v.de + (v.ar ? ' \u2014 ' + v.ar : '') }));
+    var si = el('input', { type: 'text', class: 'lh-request-input', placeholder: '\u062f\u0648\u0631\u064a \u0639\u0644\u0649 \u0643\u0644\u0645\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0623\u0648 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a', value: VSEARCH });
+    si.addEventListener('input', function () { VSEARCH = si.value; draw(); });
+    add(vc, si);
+    var q = VSEARCH.trim().toLowerCase();
+    var list = g.vocab.filter(function (v) {
+      if (!q) return true;
+      return (v.de || '').toLowerCase().indexOf(q) >= 0 || (v.ar || '').toLowerCase().indexOf(q) >= 0 || (v.note || '').toLowerCase().indexOf(q) >= 0;
+    }).slice().reverse();
+    if (!g.vocab.length) add(vc, emptyLine('\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0643\u0644\u0645\u0627\u062a. \u0623\u0648\u0644 \u0643\u0644\u0645\u0629 \u062a\u062a\u0636\u0627\u0641 \u0645\u0646 \u062a\u062d\u062a.'));
+    else if (!list.length) add(vc, emptyLine('\u0645\u0641\u064a\u0634 \u0643\u0644\u0645\u0629 \u0628\u0627\u0644\u0628\u062d\u062b \u062f\u0647.'));
+    var shown = EXPANDED['vocab'] ? 400 : 14;
+    list.slice(0, shown).forEach(function (v) {
+      var rw = el('div', { class: 'lh-track' });
+      var rh = el('div', { class: 'lh-track-head' });
+      var rm = el('div', { class: 'lh-item-main' });
+      add(rm, el('b', { text: v.de + (v.ar ? ' \u2014 ' + v.ar : '') }));
       var bits = [];
       if (v.note) bits.push(v.note);
       if (v.added) bits.push(shortDate(v.added));
-      if (bits.length) add(m, el('span', { class: 'lh-item-meta', text: bits.join(' \u00b7 ') }));
-      add(head, m);
-      add(head, el('button', {
+      if (bits.length) add(rm, el('span', { class: 'lh-item-meta', text: bits.join(' \u00b7 ') }));
+      add(rh, rm);
+      add(rh, el('button', {
         class: 'lh-del', type: 'button', 'aria-label': '\u0645\u0633\u062d',
         onclick: function () { var ix = g.vocab.indexOf(v); if (ix >= 0) g.vocab.splice(ix, 1); save(); draw(); }
       }, '\u00d7'));
-      add(row, head);
-      add(c, row);
+      add(rw, rh);
+      add(vc, rw);
     });
-    if (g.vocab.length > 12) {
-      add(c, el('button', {
+    if (list.length > 14) {
+      add(vc, el('button', {
         class: 'lh-more', type: 'button',
         onclick: function () { EXPANDED['vocab'] = !EXPANDED['vocab']; draw(); }
-      }, EXPANDED['vocab'] ? '\u0623\u0642\u0644' : '\u0643\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062a (' + g.vocab.length + ')'));
+      }, EXPANDED['vocab'] ? '\u0623\u0642\u0644' : '\u0643\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062a (' + list.length + ')'));
     }
-    add(c, addForm({
+    add(vc, addForm({
       fields: [
-        { key: 'de', ph: 'الكلمة بالألماني', def: '' },
-        { key: 'ar', ph: 'المعنى بالعربي' },
-        { key: 'note', ph: 'مثال أو ملاحظة (اختياري)' }
+        { key: 'de', ph: '\u0627\u0644\u0643\u0644\u0645\u0629 \u0628\u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a' },
+        { key: 'ar', ph: '\u0627\u0644\u0645\u0639\u0646\u0649 \u0628\u0627\u0644\u0639\u0631\u0628\u064a' },
+        { key: 'note', ph: '\u062c\u0645\u0644\u0629 \u0623\u0648 \u0645\u0644\u0627\u062d\u0638\u0629' }
       ],
       required: 'de',
       addLabel: '\u0636\u064a\u0641\u064a \u0643\u0644\u0645\u0629',
@@ -5146,14 +5304,321 @@
         save(); draw();
       }
     }));
-    add(c, el('button', {
-      class: 'lh-daily-btn', type: 'button', style: 'margin-top:9px',
-      onclick: function () {
-        var lv = g.log[t] ? 0 : 1;
-        if (lv) g.log[t] = 1; else delete g.log[t];
+    add(wrap, vc);
+
+    /* ---------- sessions ---------- */
+    var sc2 = el('section', { class: 'lh-card' });
+    add(sc2, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u062c\u0644\u0633\u0627\u062a' }));
+    add(sc2, el('h3', { class: 'lh-card-title', text: '\u0633\u062c\u0644 \u0627\u0644\u062c\u0644\u0633\u0627\u062a' }));
+    add(sc2, el('p', { class: 'lh-card-hint', text: '\u0643\u0644 \u062c\u0644\u0633\u0629: \u0627\u0644\u062d\u0644\u0642\u0629\u060c \u0627\u0644\u062f\u0642\u0627\u064a\u0642\u060c \u0639\u0645\u0644\u062a\u064a \u0625\u064a\u0647\u060c \u0648\u0627\u0644\u062d\u0627\u062c\u0629 \u0627\u0644\u0644\u064a \u0643\u0627\u0646\u062a \u0635\u0639\u0628\u0629.' }));
+    if (!g.sessions.length) add(sc2, emptyLine('\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u062c\u0644\u0633\u0627\u062a \u0645\u0633\u062c\u0644\u0629.'));
+    g.sessions.slice().reverse().slice(0, EXPANDED['gsess'] ? 400 : 10).forEach(function (s0) {
+      var rw = el('div', { class: 'lh-track' });
+      var rh = el('div', { class: 'lh-track-head' });
+      var rm = el('div', { class: 'lh-item-main' });
+      add(rm, el('b', { text: shortDate(s0.date) + (s0.lesson ? ' \u00b7 \u062d\u0644\u0642\u0629 ' + s0.lesson : '') + (num(s0.mins) ? ' \u00b7 ' + num(s0.mins) + ' \u062f\u0642\u064a\u0642\u0629' : '') }));
+      var bits = [];
+      if (s0.what) bits.push(s0.what);
+      if (s0.hard) bits.push('\u0635\u0639\u0628: ' + s0.hard);
+      if (bits.length) add(rm, el('span', { class: 'lh-item-meta', text: bits.join(' \u00b7 ') }));
+      add(rh, rm);
+      add(rh, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': '\u0645\u0633\u062d',
+        onclick: function () { var ix = g.sessions.indexOf(s0); if (ix >= 0) g.sessions.splice(ix, 1); save(); draw(); }
+      }, '\u00d7'));
+      add(rw, rh);
+      add(sc2, rw);
+    });
+    if (g.sessions.length > 10) {
+      add(sc2, el('button', {
+        class: 'lh-more', type: 'button',
+        onclick: function () { EXPANDED['gsess'] = !EXPANDED['gsess']; draw(); }
+      }, EXPANDED['gsess'] ? '\u0623\u0642\u0644' : '\u0643\u0644 \u0627\u0644\u062c\u0644\u0633\u0627\u062a (' + g.sessions.length + ')'));
+    }
+    add(sc2, addForm({
+      fields: [
+        { key: 'date', type: 'date', def: t },
+        { key: 'lesson', type: 'number', ph: '\u062d\u0644\u0642\u0629' },
+        { key: 'mins', type: 'number', ph: '\u062f\u0642\u0627\u064a\u0642', def: '60' },
+        { key: 'what', ph: '\u0639\u0645\u0644\u062a\u064a \u0625\u064a\u0647' },
+        { key: 'hard', ph: '\u0627\u0644\u062d\u0627\u062c\u0629 \u0627\u0644\u0635\u0639\u0628\u0629' }
+      ],
+      required: 'what',
+      addLabel: '\u0633\u062c\u0644\u064a \u062c\u0644\u0633\u0629',
+      add: function (v) {
+        if (!String(v.what || '').trim()) return;
+        g.sessions.push({ id: uid(), date: v.date || today(), lesson: num(v.lesson) || '', mins: num(v.mins) || 0, what: String(v.what).trim(), hard: String(v.hard || '').trim() });
+        if (v.date || today()) g.log[v.date || today()] = 1;
         save(); draw();
       }
-    }, g.log[t] ? '\u0634\u064a\u0644\u064a \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' : '\u0639\u0644\u0645\u062a \u0623\u0644\u0645\u0627\u0646\u064a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629'));
+    }));
+    add(wrap, sc2);
+
+    add(wrap, quizCard());
+
+    /* ---------- resources ---------- */
+    var src = el('section', { class: 'lh-card' });
+    add(src, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0645\u0635\u0627\u062f\u0631' }));
+    add(src, el('h3', { class: 'lh-card-title', text: '\u0645\u0635\u0627\u062f\u0631 \u0645\u062c\u0627\u0646\u064a\u0629' }));
+    add(src, el('p', { class: 'lh-card-hint', text: '\u0643\u0644\u0647\u0627 \u0628\u0628\u0644\u0627\u0634 \u0648\u0628\u062a\u0641\u062a\u062d \u0645\u0646 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644.' }));
+    var pills = el('div', { class: 'lh-pills' });
+    ((g.notes && g.notes.sources) || []).forEach(function (s1) {
+      add(pills, el('a', { class: 'lh-pill lh-pill-soft', href: s1.url, target: '_blank', rel: 'noopener' }, s1.name));
+    });
+    add(src, pills);
+    add(src, kv([
+      ['Nicos Weg', '\u0667\u0666 \u062d\u0644\u0642\u0629 + \u0627\u0644\u0646\u0635 \u0627\u0644\u0645\u0643\u062a\u0648\u0628 + \u062a\u0631\u062c\u0645\u0629 \u0639\u0631\u0628\u064a'],
+      ['\u0627\u0644\u0641\u0644\u0627\u0634 \u0643\u0627\u0631\u062f\u0632', '\u062c\u0648\u0647 \u0645\u0648\u0642\u0639 DW \u0646\u0641\u0633\u0647\u060c \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u062a\u0637\u0628\u064a\u0642'],
+      ['\u0642\u0627\u0645\u0648\u0633 Leo', '\u0644\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0646\u0627\u0642\u0635\u0629 \u0648\u0627\u0644\u0646\u0637\u0642']
+    ]));
+    add(wrap, src);
+    add(wrap, dialoguesCard());
+
+    return wrap;
+  }
+
+  /* ---- german: dialogues, sentence of the day, vocab quiz ---- */
+  var DIALOGUES = [
+    { id: 'd1', title: '\u0627\u0644\u062a\u0639\u0631\u064a\u0641 \u0628\u0646\u0641\u0633\u0643', lines: [
+      ['Hallo, ich hei\u00dfe Sara.', '\u0623\u0647\u0644\u0627\u064b\u060c \u0627\u0633\u0645\u064a \u0633\u0627\u0631\u0629.'],
+      ['Ich komme aus \u00c4gypten.', '\u0623\u0646\u0627 \u0645\u0646 \u0645\u0635\u0631.'],
+      ['Ich lerne Deutsch.', '\u0623\u0646\u0627 \u0628\u062a\u0639\u0644\u0645 \u0623\u0644\u0645\u0627\u0646\u064a.'],
+      ['Freut mich!', '\u062a\u0634\u0631\u0651\u0641\u062a!']] },
+    { id: 'd2', title: '\u0641\u064a \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062a', lines: [
+      ['Entschuldigung, wo ist das Brot?', '\u0644\u0648 \u0633\u0645\u062d\u062a\u060c \u0641\u064a\u0646 \u0627\u0644\u0639\u064a\u0634\u061f'],
+      ['Im Regal dort hinten.', '\u0639\u0644\u0649 \u0627\u0644\u0631\u0641 \u0647\u0646\u0627\u0643 \u0648\u0631\u0627.'],
+      ['Wie viel kostet das?', '\u0628\u0643\u0627\u0645 \u062f\u0647\u061f'],
+      ['Zwei Euro f\u00fcnfzig.', '\u0628\u0640\u0662 \u064a\u0648\u0631\u0648 \u0648\u0665\u0660 \u0633\u0646\u062a.'],
+      ['Ich nehme es.', '\u0647\u0627\u062e\u062f\u0647.']] },
+    { id: 'd3', title: '\u0641\u064a \u0627\u0644\u0645\u0637\u0639\u0645', lines: [
+      ['Wir m\u00f6chten bestellen.', '\u0639\u0627\u064a\u0632\u064a\u0646 \u0646\u0637\u0644\u0628.'],
+      ['Was empfehlen Sie?', '\u0628\u062a\u0646\u0635\u062d \u0628\u0625\u064a\u0647\u061f'],
+      ['Die Suppe ist sehr gut.', '\u0627\u0644\u0634\u0648\u0631\u0628\u0629 \u062d\u0644\u0648\u0629 \u062c\u062f\u0627\u064b.'],
+      ['Ich nehme die Suppe, bitte.', '\u0647\u0627\u062e\u062f \u0627\u0644\u0634\u0648\u0631\u0628\u0629 \u0644\u0648 \u0633\u0645\u062d\u062a.'],
+      ['Die Rechnung, bitte.', '\u0627\u0644\u062d\u0633\u0627\u0628 \u0644\u0648 \u0633\u0645\u062d\u062a.']] },
+    { id: 'd4', title: '\u0639\u0646\u062f \u0627\u0644\u062f\u0643\u062a\u0648\u0631', lines: [
+      ['Ich habe Kopfschmerzen.', '\u0639\u0646\u062f\u064a \u0635\u062f\u0627\u0639.'],
+      ['Seit wann?', '\u0645\u0646 \u0625\u0645\u062a\u0649\u061f'],
+      ['Seit zwei Tagen.', '\u0645\u0646 \u064a\u0648\u0645\u064a\u0646.'],
+      ['Nehmen Sie diese Tabletten.', '\u062e\u062f\u064a \u0627\u0644\u062d\u0628\u0648\u0628 \u062f\u064a.'],
+      ['Gute Besserung!', '\u0633\u0644\u0627\u0645\u062a\u0643!']] },
+    { id: 'd5', title: '\u0641\u064a \u0627\u0644\u0645\u062d\u0637\u0629', lines: [
+      ['Wann f\u00e4hrt der Zug nach Berlin?', '\u0627\u0644\u0642\u0637\u0631 \u0644\u0628\u0631\u0644\u064a\u0646 \u0628\u064a\u0645\u0634\u064a \u0625\u0645\u062a\u0649\u061f'],
+      ['Um neun Uhr.', '\u0627\u0644\u0633\u0627\u0639\u0629 \u062a\u0633\u0639\u0629.'],
+      ['Wie viel kostet eine Fahrkarte?', '\u0627\u0644\u062a\u0630\u0643\u0631\u0629 \u0628\u0643\u0627\u0645\u061f'],
+      ['Einfach oder hin und zur\u00fcck?', '\u0627\u062a\u062c\u0627\u0647 \u0648\u0627\u062d\u062f \u0648\u0644\u0627 \u0631\u0627\u064a\u062d \u062c\u0627\u064a\u061f'],
+      ['Einfach, bitte.', '\u0627\u062a\u062c\u0627\u0647 \u0648\u0627\u062d\u062f \u0644\u0648 \u0633\u0645\u062d\u062a.']] },
+    { id: 'd6', title: '\u0627\u0644\u0633\u0624\u0627\u0644 \u0639\u0646 \u0627\u0644\u0637\u0631\u064a\u0642', lines: [
+      ['Entschuldigung, wo ist der Bahnhof?', '\u0644\u0648 \u0633\u0645\u062d\u062a\u060c \u0641\u064a\u0646 \u0627\u0644\u0645\u062d\u0637\u0629\u061f'],
+      ['Gehen Sie geradeaus, dann links.', '\u0627\u0645\u0634\u064a \u0639\u0644\u0649 \u0637\u0648\u0644\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u0634\u0645\u0627\u0644.'],
+      ['Ist es weit?', '\u0628\u0639\u064a\u062f\u061f'],
+      ['Nein, f\u00fcnf Minuten zu Fu\u00df.', '\u0644\u0623\u060c \u062e\u0645\u0633 \u062f\u0642\u0627\u064a\u0642 \u0645\u0634\u064a.'],
+      ['Danke sch\u00f6n!', '\u0634\u0643\u0631\u0627\u064b \u062c\u0632\u064a\u0644\u0627\u064b!']] },
+    { id: 'd7', title: '\u0641\u064a \u0627\u0644\u0641\u0646\u062f\u0642', lines: [
+      ['Ich habe eine Reservierung.', '\u0639\u0646\u062f\u064a \u062d\u062c\u0632.'],
+      ['Wie ist Ihr Name?', '\u0627\u0633\u0645\u0643 \u0625\u064a\u0647\u061f'],
+      ['Sara Aql.', '\u0633\u0627\u0631\u0629 \u0639\u0642\u0644.'],
+      ['Ihr Zimmer ist Nummer zw\u00f6lf.', '\u0623\u0648\u0636\u062a\u0643 \u0631\u0642\u0645 \u0627\u062a\u0646\u0627\u0634\u0631.'],
+      ['Wo ist der Aufzug?', '\u0641\u064a\u0646 \u0627\u0644\u0623\u0633\u0627\u0646\u0633\u064a\u0631\u061f']] },
+    { id: 'd8', title: '\u0627\u0644\u0633\u0627\u0639\u0629 \u0643\u0627\u0645', lines: [
+      ['Wie sp\u00e4t ist es?', '\u0627\u0644\u0633\u0627\u0639\u0629 \u0643\u0627\u0645\u061f'],
+      ['Es ist halb acht.', '\u0627\u0644\u0633\u0627\u0639\u0629 \u0633\u0628\u0639\u0629 \u0648\u0646\u0635.'],
+      ['Danke!', '\u0634\u0643\u0631\u0627\u064b!'],
+      ['Kein Problem.', '\u0648\u0644\u0627 \u064a\u0647\u0645\u0643.']] },
+    { id: 'd9', title: '\u0634\u0631\u0627 \u0645\u0644\u0627\u0628\u0633', lines: [
+      ['Ich suche eine Jacke.', '\u0628\u062f\u0648\u0631 \u0639\u0644\u0649 \u062c\u0627\u0643\u064a\u062a.'],
+      ['Welche Gr\u00f6\u00dfe?', '\u0645\u0642\u0627\u0633 \u0625\u064a\u0647\u061f'],
+      ['Gr\u00f6\u00dfe M.', '\u0645\u0642\u0627\u0633 M.'],
+      ['Die Jacke kostet vierzig Euro.', '\u0627\u0644\u062c\u0627\u0643\u064a\u062a \u0628\u0623\u0631\u0628\u0639\u064a\u0646 \u064a\u0648\u0631\u0648.'],
+      ['Ich nehme sie.', '\u0647\u0627\u062e\u062f\u0647\u0627.']] },
+    { id: 'd10', title: '\u062a\u0639\u0627\u0631\u0641 \u0645\u0639 \u0623\u0635\u062f\u0642\u0627\u0621', lines: [
+      ['Wie hei\u00dft du?', '\u0627\u0633\u0645\u0643 \u0625\u064a\u0647\u061f'],
+      ['Ich hei\u00dfe Sara. Und du?', '\u0627\u0633\u0645\u064a \u0633\u0627\u0631\u0629\u060c \u0648\u0625\u0646\u062a\u061f'],
+      ['Ich bin Tom. Wo wohnst du?', '\u0623\u0646\u0627 \u062a\u0648\u0645. \u0633\u0627\u0643\u0646\u0629 \u0641\u064a\u0646\u061f'],
+      ['Ich wohne in Alexandria.', '\u0633\u0627\u0643\u0646\u0629 \u0641\u064a \u0627\u0644\u0625\u0633\u0643\u0646\u062f\u0631\u064a\u0629.'],
+      ['Sehr sch\u00f6n!', '\u062c\u0645\u064a\u0644 \u062c\u062f\u0627\u064b!']] }
+  ];
+
+  var SENTENCES = [
+    ['Ich lerne jeden Tag ein bisschen Deutsch.', '\u0628\u062a\u0639\u0644\u0645 \u0634\u0648\u064a\u0629 \u0623\u0644\u0645\u0627\u0646\u064a \u0643\u0644 \u064a\u0648\u0645.'],
+    ['Heute ist ein guter Tag.', '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629 \u064a\u0648\u0645 \u062d\u0644\u0648.'],
+    ['Ich m\u00f6chte einen Kaffee, bitte.', '\u0639\u0627\u064a\u0632\u0629 \u0642\u0647\u0648\u0629 \u0644\u0648 \u0633\u0645\u062d\u062a.'],
+    ['Wo wohnst du?', '\u0633\u0627\u0643\u0646\u0629 \u0641\u064a\u0646\u061f'],
+    ['Ich verstehe das nicht.', '\u0623\u0646\u0627 \u0645\u0634 \u0641\u0627\u0647\u0645\u0629 \u062f\u0647.'],
+    ['Kannst du das bitte wiederholen?', '\u0645\u0645\u0643\u0646 \u062a\u0639\u064a\u062f\u0647\u0627 \u0644\u0648 \u0633\u0645\u062d\u062a\u061f'],
+    ['Ich spreche ein bisschen Deutsch.', '\u0628\u062a\u0643\u0644\u0645 \u0623\u0644\u0645\u0627\u0646\u064a \u0634\u0648\u064a\u0629.'],
+    ['Das Wetter ist heute sch\u00f6n.', '\u0627\u0644\u062c\u0648 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629 \u062d\u0644\u0648.'],
+    ['Ich habe Hunger.', '\u0623\u0646\u0627 \u062c\u0639\u0627\u0646\u0629.'],
+    ['Wie viel kostet das?', '\u062f\u0647 \u0628\u0643\u0627\u0645\u061f'],
+    ['Ich gehe jetzt nach Hause.', '\u0623\u0646\u0627 \u0631\u0627\u064a\u062d\u0629 \u0627\u0644\u0628\u064a\u062a \u062f\u0644\u0648\u0642\u062a\u064a.'],
+    ['Bis morgen!', '\u0644\u0628\u0643\u0631\u0629!'],
+    ['Meine Familie wohnt in \u00c4gypten.', '\u0639\u064a\u0644\u062a\u064a \u0633\u0627\u0643\u0646\u0629 \u0641\u064a \u0645\u0635\u0631.'],
+    ['Ich lese gern B\u00fccher.', '\u0628\u062d\u0628 \u0623\u0642\u0631\u0627 \u0643\u062a\u0628.'],
+    ['Ich brauche Hilfe.', '\u0645\u062d\u062a\u0627\u062c\u0629 \u0645\u0633\u0627\u0639\u062f\u0629.'],
+    ['Sprechen Sie Englisch?', '\u0628\u062a\u062a\u0643\u0644\u0645 \u0625\u0646\u062c\u0644\u064a\u0632\u064a\u061f'],
+    ['Ich bin m\u00fcde.', '\u0623\u0646\u0627 \u062a\u0639\u0628\u0627\u0646\u0629.'],
+    ['Alles gut, danke.', '\u0643\u0644\u0647 \u062a\u0645\u0627\u0645\u060c \u0634\u0643\u0631\u0627\u064b.'],
+    ['Ich arbeite heute viel.', '\u0628\u0634\u062a\u063a\u0644 \u0643\u062a\u064a\u0631 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629.'],
+    ['Das ist sehr interessant.', '\u062f\u0647 \u0645\u0645\u062a\u0639 \u062c\u062f\u0627\u064b.']
+  ];
+
+  var QUIZ = { on: false, i: 0, score: 0, items: [], pick: -1, done: false };
+
+  function dayIndex(n) {
+    var t = parseKey(today());
+    var start = new Date(t.getFullYear(), 0, 1);
+    return Math.floor((t - start) / 86400000) % n;
+  }
+  function sentenceToday() { return SENTENCES[dayIndex(SENTENCES.length)]; }
+
+  function sentenceCard() {
+    var c = el('section', { class: 'lh-card' });
+    var s0 = sentenceToday();
+    add(c, el('span', { class: 'lh-eyebrow', text: '\u0623\u0644\u0645\u0627\u0646\u064a \u00b7 \u062c\u0645\u0644\u0629 \u0627\u0644\u064a\u0648\u0645' }));
+    add(c, el('h3', { class: 'lh-card-title', text: '\u062c\u0645\u0644\u0629 \u0627\u0644\u064a\u0648\u0645' }));
+    var box = el('div', { class: 'lh-sent' });
+    add(box, el('b', { text: s0[0] }));
+    add(box, el('span', { text: s0[1] }));
+    add(c, box);
+    add(c, el('p', { class: 'lh-card-hint', text: '\u062c\u0645\u0644\u0629 \u062c\u062f\u064a\u062f\u0629 \u0643\u0644 \u064a\u0648\u0645\u060c \u0639\u0634\u0627\u0646 \u0627\u0644\u0644\u063a\u0629 \u062a\u0628\u0642\u0649 \u062d\u0648\u0627\u0644\u064a\u0643\u064a \u0645\u0646 \u063a\u064a\u0631 \u062c\u0644\u0633\u0629.' }));
+    var open = !!EXPANDED['sent'];
+    var past = el('div');
+    if (open) {
+      var idx = dayIndex(SENTENCES.length);
+      var list = [];
+      for (var i = 1; i <= 7; i++) list.push(SENTENCES[(idx - i + SENTENCES.length * 2) % SENTENCES.length]);
+      list.forEach(function (p0) {
+        var rw = el('div', { class: 'lh-track' });
+        add(rw, el('div', { class: 'lh-item-main' }, el('b', { text: p0[0] }), el('span', { class: 'lh-item-meta', text: p0[1] })));
+        add(past, rw);
+      });
+    }
+    add(c, past);
+    add(c, el('button', {
+      class: 'lh-bar-btn', type: 'button', style: 'margin-top:9px',
+      onclick: function () { EXPANDED['sent'] = !open; draw(); }
+    }, open ? '\u0623\u0642\u0644' : '\u0627\u0644\u062c\u0645\u0644 \u0627\u0644\u0644\u064a \u0641\u0627\u062a\u062a'));
+    return c;
+  }
+
+  function quizCard() {
+    var g = germanBox();
+    g.quiz = g.quiz || { best: 0, last: null };
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: '\u0643\u0648\u064a\u0632' }));
+    add(c, el('h3', { class: 'lh-card-title', text: '\u0643\u0648\u064a\u0632 \u0639\u0644\u0649 \u0643\u0644\u0645\u0627\u062a\u0643' }));
+    add(c, el('p', { class: 'lh-card-hint', text: '\u0623\u0633\u0626\u0644\u0629 \u0645\u0646 \u0645\u0641\u0631\u062f\u0627\u062a\u0643 \u0623\u0646\u062a\u064a\u060c \u0645\u0634 \u0643\u0644\u0645\u0627\u062a \u0639\u0627\u0645\u0629: \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629 \u0648\u062a\u062e\u062a\u0627\u0631\u064a \u0645\u0639\u0646\u0627\u0647\u0627.' }));
+    add(c, statRow(
+      stat('\u0623\u0641\u0636\u0644 \u0646\u062a\u064a\u062c\u0629', g.quiz.best ? g.quiz.best + '/5' : '\u2014'),
+      stat('\u0622\u062e\u0631 \u0645\u0631\u0629', g.quiz.last ? g.quiz.last.score + '/5' : '\u2014'),
+      stat('\u0643\u0644\u0645\u0627\u062a \u062a\u062a\u0633\u0623\u0644', String(Math.min(5, g.vocab.length)))));
+    if (g.vocab.length < 4) {
+      add(c, emptyLine('\u0645\u062d\u062a\u0627\u062c\u0629 \u0664 \u0643\u0644\u0645\u0627\u062a \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0639\u0634\u0627\u0646 \u0627\u0644\u0643\u0648\u064a\u0632 \u064a\u0634\u062a\u063a\u0644. \u0636\u064a\u0641\u064a \u0643\u0644\u0645\u0627\u062a\u0643 \u0645\u0646 \u0641\u0648\u0642.'));
+      return c;
+    }
+    if (!QUIZ.on) {
+      add(c, el('button', {
+        class: 'lh-daily-btn', type: 'button', style: 'margin-top:9px',
+        onclick: function () { startQuiz(); }
+      }, '\u0627\u0628\u062f\u0626\u064a \u0627\u0644\u0643\u0648\u064a\u0632 \u2190'));
+      if (QUIZ.done) add(c, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: '\u0622\u062e\u0631 \u062c\u0648\u0644\u0629: ' + QUIZ.score + ' \u0645\u0646 ' + QUIZ.items.length }));
+      return c;
+    }
+    if (QUIZ.i >= QUIZ.items.length) {
+      add(c, el('p', { class: 'lh-hrs', html: '\u062e\u0644\u0635\u062a: <b>' + QUIZ.score + '</b> \u0645\u0646 ' + QUIZ.items.length }));
+      add(c, el('div', { class: 'lh-pills' }, el('button', {
+        class: 'lh-daily-btn', type: 'button',
+        onclick: function () { startQuiz(); }
+      }, '\u062c\u0648\u0644\u0629 \u062a\u0627\u0646\u064a\u0629')));
+      return c;
+    }
+    var it = QUIZ.items[QUIZ.i];
+    add(c, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: '\u0633\u0624\u0627\u0644 ' + (QUIZ.i + 1) + ' \u0645\u0646 ' + QUIZ.items.length + ' \u00b7 \u0646\u062a\u064a\u062c\u0629 ' + QUIZ.score }));
+    add(c, el('div', { class: 'lh-sent' }, el('b', { text: it.de })));
+    var opts = el('div', { class: 'lh-quiz' });
+    it.options.forEach(function (op, ix) {
+      var cls = 'lh-qopt';
+      if (QUIZ.pick >= 0) {
+        if (op === it.answer) cls += ' lh-qopt-ok';
+        else if (ix === QUIZ.pick) cls += ' lh-qopt-no';
+      }
+      add(opts, el('button', {
+        class: cls, type: 'button',
+        onclick: function () {
+          if (QUIZ.pick >= 0) return;
+          QUIZ.pick = ix;
+          if (op === it.answer) QUIZ.score++;
+          draw();
+        }
+      }, op));
+    });
+    add(c, opts);
+    if (QUIZ.pick >= 0) {
+      add(c, el('button', {
+        class: 'lh-daily-btn', type: 'button', style: 'margin-top:9px',
+        onclick: function () {
+          QUIZ.i++; QUIZ.pick = -1;
+          if (QUIZ.i >= QUIZ.items.length) {
+            QUIZ.on = false; QUIZ.done = true;
+            var gg = germanBox();
+            gg.quiz.last = { score: QUIZ.score, total: QUIZ.items.length, date: today() };
+            if (QUIZ.score > num(gg.quiz.best)) gg.quiz.best = QUIZ.score;
+            save();
+          }
+          draw();
+        }
+      }, QUIZ.i + 1 >= QUIZ.items.length ? '\u0634\u0648\u0641\u064a \u0627\u0644\u0646\u062a\u064a\u062c\u0629' : '\u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0644\u064a \u0628\u0639\u062f\u0647'));
+    }
+    return c;
+  }
+  function startQuiz() {
+    var g = germanBox();
+    var pool = g.vocab.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    var n = Math.min(5, pool.length);
+    QUIZ.items = [];
+    for (var k = 0; k < n; k++) {
+      var w = pool[k];
+      var answer = (w.ar || w.de);
+      var others = g.vocab.filter(function (v) { return v !== w && (v.ar || v.de) !== answer; }).map(function (v) { return v.ar || v.de; });
+      for (var m = others.length - 1; m > 0; m--) { var j2 = Math.floor(Math.random() * (m + 1)); var t2 = others[m]; others[m] = others[j2]; others[j2] = t2; }
+      var options = [answer].concat(others.slice(0, 3));
+      for (var o = options.length - 1; o > 0; o--) { var j3 = Math.floor(Math.random() * (o + 1)); var t3 = options[o]; options[o] = options[j3]; options[j3] = t3; }
+      QUIZ.items.push({ de: w.de, answer: answer, options: options });
+    }
+    QUIZ.on = true; QUIZ.i = 0; QUIZ.score = 0; QUIZ.pick = -1; QUIZ.done = false;
+    draw();
+  }
+
+  function dialoguesCard() {
+    var g = germanBox();
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: '\u062d\u0648\u0627\u0631\u0627\u062a' }));
+    add(c, el('h3', { class: 'lh-card-title', text: '\u062d\u0648\u0627\u0631\u0627\u062a \u062c\u0627\u0647\u0632\u0629' }));
+    add(c, el('p', { class: 'lh-card-hint', text: '\u0639\u0634\u0631 \u0645\u0648\u0627\u0642\u0641 \u0645\u0646 \u0627\u0644\u064a\u0648\u0645\u060c \u0628\u0627\u0644\u062c\u0645\u0644 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a\u0629 \u0648\u0645\u0639\u0646\u0627\u0647\u0627. \u0627\u0642\u0631\u0623\u064a\u0647\u0627 \u0628\u0635\u0648\u062a \u0639\u0627\u0644\u064a\u060c \u0648\u0627\u0644\u0645\u0645\u0627\u0631\u0633\u0629 \u0628\u062a\u062e\u0644\u064a \u0627\u0644\u062c\u0645\u0644 \u062a\u062b\u0628\u062a.' }));
+    DIALOGUES.forEach(function (d) {
+      var open = !!EXPANDED['dl' + d.id];
+      var rw = el('div', { class: 'lh-track' });
+      var rh = el('div', { class: 'lh-track-head' });
+      var rm = el('div', { class: 'lh-item-main' });
+      add(rm, el('b', { text: d.title }));
+      add(rm, el('span', { class: 'lh-item-meta', text: d.lines.length + ' \u062c\u0645\u0644' }));
+      add(rh, rm);
+      add(rh, el('button', {
+        class: 'lh-bar-btn', type: 'button',
+        onclick: function () { EXPANDED['dl' + d.id] = !open; draw(); }
+      }, open ? '\u0623\u0642\u0644' : '\u0627\u0641\u062a\u062d\u064a'));
+      add(rw, rh);
+      if (open) {
+        d.lines.forEach(function (ln) {
+          var lr = el('div', { class: 'lh-dline' });
+          add(lr, el('b', { text: ln[0] }));
+          add(lr, el('span', { text: ln[1] }));
+          add(rw, lr);
+        });
+      }
+      add(c, rw);
+    });
     return c;
   }
 
