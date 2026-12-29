@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v58';
+var APP_VERSION = 'v59';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7933,6 +7933,31 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     PH.story = null; draw();
   }
 
+
+  function phIco(d, filled) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('viewBox', '0 0 24 24');
+    sv.setAttribute('width', '13');
+    sv.setAttribute('height', '13');
+    sv.setAttribute('aria-hidden', 'true');
+    var pt = document.createElementNS(NS, 'path');
+    pt.setAttribute('d', d);
+    pt.setAttribute('fill', filled ? 'currentColor' : 'none');
+    pt.setAttribute('stroke', 'currentColor');
+    pt.setAttribute('stroke-width', '1.6');
+    pt.setAttribute('stroke-linejoin', 'round');
+    pt.setAttribute('stroke-linecap', 'round');
+    sv.appendChild(pt);
+    return sv;
+  }
+  var PH_ICO = {
+    heart: 'M12 20.4l-1.2-1.1C6.1 15.1 3 12.3 3 8.8 3 6 5.1 3.9 7.8 3.9c1.5 0 3 .7 4.2 2.1 1.2-1.4 2.7-2.1 4.2-2.1C18.9 3.9 21 6 21 8.8c0 3.5-3.1 6.3-7.8 10.5z',
+    chat: 'M20.5 11.6c0 4-3.8 7.2-8.5 7.2-1 0-2-.1-2.9-.4L4 20.5l1.4-3.6C4.2 15.5 3.5 13.6 3.5 11.6c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z',
+    send: 'M21 3.5L3 10.8l7 2.2 2.2 7L21 3.5z',
+    save: 'M7.5 3.5h9v17l-4.5-3.6-4.5 3.6v-17z'
+  };
+
   function phIgFeed(w) {
     var items = [];
     function push(k, prof, posts) {
@@ -7986,10 +8011,28 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
         add(post, tb);
       }
       var act = el('div', { class: 'lh-igf-act' });
-      add(act, el('button', { type: 'button', 'aria-label': 'إعجاب', onclick: function (e) { if (e && e.currentTarget) e.currentTarget.classList.toggle('on'); } }, '♡'));
-      add(act, el('button', { type: 'button', 'aria-label': 'تعليق', onclick: function () { phNav('igpost', it.p.id); } }, '💬'));
-      add(act, el('button', { type: 'button', 'aria-label': 'مشاركة' }, '➤'));
-      add(act, el('button', { class: 'lh-igf-save', type: 'button', 'aria-label': 'حفظ' }, '🔖'));
+      var likeB = el('button', { class: 'lh-igf-like', type: 'button', 'aria-label': 'إعجاب' });
+      add(likeB, phIco(PH_ICO.heart, false));
+      likeB.addEventListener('click', function (e) {
+        var on = e.currentTarget.classList.toggle('on');
+        var sv = e.currentTarget.querySelector('svg path');
+        if (sv) sv.setAttribute('fill', on ? 'currentColor' : 'none');
+      });
+      add(act, likeB);
+      var cmB = el('button', { type: 'button', 'aria-label': 'تعليق', onclick: function () { phNav('igpost', it.p.id); } });
+      add(cmB, phIco(PH_ICO.chat, false));
+      add(act, cmB);
+      var shB = el('button', { type: 'button', 'aria-label': 'مشاركة' });
+      add(shB, phIco(PH_ICO.send, false));
+      add(act, shB);
+      var svB = el('button', { class: 'lh-igf-save', type: 'button', 'aria-label': 'حفظ' });
+      add(svB, phIco(PH_ICO.save, false));
+      svB.addEventListener('click', function (e) {
+        var on = e.currentTarget.classList.toggle('on');
+        var sv = e.currentTarget.querySelector('svg path');
+        if (sv) sv.setAttribute('fill', on ? 'currentColor' : 'none');
+      });
+      add(act, svB);
       add(post, act);
       add(post, el('p', { class: 'lh-igf-likes', text: celNum(it.p.likes || 0) + ' لايك' }));
       var cap = el('p', { class: 'lh-igf-cap' });
@@ -8035,6 +8078,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       var ring = el('span', { class: 'lh-igp-ring' });
       var av = el('span', { class: 'lh-igp-sav' });
       if (it.img) add(av, el('img', { src: it.img, alt: '' }));
+      else add(av, el('span', { class: 'lh-igp-savini', text: 'س' }));
       add(ring, av);
       add(b, ring);
       add(b, el('span', { class: 'lh-igp-sname', text: it.n }));
@@ -8061,7 +8105,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     if (ig.avatar || ig.img) add(av, el('img', { src: ig.avatar || ig.img, alt: '' }));
     add(prof, av);
     var st = el('div', { class: 'lh-igp-stats' });
-    [['منشور', ig.posts_count], ['متابع', ig.followers], ['يتابع', ig.following]].forEach(function (x) {
+    [['منشور', ig.posts_count], ['متابعين', ig.followers], ['متابع', ig.following]].forEach(function (x) {
       var c = el('div', { class: 'lh-igp-stat' });
       add(c, el('span', { class: 'lh-igp-n', text: celShort(x[1] || 0) }));
       add(c, el('span', { class: 'lh-igp-l', text: x[0] }));
