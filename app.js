@@ -2,8 +2,8 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var GEMINI_MODEL = 'gemini-helium';
-var GEMINI_MODELS = ['gemini-helium', 'gemini-4-neon', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
+var GEMINI_MODEL = 'gemini-2.5-flash';
+var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-helium', 'gemini-3.1-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
 
 /* لوحة حياتي — v2 (pastel lemon & bloom) */
@@ -6573,7 +6573,8 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-4-neon', 'gemini-2.5-flash', 'gemi
         var msg = '';
         try { msg = (res.j.error && (res.j.error.message || res.j.error.status)) || ''; } catch (e) {}
         PH.keyErr = 'HTTP ' + res.status + ' · ' + model + (msg ? ' · ' + msg : '');
-        if (res.status === 404 && i < models.length) { attempt(); return; }
+        var retryable = (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 429);
+        if (retryable && i < models.length) { attempt(); return; }
         phGeminiReply(ch, phFallback(ch));
       }).catch(function (e) {
         PH.keyErr = 'network · ' + (e && e.message ? e.message : 'failed');
