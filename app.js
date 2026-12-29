@@ -374,6 +374,17 @@
     }, on ? '\u2713 \u0634\u0643\u0631\u062a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' : '\u0634\u0643\u0631\u062a \u0639\u0644\u0649 \u062d\u0627\u062c\u0629'));
     add(act, el('span', { class: 'lh-daily-note', text: on ? '\u0627\u062a\u0633\u062c\u0644\u062a \u0641\u064a \u0645\u0627\u0646\u064a\u0641\u0633\u062a' : '\u062f\u0648\u0633\u0629 \u0648\u0627\u062d\u062f\u0629' }));
     add(c, act);
+    var celC = S.celine && S.celine.check && S.celine.check[t];
+    var celLv = celC && typeof celC.level === 'number' && celC.level >= 0 ? celC.level : -1;
+    var celRow = el('div', { class: 'lh-daily-cel' });
+    add(celRow, el('span', { class: 'lh-daily-cel-t', text: '\u0633\u064a\u0644\u064a\u0646 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629: ' + (celLv >= 0 ? (celLv + 1) + '/4' : '\u2014') }));
+    add(celRow, el('button', {
+      class: 'lh-daily-cel-b', type: 'button', onclick: function () { go('selina'); }
+    }, celLv >= 0 ? '\u0627\u0641\u062a\u062d\u064a' : '\u0633\u062c\u0651\u0644\u064a'));
+    add(c, celRow);
+    add(c, el('button', {
+      class: 'lh-daily-hard', type: 'button', onclick: function () { go('selina'); }
+    }, '\u064a\u0648\u0645 \u0635\u0639\u0628'));
     return c;
   }
 
@@ -5845,6 +5856,10 @@
     if (c.timer === undefined) c.timer = null;
     if (!Array.isArray(c.ifthen)) c.ifthen = [{ id: uid(), w: '', t: '' }];
     if (!Array.isArray(c.dist)) c.dist = [];
+    if (!c.bounds || typeof c.bounds !== 'object') c.bounds = { no: [], near: [], away: [] };
+    ['no', 'near', 'away'].forEach(function (k2) { if (!Array.isArray(c.bounds[k2])) c.bounds[k2] = []; });
+    if (!c.value || typeof c.value !== 'object') c.value = { wont: ['', '', ''], say: '' };
+    if (!Array.isArray(c.value.wont)) c.value.wont = ['', '', ''];
     return c;
   }
   function celLog() { if (!Array.isArray(S.celineLog)) S.celineLog = []; return S.celineLog; }
@@ -5922,6 +5937,12 @@
   }
 
 
+
+  function celDesoleToday() {
+    var t = today(), n = 0;
+    celLog().forEach(function (e) { if (e.type === 'desole' && e.date === t) n++; });
+    return n;
+  }
   function celLastWin() { var s0 = celSessions(); return s0.length ? s0[0] : null; }
   function celStopDays() {
     var n = 0;
@@ -6273,6 +6294,79 @@
       });
     }
     add(wrap, ds);
+
+    /* ---------- bounds + desole + presence ---------- */
+    var bc = el('section', { class: 'lh-card lh-bounds-card' });
+    add(bc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u062d\u062f\u0648\u062f' }));
+    add(bc, el('h3', { class: 'lh-card-title', text: '\u062d\u062f\u0648\u062f\u064a \u0648 désolé' }));
+    add(bc, el('p', { class: 'lh-card-hint', text: '\u0627\u0639\u062a\u0630\u0627\u0631 \u0642\u0644\u064a\u0644 \u0648\u0645\u0642\u0635\u0648\u062f. désolé \u0644\u0645\u0627 \u0627\u0644\u0645\u0648\u0642\u0641 \u064a\u0633\u062a\u0627\u0647\u0644. \u0645\u0641\u064a\u0634 \u062c\u0644\u062f \u0630\u0627\u062a.' }));
+    var dcnt = el('div', { class: 'lh-desole' });
+    add(dcnt, el('span', { class: 'lh-desole-n', text: 'désolé \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629: ' + celDesoleToday() }));
+    add(dcnt, el('button', {
+      class: 'lh-desole-btn', type: 'button',
+      onclick: function () { celLog().unshift({ date: today(), type: 'desole' }); save(); draw(); }
+    }, '+1'));
+    add(bc, dcnt);
+    [['no', '\u0645\u0634 \u0647\u0639\u062a\u0630\u0631 \u0639\u0644\u0649:'],
+     ['near', '\u0628\u0642\u0631\u0651\u0628 \u0641\u064a:'],
+     ['away', '\u0628\u062e\u062a\u0641\u064a \u0641\u064a:']].forEach(function (grp) {
+      add(bc, el('p', { class: 'lh-card-hint', style: 'margin-top:10px;font-weight:600', text: grp[1] }));
+      c.bounds[grp[0]].forEach(function (row1) {
+        var line = el('div', { class: 'lh-sel-line' });
+        add(line, el('span', { class: 'lh-sel-line-t', text: row1.t }));
+        add(line, el('button', {
+          class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+          onclick: function () {
+            c.bounds[grp[0]] = c.bounds[grp[0]].filter(function (q) { return q.id !== row1.id; });
+            save(); draw();
+          }
+        }, '×'));
+        add(bc, line);
+      });
+      var inp1 = el('input', { type: 'text', class: 'lh-sel-add', placeholder: 'زوّدي سطر…' });
+      add(bc, inp1);
+      add(bc, el('button', {
+        class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:7px',
+        onclick: function () {
+          var v = inp1.value.trim();
+          if (!v) { inp1.focus(); return; }
+          c.bounds[grp[0]].push({ id: uid(), t: v });
+          inp1.value = ''; save(); draw();
+        }
+      }, '+ \u0636\u064a\u0641\u064a'));
+    });
+    add(bc, el('p', { class: 'lh-card-hint', style: 'margin-top:12px;font-weight:600', text: '\u062d\u0636\u0648\u0631\u064a' }));
+    add(bc, el('p', { class: 'lh-card-hint', text: '\u0623\u0642\u0631\u0628 \u0644\u0645\u0627 \u0623\u062d\u0628\u060c \u0648\u0623\u0628\u0639\u062f \u0645\u0646 \u063a\u064a\u0631 \u0645\u0627 \u0623\u0634\u0631\u062d.' }));
+    add(wrap, bc);
+
+    /* ---------- my value ---------- */
+    var vc = el('section', { class: 'lh-card' });
+    add(vc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0642\u064a\u0645\u0629' }));
+    add(vc, el('h3', { class: 'lh-card-title', text: '\u0642\u064a\u0645\u062a\u064a' }));
+    add(vc, el('p', { class: 'lh-card-hint', text: '\u0645\u0641\u064a\u0634 \u062a\u0646\u0627\u0632\u0644 \u0639\u0646 \u0627\u0644\u0642\u064a\u0645\u0629 \u0627\u0644\u0634\u062e\u0635\u064a\u0629.' }));
+    add(vc, el('p', { class: 'lh-card-hint', style: 'margin-top:9px;font-weight:600', text: '\u0645\u0634 \u0647\u062a\u0646\u0627\u0632\u0644 \u0639\u0646:' }));
+    for (var vi = 0; vi < 3; vi++) {
+      (function (vi) {
+        var vi0 = el('input', { type: 'text', class: 'lh-sel-add', placeholder: '\u0633\u0637\u0631 ' + (vi + 1) });
+        vi0.value = c.value.wont[vi] || '';
+        vi0.addEventListener('change', function () { c.value.wont[vi] = vi0.value.trim(); save(); });
+        add(vc, vi0);
+      })(vi);
+    }
+    add(vc, el('p', { class: 'lh-card-hint', style: 'margin-top:10px;font-weight:600', text: '\u0644\u0645\u0627 \u062d\u062f \u064a\u0637\u0644\u0628 \u062d\u0627\u062c\u0629 \u0628\u062a\u0627\u062e\u062f \u0645\u0646 \u0642\u064a\u0645\u062a\u064a\u060c \u0623\u0642\u0648\u0644:' }));
+    var sayIn = el('input', { type: 'text', class: 'lh-sel-add', placeholder: '\u0627\u0644\u062c\u0645\u0644\u0629 \u0627\u0644\u0644\u064a \u0628\u062a\u0642\u0648\u0644\u064a\u0647\u0627' });
+    sayIn.value = c.value.say || '';
+    sayIn.addEventListener('change', function () { c.value.say = sayIn.value.trim(); save(); });
+    add(vc, sayIn);
+    var vshow = { on: false };
+    add(vc, el('button', {
+      class: 'lh-btn', type: 'button', style: 'margin-top:9px',
+      onclick: function () { vshow.on = !vshow.on; draw(); }
+    }, '\u0642\u0631\u0627\u0631: \u062f\u0647 \u0628\u064a\u0627\u062e\u062f \u0645\u0646 \u0642\u064a\u0645\u062a\u064a\u061f'));
+    if (vshow.on) {
+      add(vc, el('p', { class: 'lh-sel-verdict', text: c.value.say ? ('\u0623\u064a\u0648\u0629\u061f \u064a\u0628\u0642\u0649 \u062a\u0642\u0648\u0644\u064a: ' + c.value.say) : '\u0644\u0633\u0647 \u0645\u0627\u0643\u062a\u0628\u062a\u064a\u0634 \u0627\u0644\u062c\u0645\u0644\u0629. \u0627\u0643\u062a\u0628\u064a\u0647\u0627 \u0641\u0648\u0642 \u0648\u0647\u062a\u0637\u0644\u0639 \u0647\u0646\u0627.' }));
+    }
+    add(wrap, vc);
 
     /* ---------- look ---------- */
     var mc = el('section', { class: 'lh-card' });
