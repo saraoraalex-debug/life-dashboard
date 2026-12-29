@@ -789,6 +789,7 @@
     add(ql, el('p', { class: 'lh-card-hint', text: 'أرقام ملائكية وسبلمينال وسوبراليمينال بقوا جوه مانيفست كمان، وأي واحدة منهم من هنا على طول.' }));
     var qgrid = el('div', { class: 'lh-quick' });
     [
+      ['goalgrid', '▦', 'شبكة الهدف', '٦٤ خطوة في ٨ محاور'],
       ['sub', '♪', 'سبلمينال', Math.round(listenMinutes(LISTEN.sub, days7)) + ' د الأسبوع'],
       ['supra', '🗣', 'سوبراليمينال', Math.round(listenMinutes(LISTEN.supra, days7)) + ' د الأسبوع'],
       ['angel', '✧', 'أرقام ملائكية', String(S.angelLog.length) + ' مرة'],
@@ -1014,6 +1015,13 @@
     if (a.key === 'acad') add(wrap, studyTracker());
     if (a.key === 'acad') add(wrap, germanCard());
     if (a.key === 'acad') add(wrap, germanTracker());
+    if (a.key === 'acad') {
+      var gj = el('section', { class: 'lh-card lh-card-tight' });
+      add(gj, el('span', { class: 'lh-eyebrow', text: 'A1 \u0623\u0644\u0645\u0627\u0646\u064a' }));
+      add(gj, el('p', { class: 'lh-card-hint', text: '\u0631\u0643\u0646 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a \u0628\u0642\u0649 \u0644\u0648 \u0634\u0627\u0634\u0629 \u0644\u0648\u062d\u062f\u0647 \u0641\u064a \u0627\u0644\u0642\u0627\u064a\u0645\u0629 \u0627\u0644\u0641\u0648\u0642\u060c \u0648\u0644\u0633\u0647 \u0645\u0648\u062c\u0648\u062f \u0647\u0646\u0627 \u0628\u0631\u0636\u0647.' }));
+      add(gj, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('german'); } }, '\u0627\u0641\u062a\u062d\u064a \u0631\u0643\u0646 \u0627\u0644\u0623\u0644\u0645\u0627\u0646\u064a \u2190'));
+      add(wrap, gj);
+    }
     if (a.key === 'hair') add(wrap, hairProfileCard());
     if (a.key === 'soul') {
       var mi0 = moonInfo(today()), nx0 = moonNext(today());
@@ -5622,10 +5630,182 @@
     return c;
   }
 
+  /* ============================ goal grid (8x8) ============================ */
+  var GOAL_ROWS = ['البيت', 'الصحة', 'العقل', 'الروح', 'البشرة', 'الفلوس', 'الحركة', 'الأكل'];
+
+  function goals() {
+    if (!Array.isArray(S.goals)) S.goals = [];
+    return S.goals;
+  }
+  function blankCells() {
+    var out = [];
+    for (var i = 0; i < 64; i++) out.push({ t: '', d: 0 });
+    return out;
+  }
+  function newGoal(title) {
+    var g0 = { id: 'goal-' + uid(), title: title || '', rows: GOAL_ROWS.slice(), cells: blankCells(), created: today() };
+    goals().push(g0);
+    S.goalActive = g0.id;
+    return g0;
+  }
+  function activeGoal() {
+    var gs = goals();
+    if (!gs.length) return newGoal('');
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === S.goalActive) return gs[i];
+    S.goalActive = gs[0].id;
+    return gs[0];
+  }
+  function goalDone(g0) {
+    return (g0.cells || []).filter(function (c) { return c.d; }).length;
+  }
+  function goalPct(g0) { return pct(goalDone(g0), 64); }
+
+  function viewGoalGrid() {
+    var g0 = activeGoal();
+    var wrap = el('div');
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '✧ شبكة الهدف' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'شبكة الهدف' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'هدف واحد كبير، متقسّم ٦٤ خطوة صغيرة: ٨ محاور × ٨ خطوات. كل خطوة تتعلّم لما تخلص، والشبكة بتتكمل قدامك.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: goalDone(g0) + '/64' }));
+    add(sc, el('span', { class: 'lh-view-done', text: goalPct(g0) + '% خلص' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    /* goals switcher */
+    var sw = el('section', { class: 'lh-card lh-card-tight' });
+    add(sw, el('span', { class: 'lh-eyebrow', text: 'أهدافي' }));
+    var pills = el('div', { class: 'lh-pills' });
+    goals().forEach(function (gg) {
+      add(pills, el('button', {
+        class: 'lh-pill' + (gg.id === g0.id ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () { S.goalActive = gg.id; save(); draw(); }
+      }, (gg.title || 'هدف') + ' · ' + goalDone(gg) + '/64'));
+    });
+    add(sw, pills);
+    var acts = el('div', { class: 'lh-pills' });
+    add(acts, el('button', {
+      class: 'lh-pill lh-pill-soft', type: 'button',
+      onclick: function () { newGoal(''); save(); draw(); }
+    }, '+ هدف جديد'));
+    if (goals().length > 1) {
+      add(acts, el('button', {
+        class: 'lh-pill lh-pill-soft', type: 'button',
+        onclick: function () {
+          var ix = goals().indexOf(g0);
+          if (ix >= 0) goals().splice(ix, 1);
+          S.goalActive = goals().length ? goals()[0].id : '';
+          save(); draw();
+        }
+      }, 'امسحي الهدف ده'));
+    }
+    add(sw, acts);
+    add(wrap, sw);
+
+    /* title + progress + overview */
+    var tc = el('section', { class: 'lh-card' });
+    withArt(tc, '✦', '', 'lh-art-thin');
+    add(tc, el('span', { class: 'lh-eyebrow', text: 'الهدف' }));
+    var ti = el('input', { type: 'text', class: 'lh-request-input', placeholder: 'اكتبي الهدف هنا (مثال: أخلّص A1 ألماني وأسافر)', value: g0.title || '' });
+    ti.addEventListener('change', function () { g0.title = ti.value.trim(); save(); draw(); });
+    add(tc, ti);
+    add(tc, el('p', { class: 'lh-card-hint', style: 'margin-top:9px', text: goalDone(g0) + ' من ٦٤ خطوة خلصت · باقي ' + (64 - goalDone(g0)) }));
+    var pb = el('div', { class: 'lh-progress' });
+    add(pb, el('div', { class: 'lh-progress-fill', style: 'width:' + goalPct(g0) + '%;background:#3f8f86' }));
+    add(tc, pb);
+    var ov = el('div', { class: 'lh-gov' });
+    (g0.cells || []).forEach(function (c, i) {
+      add(ov, el('span', { class: 'lh-govc' + (c.d ? ' on' : '') + (c.t ? '' : ' empty'), title: c.t || '' }));
+    });
+    add(tc, ov);
+    add(tc, el('p', { class: 'lh-card-hint', style: 'margin-top:7px', text: 'الشبكة فوق: ٦٤ مربع، الغامق يعني خطوة خلصت.' }));
+    add(wrap, tc);
+
+    /* paste import */
+    var pc = el('section', { class: 'lh-card' });
+    add(pc, el('span', { class: 'lh-eyebrow', text: 'لصق' }));
+    add(pc, el('h3', { class: 'lh-card-title', text: 'الصقي ٦٤ خطوة مرة واحدة' }));
+    add(pc, el('p', { class: 'lh-card-hint', text: 'كل خطوة في سطر. الترتيب: أول ٨ أسطر للمحور الأول، وبعدهم ٨ للمحور اللي بعده، وهكذا. لو أقل من ٦٤ هيكمل من الأول، ولو أكتر هياخد أول ٦٤.' }));
+    var ta = el('textarea', { class: 'lh-paste', rows: '6', placeholder: '١. خطوة\n٢. خطوة\n٣. خطوة\n…' });
+    add(pc, ta);
+    add(pc, el('button', {
+      class: 'lh-btn', type: 'button', style: 'margin-top:9px',
+      onclick: function () {
+        var lines = String(ta.value || '').split('\n').map(function (s0) {
+          return s0.replace(/^\s*[0-9\u0660-\u0669]+\s*[.)\-–:]?\s*/, '').replace(/^\s*[-*•]\s*/, '').trim();
+        }).filter(function (s0) { return s0.length > 0; });
+        if (!lines.length) { ta.focus(); return; }
+        for (var i = 0; i < 64; i++) {
+          if (lines[i]) { g0.cells[i].t = lines[i]; g0.cells[i].d = 0; }
+        }
+        ta.value = '';
+        save(); draw();
+      }
+    }, 'املأي الشبكة'));
+    add(pc, el('button', {
+      class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-left:7px;margin-top:9px',
+      onclick: function () {
+        g0.cells = blankCells();
+        save(); draw();
+      }
+    }, 'فضّي كل الخطوات'));
+    add(wrap, pc);
+
+    /* the 8 rows */
+    add(wrap, subHead('المحاور والخطوات', 'كل محور اسمه تقدري تغيّريه، وتحته ٨ خطوات. علّمي الخطوة لما تخلص.'));
+    (g0.rows || GOAL_ROWS).forEach(function (rn, ri) {
+      var rc = el('section', { class: 'lh-card' });
+      var head = el('div', { class: 'lh-card-head' });
+      var hb = el('div');
+      add(hb, el('span', { class: 'lh-eyebrow', text: 'محور ' + (ri + 1) }));
+      var th = el('input', { type: 'text', class: 'lh-theme-in', value: rn || '' });
+      th.addEventListener('change', function () { g0.rows[ri] = th.value.trim() || GOAL_ROWS[ri]; save(); draw(); });
+      add(hb, th);
+      add(head, hb);
+      var cnt = 0;
+      for (var k = ri * 8; k < ri * 8 + 8; k++) if (g0.cells[k] && g0.cells[k].d) cnt++;
+      add(head, el('span', { class: 'lh-count' + (cnt === 8 ? ' lh-count-full' : ''), text: cnt + '/8' }));
+      add(rc, head);
+      for (var k2 = ri * 8; k2 < ri * 8 + 8; k2++) {
+        (function (k2) {
+          var cell = g0.cells[k2];
+          var row = el('div', { class: 'lh-grow' });
+          add(row, el('button', {
+            class: 'lh-gcheck' + (cell.d ? ' on' : ''), type: 'button', 'aria-pressed': !!cell.d,
+            onclick: function () { cell.d = cell.d ? 0 : 1; save(); draw(); }
+          }, cell.d ? '✓' : ''));
+          var inp = el('input', { type: 'text', class: 'lh-gin', placeholder: 'خطوة ' + ((k2 % 8) + 1), value: cell.t || '' });
+          inp.addEventListener('change', function () { cell.t = inp.value.trim(); save(); });
+          add(row, inp);
+          if (cell.t) add(row, el('button', {
+            class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+            onclick: function () { cell.t = ''; cell.d = 0; save(); draw(); }
+          }, '×'));
+          add(rc, row);
+        })(k2);
+      }
+      add(wrap, rc);
+    });
+
+    return wrap;
+  }
+
+  /* ============================ german tab ============================ */
+  function viewGerman() {
+    var wrap = el('div');
+    add(wrap, germanCard());
+    add(wrap, germanTracker());
+    return wrap;
+  }
+
   /* ============================ shell ============================ */
   var NAV = [{ key: 'home', name: 'الرئيسية' }]
     .concat(AREAS.map(function (a) { return { key: a.key, name: a.name }; }))
-    .concat([{ key: 'habits', name: 'عادات' }, { key: 'sleep', name: 'نوم' }, { key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
+    .concat([{ key: 'german', name: 'A1 ألماني' }, { key: 'habits', name: 'عادات' }, { key: 'sleep', name: 'نوم' }, { key: 'goalgrid', name: 'شبكة الهدف' }, { key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
 
   var root = document.getElementById('root');
   var contentEl = null, navEl = null, statusEl = null;
@@ -5634,7 +5814,7 @@
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon' || h === 'med' || h === 'habits' || h === 'sleep') return h;
+    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon' || h === 'med' || h === 'habits' || h === 'sleep' || h === 'goalgrid' || h === 'german') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -5703,6 +5883,8 @@
     else if (route === 'med') view = viewMed();
     else if (route === 'habits') view = viewHabits();
     else if (route === 'sleep') view = viewSleep();
+    else if (route === 'goalgrid') view = viewGoalGrid();
+    else if (route === 'german') view = viewGerman();
     else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
     add(contentEl, view);

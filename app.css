@@ -718,3 +718,23 @@ html[data-theme="night"] .lh-lcell{background:#302b33;border-color:#463d48}
   .lh-print h2{font-size:18px;margin:0 0 4px}
   .lh-print h3{font-size:14px;margin:14px 0 4px}
 }
+
+/* ============================ goal grid ============================ */
+.lh-gov{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:11px}
+.lh-govc{aspect-ratio:1/1;border-radius:5px;background:#f5efe9;border:1px solid #e6dcd3}
+.lh-govc.empty{background:#fbf7f2;border-style:dashed;border-color:#e8ded4}
+.lh-govc.on{background:#3f8f86;border-color:#3f8f86}
+.lh-paste{width:100%;box-sizing:border-box;border:1px solid #e6dcd3;border-radius:12px;background:#fffdf8;padding:10px 11px;font-family:inherit;font-size:13.5px;line-height:1.7;color:#40353A;margin-top:9px;min-height:96px;resize:vertical}
+.lh-paste:focus{outline:none;border-color:#3f8f86}
+.lh-theme-in{width:100%;border:none;border-bottom:1px dashed #e6dcd3;background:transparent;font-family:'Baloo Bhaijaan 2',Rubik,sans-serif;font-size:15.5px;color:#40353A;padding:2px 0;margin-top:2px}
+.lh-theme-in:focus{outline:none;border-bottom-color:#3f8f86}
+.lh-grow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dotted #efe6dd}
+.lh-grow:last-child{border-bottom:none}
+.lh-gcheck{flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:1px solid #e0d4c9;background:#fffdf8;color:#fff;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.lh-gcheck.on{background:#3f8f86;border-color:#3f8f86}
+.lh-gin{flex:1 1 auto;min-width:0;border:1px solid transparent;border-radius:8px;background:transparent;padding:6px 7px;font-family:inherit;font-size:13.5px;color:#40353A}
+.lh-gin:hover{border-color:#efe6dd;background:#fffdf8}
+.lh-gin:focus{outline:none;border-color:#3f8f86;background:#fffdf8}
+.lh-del{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:none;background:#fbe9ea;color:#AB4F5D;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.lh-card-head .lh-count{font-size:12px;color:#8a7c76}
+.lh-count-full{color:#3f8f86;font-weight:700}
