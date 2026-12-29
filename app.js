@@ -5936,6 +5936,363 @@
     celLog().forEach(function (e) { if (e.type === 'desole' && e.date === t) n++; });
     return n;
   }
+
+  function celWorld() {
+    var c = celineBox();
+    if (!c.world || typeof c.world !== 'object') c.world = {};
+    var w = c.world;
+    if (!w.ig || typeof w.ig !== 'object') w.ig = {
+      handle: '@ladyplotwist',
+      bio: 'bright ethereal baddie \u00b7 \u0623\u0633\u0648\u062f \u0648\u0630\u0647\u0628\u064a \u00b7 \u0627\u0644\u0642\u0627\u0647\u0631\u0629',
+      followers: 7000000, following: 318, avatar: '',
+      highlights: [
+        { id: 'hl1', n: '\u0623\u0633\u0648\u062f' },
+        { id: 'hl2', n: '\u0630\u0647\u0628\u064a' },
+        { id: 'hl3', n: '\u0644\u064a\u0648\u0628\u0627\u0631\u062f' },
+        { id: 'hl4', n: '\u0643\u0631\u064a\u0645\u064a' }
+      ],
+      posts: [
+        { id: 'p1', date: '2027-01-04', img: '', likes: 1840, cap: '\u0627\u0644\u064a\u0648\u0645 \u0645\u0634 \u0645\u0632\u0627\u062c. \u0628\u0633 ٢\u0660 \u062f\u0642\u064a\u0642\u0629 \u0648\u0627\u062a\u0639\u0645\u0644\u062a.', comments: [
+          { id: 'c1', who: 'nour', t: '\u0628\u0631\u0627\u0641\u0648 \u064a\u0627 \u0628\u0637\u0629' },
+          { id: 'c2', who: 'studio7', t: '\u0627\u0644\u062c\u0644\u0633\u0629 \u0627\u0644\u062c\u0627\u064a\u0629 \u0627\u0644\u062e\u0645\u064a\u0633' }
+        ] },
+        { id: 'p2', date: '2027-01-02', img: '', likes: 2310, cap: '\u0623\u0633\u0648\u062f \u0648\u0630\u0647\u0628\u064a\u060c \u0648\u0645\u0641\u064a\u0634 \u062a\u0641\u0633\u064a\u0631.', comments: [
+          { id: 'c3', who: 'nour', t: '\u0627\u0644\u0644\u0648\u0643 \u062f\u0647 \u064a\u0627 \u0633\u064a\u0644\u064a\u0646' }
+        ] },
+        { id: 'p3', date: '2026-12-28', img: '', likes: 1520, cap: 'd\u00e9sol\u00e9. \u0628\u0633 \u0644\u0645\u0627 \u0627\u0644\u0645\u0648\u0642\u0641 \u064a\u0633\u062a\u0627\u0647\u0644.', comments: [] },
+        { id: 'p4', date: '2026-12-21', img: '', likes: 3020, cap: '\u0645\u0631\u062d\u0629\u060c \u0628\u0633 \u0645\u0634 \u0633\u0647\u0644\u0629.', comments: [
+          { id: 'c4', who: 'kareem', t: '\u0645\u062a\u0641\u0642\u064a\u0646' }
+        ] }
+      ]
+    };
+    if (!w.phone || typeof w.phone !== 'object') w.phone = {
+      lock: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629: ٢\u0660 \u062f\u0642\u064a\u0642\u0629\u060c \u0648\u0628\u0639\u062f\u0647\u0627 \u0627\u0644\u0642\u0631\u0627\u0631.',
+      chats: [
+        { id: 'ch1', who: '\u0646\u0648\u0631', msgs: [
+          { id: 'm1', me: 0, t: '\u0627\u0646\u062a\u064a \u0641\u064a\u0646\u061f', tm: '20:14' },
+          { id: 'm2', me: 1, t: '\u0628\u0634\u062a\u063a\u0644 \u0639\u0644\u0649 \u062d\u0627\u062c\u0629\u060c \u0628\u0639\u062f \u0646\u0635 \u0633\u0627\u0639\u0629', tm: '20:15' },
+          { id: 'm3', me: 0, t: '\u0645\u0627\u0634\u064a \u064a\u0627 \u0628\u0637\u0629', tm: '20:15' }
+        ] },
+        { id: 'ch2', who: '\u0645. \u0643\u0631\u064a\u0645', msgs: [
+          { id: 'm4', me: 0, t: '\u0627\u0644\u0639\u0631\u0636 \u0645\u0645\u0643\u0646 \u064a\u0632\u064a\u062f\u061f', tm: '11:02' },
+          { id: 'm5', me: 1, t: '\u0644\u0623. \u062f\u0647 \u0645\u0634 \u0633\u0639\u0631\u0647.', tm: '11:40' }
+        ] },
+        { id: 'ch3', who: '\u0633\u062a\u0648\u062f\u064a\u0648 \u0667', msgs: [
+          { id: 'm6', me: 0, t: '\u0627\u0644\u062e\u0645\u064a\u0633 ٤ \u0627\u0644\u0639\u0635\u0631 \u0645\u062a\u0627\u062d', tm: '09:12' },
+          { id: 'm7', me: 1, t: '\u062a\u0645\u0627\u0645\u060c \u062b\u0628\u062a\u0648\u0647', tm: '09:20' }
+        ] }
+      ],
+      mails: [
+        { id: 'e1', from: '\u0645\u062c\u0644\u0629 \u0627\u0644\u0628\u064a\u062a \u0627\u0644\u0623\u062e\u064a\u0631', subj: '\u0639\u0646 \u0627\u0644\u0644\u0648\u0643 \u0627\u0644\u062c\u062f\u064a\u062f', body: '\u0639\u0627\u064a\u0632\u064a\u0646 \u0635\u0648\u0631\u0629 \u0645\u0646 \u062c\u0644\u0633\u0629 \u0627\u0644\u0623\u0633\u0648\u062f \u0648\u0627\u0644\u0630\u0647\u0628\u064a \u0644\u0644\u0639\u062f\u062f \u0627\u0644\u062c\u0627\u064a.', date: '2027-01-03' },
+        { id: 'e2', from: '\u0628\u0631\u0627\u0646\u062f \u0645\u062d\u0644\u064a', subj: '\u062a\u0639\u0627\u0648\u0646 \u0645\u062d\u062f\u0648\u062f', body: '\u0645\u0645\u0643\u0646 \u0646\u0628\u0639\u062a \u0642\u0637\u0639\u0629 \u0648\u0627\u062d\u062f\u0629 \u0648\u0646\u0634\u0648\u0641 \u0627\u0644\u0635\u0648\u0631\u061f \u0645\u0646 \u063a\u064a\u0631 \u0627\u0644\u062a\u0632\u0627\u0645.', date: '2026-12-30' }
+      ]
+    };
+    if (!w.gallery || typeof w.gallery !== 'object') w.gallery = { albums: [
+      { id: 'a1', n: '\u0623\u0633\u0648\u062f \u0648\u0630\u0647\u0628\u064a', items: [{ id: 'i1', url: '', cap: '\u0627\u0644\u0644\u0648\u0643 \u0627\u0644\u0623\u0633\u0627\u0633\u064a' }] },
+      { id: 'a2', n: '\u0644\u064a\u0648\u0628\u0627\u0631\u062f', items: [{ id: 'i2', url: '', cap: '\u062e\u0637\u0648\u0629 \u062c\u0631\u064a\u0626\u0629' }] },
+      { id: 'a3', n: '\u0643\u0631\u064a\u0645\u064a', items: [] }
+    ] };
+    if (!Array.isArray(w.press)) w.press = [
+      { id: 'pr1', out: '\u0645\u062c\u0644\u0629 \u0627\u0644\u0628\u064a\u062a \u0627\u0644\u0623\u062e\u064a\u0631', head: '\u0633\u064a\u0644\u064a\u0646 \u062f\u064a \u0644\u0627\u0643\u0631\u0648\u0641\u0648\u0631\u062f: \u0627\u0644\u062d\u0636\u0648\u0631 \u0627\u0644\u0645\u062d\u0633\u0648\u0628', date: '2027-01-02', body: '\u0645\u0641\u064a\u0634 \u062d\u062f \u0628\u064a\u0634\u0648\u0641\u0647\u0627 \u0628\u062a\u062a\u0643\u0644\u0645 \u0643\u062a\u064a\u0631. \u0628\u0633 \u0644\u0645\u0627 \u062a\u062f\u062e\u0644 \u0645\u0643\u0627\u0646\u060c \u0627\u0644\u0645\u0643\u0627\u0646 \u0628\u064a\u062a\u063a\u064a\u0631. \u0627\u0644\u0642\u0635\u0629 \u0645\u0634 \u0641\u064a \u0627\u0644\u0635\u0648\u062a \u0627\u0644\u0639\u0627\u0644\u064a\u060c \u0641\u064a \u0627\u0644\u0645\u0633\u0627\u0641\u0629.' },
+      { id: 'pr2', out: '\u0630\u0627 \u0643\u0627\u064a\u0631\u0648 \u0631\u064a\u0641\u064a\u0648', head: '\u0645\u0646 \u0627\u0644\u062f\u0627\u062e\u0644: \u0639\u0642\u062f \u0627\u0644\u062b\u0642\u0629', date: '2026-12-26', body: '\u0628\u062a\u062d\u0643\u064a \u0639\u0646 \u0627\u0644\u0627\u0646\u0636\u0628\u0627\u0637 \u0643\u0623\u0646\u0647 \u062d\u0627\u062c\u0629 \u0645\u0645\u0644\u0629\u060c \u0644\u0643\u0646\u0647\u0627 \u0628\u062a\u062a\u0643\u0644\u0645 \u0639\u0646\u0647 \u0628\u0628\u0633\u0627\u0637\u0629: \u062a\u062a\u062d\u0631\u0643\u060c \u062d\u062a\u0649 \u0644\u0648 \u0627\u0644\u062d\u0645\u0627\u0633 \u063a\u0627\u064a\u0628.' },
+      { id: 'pr3', out: '\u0623\u0648\u0631\u0627\u0642', head: '\u0627\u0644\u0644\u064a \u0645\u0634 \u0633\u0639\u0631\u0647', date: '2026-12-18', body: '\u0641\u064a \u0645\u0642\u0627\u0628\u0644\u0629 \u0642\u0635\u064a\u0631\u0629\u060c \u062a\u0631\u0641\u0636 \u062a\u062d\u062f\u064a\u062f \u0633\u0639\u0631 \u0644\u0646\u0641\u0633\u0647\u0627. \u00ab\u062f\u0647 \u0645\u0634 \u0633\u0639\u0631\u0647\u00bb\u060c \u0628\u062a\u0642\u0648\u0644\u060c \u0648\u062a\u0633\u0643\u062a.' }
+    ];
+    if (!w.wiki || typeof w.wiki !== 'object') w.wiki = {
+      title: '\u0633\u064a\u0644\u064a\u0646 \u062f\u064a \u0644\u0627\u0643\u0631\u0648\u0641\u0648\u0631\u062f',
+      sub: 'The Lady Plotwist',
+      info: [
+        { k: '\u0627\u0644\u0645\u0648\u0644\u062f', v: '\u0668 \u0646\u0648\u0641\u0645\u0628\u0631' },
+        { k: '\u0627\u0644\u0645\u0643\u0627\u0646', v: '\u0627\u0644\u0625\u0633\u0643\u0646\u062f\u0631\u064a\u0629' },
+        { k: '\u0627\u0644\u0645\u0647\u0646\u0629', v: '\u0635\u0627\u0646\u0639\u0629 \u0645\u062d\u062a\u0648\u0649 \u0648\u0645\u062f\u0631\u0628\u0629' },
+        { k: '\u0627\u0644\u0644\u0642\u0628', v: 'The Lady Plotwist' }
+      ],
+      sections: [
+        { id: 's1', h: '\u0627\u0644\u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0628\u0643\u0631\u0629', b: '\u0627\u062a\u0631\u0628\u062a \u0641\u064a \u0628\u064a\u062a \u0641\u064a\u0647 \u0643\u062a\u0628 \u0643\u062a\u064a\u0631 \u0648\u0645\u0633\u0627\u062d\u0629 \u0642\u0644\u064a\u0644\u0629. \u0627\u0644\u0647\u062f\u0648\u0621 \u062f\u0647 \u0647\u0648 \u0627\u0644\u0644\u064a \u0639\u0644\u0651\u0645\u0647\u0627 \u062a\u0634\u0648\u0641 \u0627\u0644\u0645\u0648\u0642\u0641 \u0645\u0646 \u0628\u0631\u0647 \u0642\u0628\u0644 \u0645\u0627 \u062a\u062f\u062e\u0644\u0647.' },
+        { id: 's2', h: '\u0627\u0644\u0645\u0633\u0627\u0631', b: '\u0628\u062f\u0623\u062a \u0628\u0645\u0634\u0631\u0648\u0639 \u0635\u063a\u064a\u0631 \u062c\u062f\u0627\u064b\u060c \u0648\u0628\u0646\u062a\u0647 \u0639\u0644\u0649 \u062e\u0637\u0648\u0627\u062a \u0645\u062d\u062f\u062f\u0629 \u0645\u0634 \u0639\u0644\u0649 \u062d\u0645\u0627\u0633. \u0627\u0644\u0641\u0643\u0631\u0629 \u0627\u0644\u0645\u062a\u0643\u0631\u0631\u0629 \u0641\u064a \u0627\u0644\u0645\u0642\u0627\u0628\u0644\u0627\u062a: \u0662\u0660 \u062f\u0642\u064a\u0642\u0629\u060c \u0648\u0628\u0639\u062f\u0647\u0627 \u0627\u0644\u0642\u0631\u0627\u0631.' },
+        { id: 's3', h: '\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0639\u0627\u0645\u0629', b: '\u062d\u0636\u0648\u0631 \u0645\u062d\u0633\u0648\u0628\u060c \u0648\u062d\u062f\u0648\u062f \u0648\u0627\u0636\u062d\u0629\u060c \u0648\u0627\u0639\u062a\u0630\u0627\u0631 \u0642\u0644\u064a\u0644. \u0627\u0644\u0648\u0633\u0627\u0626\u0644 \u0628\u062a\u0648\u0635\u0641\u0647\u0627 \u0628\u0640\u00ab\u0645\u0631\u062d\u0629\u060c \u0628\u0633 \u0645\u0634 \u0633\u0647\u0644\u0629\u00bb.' }
+      ],
+      refs: [
+        { id: 'r1', t: '\u0645\u0642\u0627\u0628\u0644\u0629\u060c \u0645\u062c\u0644\u0629 \u0627\u0644\u0628\u064a\u062a \u0627\u0644\u0623\u062e\u064a\u0631\u060c \u064a\u0646\u0627\u064a\u0631 ٢\u0660\u0662\u0667' },
+        { id: 'r2', t: '\u0645\u0642\u0627\u0644 \u0641\u064a \u0630\u0627 \u0643\u0627\u064a\u0631\u0648 \u0631\u064a\u0641\u064a\u0648\u060c \u062f\u064a\u0633\u0645\u0628\u0631 ٢\u0660\u0662\u0666' }
+      ]
+    };
+    if (!w.tab) w.tab = 'ig';
+    return w;
+  }
+
+  function celField(val, ph, onchange, cls) {
+    var i0 = el('input', { type: 'text', class: cls || 'lh-sel-add', placeholder: ph || '' });
+    i0.value = val || '';
+    i0.addEventListener('change', function () { onchange(i0.value.trim()); save(); });
+    return i0;
+  }
+  function celArea(val, ph, onchange) {
+    var t0 = el('textarea', { class: 'lh-sel-note', rows: '3', placeholder: ph || '' });
+    t0.value = val || '';
+    t0.addEventListener('change', function () { onchange(t0.value); save(); });
+    return t0;
+  }
+  function celX(fn, label) {
+    return el('button', { class: 'lh-del', type: 'button', 'aria-label': 'مسح', onclick: fn }, label || '×');
+  }
+  function celNum(v) {
+    var n = num(v);
+    if (n >= 1000) return (Math.round(n / 100) / 10) + 'k';
+    return String(n);
+  }
+
+  function celWorldCard() {
+    var w = celWorld();
+    var card0 = el('section', { class: 'lh-card lh-world' });
+    add(card0, el('span', { class: 'lh-eyebrow', text: '\u0639\u0627\u0644\u0645 \u0633\u064a\u0644\u064a\u0646' }));
+    add(card0, el('h3', { class: 'lh-card-title', text: '\u0639\u0627\u0644\u0645 \u0633\u064a\u0644\u064a\u0646' }));
+    add(card0, el('p', { class: 'lh-card-hint', text: '\u0643\u0644 \u062f\u0647 \u062e\u064a\u0627\u0644\u064a \u0648\u0645\u062d\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u062f\u0647 \u0628\u0633. \u0627\u0643\u062a\u0628\u064a\u0647 \u0648\u0639\u062f\u0651\u0644\u064a\u0647 \u0628\u0631\u0627\u062d\u062a\u0643.' }));
+    var tabs = el('div', { class: 'lh-world-tabs' });
+    [['ig', '\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645'], ['phone', '\u062a\u0644\u064a\u0641\u0648\u0646\u0647\u0627'], ['gallery', '\u0645\u0639\u0631\u0636\u0647\u0627'], ['press', '\u0645\u0642\u0627\u0644\u0627\u062a'], ['wiki', '\u0648\u064a\u0643\u064a\u0628\u064a\u062f\u064a\u0627']].forEach(function (p) {
+      add(tabs, el('button', {
+        class: 'lh-world-tab' + (w.tab === p[0] ? ' on' : ''), type: 'button',
+        onclick: function () { w.tab = p[0]; save(); draw(); }
+      }, p[1]));
+    });
+    add(card0, tabs);
+    var body = el('div', { class: 'lh-world-body' });
+
+    if (w.tab === 'ig') {
+      var ig = w.ig;
+      var prof = el('div', { class: 'lh-ig-prof' });
+      var av = el('div', { class: 'lh-ig-av' });
+      if (ig.avatar) add(av, el('img', { src: ig.avatar, alt: '' }));
+      add(prof, av);
+      var pinfo = el('div', { class: 'lh-ig-info' });
+      add(pinfo, celField(ig.handle, '@handle', function (v) { ig.handle = v; }, 'lh-ig-handle'));
+      var counts = el('div', { class: 'lh-ig-counts' });
+      [['\u0645\u062a\u0627\u0628\u0639', 'followers'], ['\u0628\u062a\u062a\u0627\u0628\u0639', 'following']].forEach(function (p) {
+        var cell = el('div', { class: 'lh-ig-count' });
+        var inp = el('input', { type: 'text', class: 'lh-ig-countin', value: String(ig[p[1]] || 0) });
+        inp.addEventListener('change', function () { ig[p[1]] = num(inp.value); save(); draw(); });
+        add(cell, inp);
+        add(cell, el('span', { class: 'lh-ig-countl', text: p[0] }));
+        add(counts, cell);
+      });
+      add(pinfo, counts);
+      add(prof, pinfo);
+      add(body, prof);
+      add(body, celField(ig.bio, 'bio', function (v) { ig.bio = v; }));
+      add(body, celField(ig.avatar, '\u0644\u064a\u0646\u0643 \u0635\u0648\u0631\u0629 \u0627\u0644\u0628\u0631\u0648\u0641\u0627\u064a\u0644', function (v) { ig.avatar = v; }, 'lh-sel-url'));
+      var hl = el('div', { class: 'lh-ig-hl' });
+      ig.highlights.forEach(function (h) {
+        var b = el('div', { class: 'lh-ig-hlitem' });
+        add(b, el('span', { class: 'lh-ig-hldot' }));
+        add(b, celField(h.n, 'highlight', function (v) { h.n = v; }, 'lh-ig-hlin'));
+        add(b, celX(function () { ig.highlights = ig.highlights.filter(function (q) { return q.id !== h.id; }); save(); draw(); }));
+        add(hl, b);
+      });
+      add(body, hl);
+      add(body, el('button', {
+        class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:8px',
+        onclick: function () { ig.highlights.push({ id: uid(), n: 'highlight' }); save(); draw(); }
+      }, '+ highlight'));
+      var grid = el('div', { class: 'lh-ig-grid' });
+      ig.posts.forEach(function (p) {
+        var tile = el('div', { class: 'lh-ig-post' });
+        if (p.img) add(tile, el('img', { class: 'lh-ig-img', src: p.img, alt: '' }));
+        else add(tile, el('div', { class: 'lh-ig-img ph', text: '\u0635\u0648\u0631\u0629' }));
+        add(tile, el('span', { class: 'lh-ig-likes', text: '\u2665 ' + celNum(p.likes) }));
+        add(tile, el('button', {
+          class: 'lh-ig-open', type: 'button',
+          onclick: function () { w.open = w.open === p.id ? '' : p.id; save(); draw(); }
+        }, '\u0627\u0641\u062a\u062d\u064a'));
+        add(grid, tile);
+        if (w.open === p.id) {
+          var det = el('div', { class: 'lh-ig-detail' });
+          add(det, celField(p.img, '\u0644\u064a\u0646\u0643 \u0627\u0644\u0635\u0648\u0631\u0629', function (v) { p.img = v; save(); draw(); }, 'lh-sel-url'));
+          add(det, celArea(p.cap, '\u0627\u0644\u0643\u0628\u0634\u0646', function (v) { p.cap = v; }));
+          var lk = el('input', { type: 'text', class: 'lh-sel-add', value: String(p.likes || 0) });
+          lk.addEventListener('change', function () { p.likes = num(lk.value); save(); draw(); });
+          add(det, lk);
+          add(det, el('p', { class: 'lh-card-hint', style: 'margin-top:8px;font-weight:600', text: '\u062a\u0639\u0644\u064a\u0642\u0627\u062a' }));
+          p.comments.forEach(function (cm) {
+            var row = el('div', { class: 'lh-sel-line' });
+            var who = el('input', { type: 'text', class: 'lh-ig-who', value: cm.who || '' });
+            who.addEventListener('change', function () { cm.who = who.value.trim(); save(); });
+            add(row, who);
+            var txt = el('input', { type: 'text', class: 'lh-sel-line-t2', value: cm.t || '' });
+            txt.addEventListener('change', function () { cm.t = txt.value.trim(); save(); });
+            add(row, txt);
+            add(row, celX(function () { p.comments = p.comments.filter(function (q) { return q.id !== cm.id; }); save(); draw(); }));
+            add(det, row);
+          });
+          add(det, el('button', {
+            class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:7px',
+            onclick: function () { p.comments.push({ id: uid(), who: '', t: '' }); save(); draw(); }
+          }, '+ \u062a\u0639\u0644\u064a\u0642'));
+          add(det, celX(function () { ig.posts = ig.posts.filter(function (q) { return q.id !== p.id; }); save(); draw(); }, '\u0627\u0645\u0633\u062d\u064a \u0627\u0644\u0628\u0648\u0633\u062a'));
+          add(body, det);
+        }
+      });
+      add(body, grid);
+      add(body, el('button', {
+        class: 'lh-btn', type: 'button', style: 'margin-top:9px',
+        onclick: function () { var p0 = { id: uid(), date: today(), img: '', likes: 0, cap: '', comments: [] }; ig.posts.unshift(p0); w.open = p0.id; save(); draw(); }
+      }, '+ \u0628\u0648\u0633\u062a \u062c\u062f\u064a\u062f'));
+    }
+
+    if (w.tab === 'phone') {
+      var ph = el('div', { class: 'lh-phone' });
+      var scr = el('div', { class: 'lh-phone-screen' });
+      var notch = el('div', { class: 'lh-phone-notch' });
+      add(scr, notch);
+      add(scr, el('p', { class: 'lh-phone-time', text: '9:41' }));
+      add(scr, el('p', { class: 'lh-phone-lock', text: w.phone.lock }));
+      add(scr, el('p', { class: 'lh-phone-hint', text: '\u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0627\u0644\u064a\u0648\u0645\u064a\u0629' }));
+      var apps = el('div', { class: 'lh-phone-apps' });
+      ['\u0627\u0644\u0631\u0633\u0627\u0626\u0644', '\u0627\u0644\u0628\u0631\u064a\u062f', '\u0627\u0644\u0643\u0627\u0645\u064a\u0631\u0627', '\u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649', '\u0627\u0644\u062a\u0642\u0648\u064a\u0645', '\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a'].forEach(function (a0) {
+        add(apps, el('span', { class: 'lh-phone-app', text: a0 }));
+      });
+      add(scr, apps);
+      add(ph, scr);
+      add(body, ph);
+      add(body, celField(w.phone.lock, '\u0633\u0637\u0631 \u0634\u0627\u0634\u0629 \u0627\u0644\u0642\u0641\u0644', function (v) { w.phone.lock = v; }));
+      add(body, el('p', { class: 'lh-card-hint', style: 'margin-top:10px;font-weight:600', text: '\u0627\u0644\u0631\u0633\u0627\u0626\u0644' }));
+      w.phone.chats.forEach(function (ch) {
+        var box = el('div', { class: 'lh-chat' });
+        var head = el('div', { class: 'lh-chat-head' });
+        add(head, celField(ch.who, '\u0627\u0633\u0645', function (v) { ch.who = v; }, 'lh-chat-who'));
+        add(head, el('button', {
+          class: 'lh-sel-said', type: 'button',
+          onclick: function () { ch.open = !ch.open; save(); draw(); }
+        }, ch.open ? '\u2014' : '+'));
+        add(box, head);
+        if (ch.open) {
+          ch.msgs.forEach(function (m) {
+            var row = el('div', { class: 'lh-msg' + (m.me ? ' me' : '') });
+            var mi = el('input', { type: 'text', class: 'lh-msg-t', value: m.t || '' });
+            mi.addEventListener('change', function () { m.t = mi.value; save(); });
+            add(row, mi);
+            add(row, el('button', {
+              class: 'lh-msg-side', type: 'button',
+              onclick: function () { m.me = m.me ? 0 : 1; save(); draw(); }
+            }, m.me ? '\u0623\u0646\u0627' : '\u0647\u064a'));
+            add(row, celX(function () { ch.msgs = ch.msgs.filter(function (q) { return q.id !== m.id; }); save(); draw(); }));
+            add(box, row);
+          });
+          add(box, el('button', {
+            class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:6px',
+            onclick: function () { ch.msgs.push({ id: uid(), me: 1, t: '', tm: '' }); save(); draw(); }
+          }, '+ \u0631\u0633\u0627\u0644\u0629'));
+        }
+        add(body, box);
+      });
+      add(body, el('button', {
+        class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:7px',
+        onclick: function () { w.phone.chats.push({ id: uid(), who: '', msgs: [], open: true }); save(); draw(); }
+      }, '+ \u0645\u062d\u0627\u062f\u062b\u0629'));
+      add(body, el('p', { class: 'lh-card-hint', style: 'margin-top:12px;font-weight:600', text: '\u0627\u0644\u0628\u0631\u064a\u062f' }));
+      w.phone.mails.forEach(function (ml) {
+        var box = el('div', { class: 'lh-mail' });
+        var h1 = el('div', { class: 'lh-mail-head' });
+        add(h1, celField(ml.from, '\u0627\u0644\u0645\u0631\u0633\u0644', function (v) { ml.from = v; }, 'lh-mail-from'));
+        add(h1, celX(function () { w.phone.mails = w.phone.mails.filter(function (q) { return q.id !== ml.id; }); save(); draw(); }));
+        add(box, h1);
+        add(box, celField(ml.subj, '\u0627\u0644\u0645\u0648\u0636\u0648\u0639', function (v) { ml.subj = v; }, 'lh-mail-subj'));
+        add(box, celArea(ml.body, '\u0627\u0644\u0646\u0635', function (v) { ml.body = v; }));
+        add(body, box);
+      });
+      add(body, el('button', {
+        class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:7px',
+        onclick: function () { w.phone.mails.push({ id: uid(), from: '', subj: '', body: '', date: today() }); save(); draw(); }
+      }, '+ \u0625\u064a\u0645\u064a\u0644'));
+    }
+
+    if (w.tab === 'gallery') {
+      w.gallery.albums.forEach(function (al) {
+        var box = el('div', { class: 'lh-album' });
+        var h2 = el('div', { class: 'lh-card-head' });
+        add(h2, celField(al.n, '\u0627\u0644\u0623\u0644\u0628\u0648\u0645', function (v) { al.n = v; }, 'lh-theme-in'));
+        add(h2, el('span', { class: 'lh-count', text: String(al.items.length) }));
+        add(box, h2);
+        var gg = el('div', { class: 'lh-gal-grid' });
+        al.items.forEach(function (it) {
+          var cell = el('div', { class: 'lh-gal-cell' });
+          if (it.url) add(cell, el('img', { class: 'lh-gal-img', src: it.url, alt: '' }));
+          else add(cell, el('div', { class: 'lh-gal-img ph', text: '\u0636\u064a\u0641\u064a \u0635\u0648\u0631\u0629' }));
+          add(cell, celField(it.url, '\u0644\u064a\u0646\u0643 \u0627\u0644\u0635\u0648\u0631\u0629', function (v) { it.url = v; save(); draw(); }, 'lh-sel-url'));
+          add(cell, celField(it.cap, '\u062a\u0639\u0644\u064a\u0642', function (v) { it.cap = v; }, 'lh-gal-cap'));
+          add(cell, celX(function () { al.items = al.items.filter(function (q) { return q.id !== it.id; }); save(); draw(); }));
+          add(gg, cell);
+        });
+        add(box, gg);
+        add(box, el('button', {
+          class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:7px',
+          onclick: function () { al.items.push({ id: uid(), url: '', cap: '' }); save(); draw(); }
+        }, '+ \u0635\u0648\u0631\u0629'));
+        add(body, box);
+      });
+      add(body, el('button', {
+        class: 'lh-btn', type: 'button', style: 'margin-top:9px',
+        onclick: function () { w.gallery.albums.push({ id: uid(), n: '\u0623\u0644\u0628\u0648\u0645 \u062c\u062f\u064a\u062f', items: [] }); save(); draw(); }
+      }, '+ \u0623\u0644\u0628\u0648\u0645'));
+    }
+
+    if (w.tab === 'press') {
+      w.press.forEach(function (ar) {
+        var box = el('div', { class: 'lh-press' });
+        add(box, celField(ar.out, '\u0627\u0644\u0645\u062c\u0644\u0629', function (v) { ar.out = v; }, 'lh-press-out'));
+        add(box, celField(ar.head, '\u0627\u0644\u0639\u0646\u0648\u0627\u0646', function (v) { ar.head = v; }, 'lh-press-head'));
+        add(box, celField(ar.date, '\u0627\u0644\u062a\u0627\u0631\u064a\u062e', function (v) { ar.date = v; }, 'lh-press-date'));
+        add(box, celArea(ar.body, '\u0627\u0644\u0646\u0635', function (v) { ar.body = v; }));
+        add(box, celX(function () { w.press = w.press.filter(function (q) { return q.id !== ar.id; }); save(); draw(); }, '\u0627\u0645\u0633\u062d\u064a \u0627\u0644\u0645\u0642\u0627\u0644'));
+        add(body, box);
+      });
+      add(body, el('button', {
+        class: 'lh-btn', type: 'button', style: 'margin-top:9px',
+        onclick: function () { w.press.unshift({ id: uid(), out: '', head: '', date: today(), body: '' }); save(); draw(); }
+      }, '+ \u0645\u0642\u0627\u0644'));
+    }
+
+    if (w.tab === 'wiki') {
+      var wk = w.wiki;
+      var art = el('div', { class: 'lh-wiki' });
+      add(art, celField(wk.title, '\u0627\u0644\u0639\u0646\u0648\u0627\u0646', function (v) { wk.title = v; }, 'lh-wiki-title'));
+      add(art, celField(wk.sub, '\u0627\u0644\u0644\u0642\u0628', function (v) { wk.sub = v; }, 'lh-wiki-sub'));
+      var inf = el('div', { class: 'lh-wiki-info' });
+      add(inf, el('p', { class: 'lh-wiki-infoh', text: wk.title }));
+      wk.info.forEach(function (r0) {
+        var row = el('div', { class: 'lh-wiki-inforow' });
+        add(row, celField(r0.k, '\u0627\u0644\u062d\u0642\u0644', function (v) { r0.k = v; }, 'lh-wiki-k'));
+        add(row, celField(r0.v, '\u0627\u0644\u0642\u064a\u0645\u0629', function (v) { r0.v = v; }, 'lh-wiki-v'));
+        add(inf, row);
+      });
+      add(art, inf);
+      wk.sections.forEach(function (sc) {
+        var sec = el('div', { class: 'lh-wiki-sec' });
+        add(sec, celField(sc.h, '\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0641\u0631\u0639\u064a', function (v) { sc.h = v; }, 'lh-wiki-h'));
+        add(sec, celArea(sc.b, '\u0627\u0644\u0646\u0635', function (v) { sc.b = v; }));
+        add(sec, celX(function () { wk.sections = wk.sections.filter(function (q) { return q.id !== sc.id; }); save(); draw(); }));
+        add(art, sec);
+      });
+      add(art, el('button', {
+        class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:8px',
+        onclick: function () { wk.sections.push({ id: uid(), h: '', b: '' }); save(); draw(); }
+      }, '+ \u0642\u0633\u0645'));
+      add(art, el('p', { class: 'lh-wiki-h', style: 'margin-top:14px', text: '\u0627\u0644\u0645\u0631\u0627\u062c\u0639' }));
+      wk.refs.forEach(function (rf) {
+        var row = el('div', { class: 'lh-sel-line' });
+        add(row, celField(rf.t, '\u0645\u0631\u062c\u0639', function (v) { rf.t = v; }, 'lh-sel-line-t2'));
+        add(row, celX(function () { wk.refs = wk.refs.filter(function (q) { return q.id !== rf.id; }); save(); draw(); }));
+        add(art, row);
+      });
+      add(art, el('button', {
+        class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:7px',
+        onclick: function () { wk.refs.push({ id: uid(), t: '' }); save(); draw(); }
+      }, '+ \u0645\u0631\u062c\u0639'));
+      add(body, art);
+    }
+
+    add(card0, body);
+    return card0;
+  }
+
   function celLastWin() { var s0 = celSessions(); return s0.length ? s0[0] : null; }
   function celStopDays() {
     var n = 0;
@@ -6386,6 +6743,8 @@
     });
     add(mc, mg);
     add(wrap, mc);
+
+    add(wrap, celWorldCard());
 
     /* ---------- last win ---------- */
     var wins = celSessions().slice(0, 3);
