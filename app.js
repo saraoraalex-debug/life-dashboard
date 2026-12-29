@@ -80,7 +80,7 @@
         savingsTarget: 0, savingsName: 'التحويش', booksGoal: 2,
         quranDay: 4, wordDay: 500, pagesDay: 10, tasbeehGoal: 100, hairTarget: 60,
         fastGoal: 8, sadaqaGoal: 200, stepsGoal: 6000, moveGoal: 30, saveWeek: 100, affGoal: 3,
-        yogaGoal: 3, workoutGoal: 3, subMins: 10, theme: 'lemon', bg: 'plain'
+        yogaGoal: 3, workoutGoal: 3, subMins: 10, supraMins: 10, theme: 'lemon', bg: 'plain'
       },
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
@@ -88,7 +88,7 @@
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
       projects: [], books: [], sessions: [], ideas: [], quotes: [], posts: [],
-      appts: [], yoga: [], angelLog: [], angelDefs: {}, subliminals: [], subLog: []
+      appts: [], yoga: [], angelLog: [], angelDefs: {}, subliminals: [], subLog: [], supraliminals: [], supraLog: []
     };
   }
 
@@ -655,6 +655,29 @@
     add(batWrap, batRow);
     add(sum0, batWrap);
     add(wrap, sum0);
+
+    /* ---- quick links to the list screens ---- */
+    var ql = el('section', { class: 'lh-card' });
+    add(ql, el('span', { class: 'lh-eyebrow', text: 'قوائم' }));
+    add(ql, el('h3', { class: 'lh-card-title', text: 'حاجات ليها شاشة لوحدها' }));
+    add(ql, el('p', { class: 'lh-card-hint', text: 'من هنا أو من الشريط اللي فوق.' }));
+    var qgrid = el('div', { class: 'lh-quick' });
+    [
+      ['sub', '♪', 'سبلمينال', Math.round(listenMinutes(LISTEN.sub, days7)) + ' د الأسبوع'],
+      ['supra', '🗣', 'سوبراليمينال', Math.round(listenMinutes(LISTEN.supra, days7)) + ' د الأسبوع'],
+      ['angel', '✧', 'أرقام ملائكية', String(S.angelLog.length) + ' مرة'],
+      ['theme', '◐', 'تخصيص', 'ألوان وتثبيت'],
+      ['log', '☰', 'السجل', ''],
+      ['wish', '☆', 'أمنيات', '']
+    ].forEach(function (q) {
+      var b = el('button', { class: 'lh-quick-btn', type: 'button', onclick: function () { go(q[0]); } });
+      add(b, el('span', { class: 'lh-quick-glyph', text: q[1] }));
+      add(b, el('span', { class: 'lh-quick-name', text: q[2] }));
+      if (q[3]) add(b, el('span', { class: 'lh-quick-meta', text: q[3] }));
+      add(qgrid, b);
+    });
+    add(ql, qgrid);
+    add(wrap, ql);
 
     if (S.meta.request) {
       var q = el('p', { class: 'lh-request-line' });
@@ -3033,85 +3056,125 @@
     return wrap;
   }
 
-  /* ============================ subliminals ============================ */
-  function subMinutes(days) {
+  /* ============================ listening: subliminal & supraliminal ============================ */
+  var LISTEN = {
+    sub: {
+      key: 'sub', eyebrow: '✧ سبلمينال', title: 'سماع السبلمينال',
+      line: 'إيه اللي سمعتيه، قد إيه، وإمتى. والالتزام بيبان لوحده.',
+      itemsKey: 'subliminals', logKey: 'subLog', minsKey: 'subMins',
+      chip: '♪', namePh: 'اسم السبلمينال',
+      listTitle: 'السبلمينال بتاعي',
+      listHint: 'كل واحد باسمه وهدفه، عشان تعرفي كل واحد بتحققي بيه إيه.',
+      emptyChips: 'ضيفي أسماء السبلمينال بتاعتك الأول، وبعدها دوسة واحدة تسجل الجلسة.',
+      emptyList: 'لسه مفيش أسماء. اكتبي أول واحد تحت.',
+      emptyLog: 'لسه مفيش جلسات. أول جلسة تظهر هنا.',
+      other: 'supra', otherName: 'سوبراليمينال'
+    },
+    supra: {
+      key: 'supra', eyebrow: '✧ سوبراليمينال', title: 'سماع السوبراليمينال',
+      line: 'الأفيرميشن بصوت مسموع. جلساتها وأرقامها لوحدها، منفصلة عن السبلمينال.',
+      itemsKey: 'supraliminals', logKey: 'supraLog', minsKey: 'supraMins',
+      chip: '🗣', namePh: 'اسم السوبراليمينال',
+      listTitle: 'السوبراليمينال بتاعي',
+      listHint: 'كل واحد باسمه وهدفه، وده اللي بتسمعيه بصوت مسموع.',
+      emptyChips: 'ضيفي أسماء السوبراليمينال بتاعتك الأول (أفيرميشن بصوت مسموع)، وبعدها دوسة واحدة تسجل الجلسة.',
+      emptyList: 'لسه مفيش أسماء. اكتبي أول واحد تحت.',
+      emptyLog: 'لسه مفيش جلسات. أول جلسة تظهر هنا.',
+      other: 'sub', otherName: 'سبلمينال'
+    }
+  };
+
+  function listenItems(cfg) { if (!S[cfg.itemsKey]) S[cfg.itemsKey] = []; return S[cfg.itemsKey]; }
+  function listenLog(cfg) { if (!S[cfg.logKey]) S[cfg.logKey] = []; return S[cfg.logKey]; }
+  function listenDefault(cfg) { return num(S.settings[cfg.minsKey]) || 10; }
+  function listenMinutes(cfg, days) {
     var n = 0;
-    S.subLog.forEach(function (x) { if (!days || days.indexOf(x.date) >= 0) n += num(x.mins); });
+    listenLog(cfg).forEach(function (x) { if (!days || days.indexOf(x.date) >= 0) n += num(x.mins); });
     return n;
   }
-  function viewSub() {
+  function listenSessions(cfg, days) {
+    return listenLog(cfg).filter(function (x) { return !days || days.indexOf(x.date) >= 0; });
+  }
+
+  function viewListen(cfg) {
     var t = today(), days7 = lastNDays(7), days14 = lastNDays(14), days30 = lastNDays(30), mp = monthPrefix(t);
     var wrap = el('div');
-    var defaultMins = num(S.settings.subMins) || 10;
+    var defaultMins = listenDefault(cfg);
+    var items = listenItems(cfg), log = listenLog(cfg);
 
     var hd = el('div', { class: 'lh-view-head' });
     var left = el('div');
-    add(left, el('span', { class: 'lh-eyebrow', text: '✧ سبلمينال' }));
-    add(left, el('h2', { class: 'lh-view-title', text: 'سماع السبلمينال' }));
-    add(left, el('p', { class: 'lh-view-line', text: 'إيه اللي سمعتيه، قد إيه، وإمتى. والالتزام بيبان لوحده.' }));
+    add(left, el('span', { class: 'lh-eyebrow', text: cfg.eyebrow }));
+    add(left, el('h2', { class: 'lh-view-title', text: cfg.title }));
+    add(left, el('p', { class: 'lh-view-line', text: cfg.line }));
     add(hd, left);
     var sc = el('div', { class: 'lh-view-score' });
-    add(sc, el('span', { class: 'lh-view-percent', text: Math.round(subMinutes(days7)) + ' د' }));
+    add(sc, el('span', { class: 'lh-view-percent', text: Math.round(listenMinutes(cfg, days7)) + ' د' }));
     add(sc, el('span', { class: 'lh-view-done', text: 'دقايق الأسبوع' }));
     add(hd, sc);
     add(wrap, hd);
+
+    /* cross link to the other one */
+    var xl = el('div', { class: 'lh-pills' });
+    add(xl, el('button', { class: 'lh-pill lh-pill-soft', type: 'button', onclick: function () { go(cfg.other); } },
+      'شوفي كمان: ' + cfg.otherName + ' →'));
+    add(wrap, xl);
 
     /* quick log */
     var qc = el('section', { class: 'lh-card' });
     add(qc, el('span', { class: 'lh-eyebrow', text: 'بسرعة' }));
     add(qc, el('h3', { class: 'lh-card-title', text: 'سمعتي إيه النهاردة؟' }));
     add(qc, el('p', { class: 'lh-card-hint', text: 'دوسي على الاسم وبتتسجل جلسة ' + defaultMins + ' دقايق. تقدري تعدلي المدة تحت.' }));
-    if (S.subliminals.length) {
+    if (items.length) {
       var chips = el('div', { class: 'lh-pills' });
-      S.subliminals.forEach(function (s) {
+      items.forEach(function (s) {
         add(chips, el('button', {
           class: 'lh-pill', type: 'button',
           onclick: function () {
-            S.subLog.unshift({ id: uid(), date: t, name: s.name, mins: defaultMins });
+            log.unshift({ id: uid(), date: t, name: s.name, mins: defaultMins });
             save(); draw();
           }
-        }, '♪ ' + s.name));
+        }, cfg.chip + ' ' + s.name));
       });
       add(qc, chips);
     } else {
-      add(qc, emptyLine('ضيفي أسماء السبلمينال بتاعتك الأول، وبعدها دوسة واحدة تسجل الجلسة.'));
+      add(qc, emptyLine(cfg.emptyChips));
     }
-    add(qc, goalInput('مدة الجلسة الافتراضية', defaultMins, function (v) { S.settings.subMins = v || 10; }, 'دقيقة', 5));
+    add(qc, goalInput('مدة الجلسة الافتراضية', defaultMins, function (v) { S.settings[cfg.minsKey] = v || 10; }, 'دقيقة', 5));
     add(wrap, qc);
 
     /* stats */
     var st = el('section', { class: 'lh-card' });
     add(st, el('span', { class: 'lh-eyebrow', text: 'الأرقام' }));
     add(st, el('h3', { class: 'lh-card-title', text: 'قد إيه سمعتي' }));
-    var monthMins = subMinutes(Object.keys(S.days).length ? null : null);
     var inMonthMins = 0;
-    S.subLog.forEach(function (x) { if (inMonth(x.date, mp)) inMonthMins += num(x.mins); });
+    log.forEach(function (x) { if (inMonth(x.date, mp)) inMonthMins += num(x.mins); });
     add(st, statRow(
-      stat('النهاردة', Math.round(subMinutes([t])) + ' د'),
-      stat('الأسبوع', Math.round(subMinutes(days7)) + ' د'),
+      stat('النهاردة', Math.round(listenMinutes(cfg, [t])) + ' د'),
+      stat('الأسبوع', Math.round(listenMinutes(cfg, days7)) + ' د'),
       stat('الشهر', Math.round(inMonthMins) + ' د'),
-      stat('أيام ورا بعض', String(seqDays(function (k) { return S.subLog.some(function (x) { return x.date === k; }); })))));
+      stat('أيام ورا بعض', String(seqDays(function (k) { return log.some(function (x) { return x.date === k; }); })))));
     add(st, statRow(
-      stat('جلسات الأسبوع', String(S.subLog.filter(function (x) { return days7.indexOf(x.date) >= 0; }).length)),
-      stat('جلسات الشهر', String(S.subLog.filter(function (x) { return inMonth(x.date, mp); }).length)),
-      stat('كل الدقايق', String(Math.round(subMinutes(null))) + ' د'),
-      stat('أيام سمعتي', String(countDays(days30, function (k) { return S.subLog.some(function (x) { return x.date === k; }); })) + '/30')));
+      stat('جلسات الأسبوع', String(listenSessions(cfg, days7).length)),
+      stat('جلسات الشهر', String(log.filter(function (x) { return inMonth(x.date, mp); }).length)),
+      stat('كل الدقايق', String(Math.round(listenMinutes(cfg, null))) + ' د'),
+      stat('أيام سمعتي', String(countDays(days30, function (k) { return log.some(function (x) { return x.date === k; }); })) + '/30')));
     add(st, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:10px', text: 'آخر ١٤ يوم — دقايق' }));
     add(st, miniBars(days14.map(function (k) {
       var n = 0;
-      S.subLog.forEach(function (x) { if (x.date === k) n += num(x.mins); });
+      log.forEach(function (x) { if (x.date === k) n += num(x.mins); });
       return n;
     }), weekdayCap(days14)));
     add(wrap, st);
 
-    /* her subliminals */
+    /* her list */
     var list = el('section', { class: 'lh-card' });
     add(list, el('span', { class: 'lh-eyebrow', text: 'قايمتي' }));
-    add(list, el('h3', { class: 'lh-card-title', text: 'السبلمينال بتاعي' }));
-    add(list, el('p', { class: 'lh-card-hint', text: 'كل واحد باسمه وهدفه، عشان تعرفي كل واحد بتحققي بيه إيه.' }));
-    if (!S.subliminals.length) add(list, emptyLine('لسه مفيش أسماء. اكتبي أول واحد تحت.'));
-    S.subliminals.forEach(function (s) {
-      var sess = S.subLog.filter(function (x) { return x.name === s.name; });
+    add(list, el('h3', { class: 'lh-card-title', text: cfg.listTitle }));
+    add(list, el('p', { class: 'lh-card-hint', text: cfg.listHint }));
+    if (!items.length) add(list, emptyLine(cfg.emptyList));
+    items.forEach(function (s) {
+      var sess = log.filter(function (x) { return x.name === s.name; });
       var mins = sum(sess, function (x) { return x.mins; });
       var last = sess.slice().sort(byDateDesc)[0];
       var row = el('div', { class: 'lh-track' });
@@ -3122,28 +3185,28 @@
       add(head, m);
       add(head, el('button', {
         class: 'lh-step', type: 'button', 'aria-label': 'سمعت',
-        onclick: function () { S.subLog.unshift({ id: uid(), date: t, name: s.name, mins: defaultMins }); save(); draw(); }
+        onclick: function () { log.unshift({ id: uid(), date: t, name: s.name, mins: defaultMins }); save(); draw(); }
       }, '+'));
       add(head, el('button', {
         class: 'lh-del', type: 'button', 'aria-label': 'مسح',
-        onclick: function () { S.subliminals.splice(S.subliminals.indexOf(s), 1); save(); draw(); }
+        onclick: function () { S[cfg.itemsKey].splice(S[cfg.itemsKey].indexOf(s), 1); save(); draw(); }
       }, '×'));
       add(row, head);
       add(list, row);
     });
     add(list, addForm({
-      fields: [{ key: 'name', type: 'text', ph: 'اسم السبلمينال' }, { key: 'goal', type: 'text', ph: 'هدفه' }],
+      fields: [{ key: 'name', type: 'text', ph: cfg.namePh }, { key: 'goal', type: 'text', ph: 'هدفه' }],
       required: 'name',
-      add: function (v) { S.subliminals.push({ id: uid(), name: v.name.trim(), goal: v.goal.trim() }); save(); draw(); }
+      add: function (v) { listenItems(cfg).push({ id: uid(), name: v.name.trim(), goal: v.goal.trim() }); save(); draw(); }
     }));
     add(wrap, list);
 
     /* sessions */
-    var sess = el('section', { class: 'lh-card' });
-    add(sess, el('span', { class: 'lh-eyebrow', text: 'الجلسات' }));
-    add(sess, el('h3', { class: 'lh-card-title', text: 'كل جلسة' }));
-    if (!S.subLog.length) add(sess, emptyLine('لسه مفيش جلسات. أول جلسة تظهر هنا.'));
-    S.subLog.slice().sort(byDateDesc).slice(0, EXPANDED.sublog ? 200 : 8).forEach(function (x) {
+    var sessC = el('section', { class: 'lh-card' });
+    add(sessC, el('span', { class: 'lh-eyebrow', text: 'الجلسات' }));
+    add(sessC, el('h3', { class: 'lh-card-title', text: 'كل جلسة' }));
+    if (!log.length) add(sessC, emptyLine(cfg.emptyLog));
+    log.slice().sort(byDateDesc).slice(0, EXPANDED[cfg.key + 'log'] ? 200 : 8).forEach(function (x) {
       var li = el('div', { class: 'lh-item' });
       var m = el('div', { class: 'lh-item-main' });
       add(m, el('b', { text: x.name }));
@@ -3151,14 +3214,14 @@
       add(li, m);
       add(li, el('button', {
         class: 'lh-del', type: 'button', 'aria-label': 'مسح',
-        onclick: function () { S.subLog.splice(S.subLog.indexOf(x), 1); save(); draw(); }
+        onclick: function () { S[cfg.logKey].splice(S[cfg.logKey].indexOf(x), 1); save(); draw(); }
       }, '×'));
-      add(sess, li);
+      add(sessC, li);
     });
-    var mbs = moreBtn('sublog', S.subLog.length, 8); if (mbs) add(sess, mbs);
-    add(sess, addForm({
+    var mbs = moreBtn(cfg.key + 'log', log.length, 8); if (mbs) add(sessC, mbs);
+    add(sessC, addForm({
       fields: [
-        { key: 'name', type: 'select', options: S.subliminals.length ? S.subliminals.map(function (s) { return [s.name, s.name]; }) : [['', 'اكتبي الاسم']] },
+        { key: 'name', type: 'select', options: items.length ? items.map(function (s) { return [s.name, s.name]; }) : [['', 'اكتبي الاسم']] },
         { key: 'mins', type: 'number', ph: 'دقايق' },
         { key: 'date', type: 'date', def: t }
       ],
@@ -3166,13 +3229,16 @@
       addLabel: 'سجلي',
       add: function (v) {
         if (!String(v.name).trim()) return;
-        S.subLog.unshift({ id: uid(), date: v.date || t, name: String(v.name).trim(), mins: num(v.mins) || defaultMins });
+        listenLog(cfg).unshift({ id: uid(), date: v.date || t, name: String(v.name).trim(), mins: num(v.mins) || defaultMins });
         save(); draw();
       }
     }));
-    add(wrap, sess);
+    add(wrap, sessC);
     return wrap;
   }
+
+  function viewSub() { return viewListen(LISTEN.sub); }
+  function viewSupra() { return viewListen(LISTEN.supra); }
 
   /* ============================ look & storage ============================ */
   var THEMES = [
@@ -3279,9 +3345,10 @@
   }
 
   /* ============================ shell ============================ */
-  var NAV = [{ key: 'home', name: 'الرئيسية' }].concat(AREAS.map(function (a) { return { key: a.key, name: a.name }; }))
-    .concat([{ key: 'angel', name: 'أرقام ملائكية' }, { key: 'sub', name: 'سبلمينال' },
-      { key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
+  var NAV = [{ key: 'home', name: 'الرئيسية' }]
+    .concat([{ key: 'sub', name: 'سبلمينال' }, { key: 'supra', name: 'سوبراليمينال' }, { key: 'angel', name: 'أرقام ملائكية' }])
+    .concat(AREAS.map(function (a) { return { key: a.key, name: a.name }; }))
+    .concat([{ key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
 
   var root = document.getElementById('root');
   var contentEl = null, navEl = null, statusEl = null;
@@ -3290,7 +3357,7 @@
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'theme') return h;
+    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -3353,6 +3420,7 @@
     else if (route === 'wish') view = viewWish();
     else if (route === 'angel') view = viewAngels();
     else if (route === 'sub') view = viewSub();
+    else if (route === 'supra') view = viewSupra();
     else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
     add(contentEl, view);
