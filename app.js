@@ -6552,11 +6552,20 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       });
     }
     var txt = out.join(' ').replace(/\s+/g, ' ').trim();
+    var thoughts = 0, texts = 0;
+    parts.forEach(function (p) {
+      if (!p) return;
+      if (p.thought) thoughts++;
+      else if (typeof p.text === 'string' && p.text.trim()) texts++;
+    });
     return {
       text: txt,
       finish: (c0 && c0.finishReason) || '',
       blocked: (j && j.promptFeedback && j.promptFeedback.blockReason) || '',
-      cands: cands.length
+      cands: cands.length,
+      parts: parts.length,
+      texts: texts,
+      thoughts: thoughts
     };
   }
 
@@ -6568,13 +6577,18 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     var history = (ch.msgs || []).slice(-16).filter(function (m) { return m.t; }).map(function (m) {
       return { role: m.me ? 'user' : 'model', parts: [{ text: m.t }] };
     });
-    var payload = JSON.stringify({
-      system_instruction: { parts: [{ text: phBrief(ch) }] },
-      contents: history,
-      generationConfig: { temperature: 0.95, maxOutputTokens: 220 }
-    });
+    function phBody(useThinking) {
+      var gc = { temperature: 0.95, maxOutputTokens: 2048 };
+      if (useThinking) gc.thinkingConfig = { thinkingLevel: 'minimal' };
+      return JSON.stringify({
+        system_instruction: { parts: [{ text: phBrief(ch) }] },
+        contents: history,
+        generationConfig: gc
+      });
+    }
     var models = phModelList();
     var i = 0;
+    var useThinking = true;
     function attempt() {
       if (i >= models.length) { phGeminiReply(ch, phFallback(ch)); return; }
       var model = models[i++];
@@ -6582,7 +6596,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
-        body: payload
+        body: phBody(useThinking)
       }).then(function (r) {
         return r.text().then(function (raw) {
           var j = null;
@@ -6599,7 +6613,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
             phGeminiReply(ch, got.text);
             return;
           }
-          var why = 'no text · finish=' + (got.finish || '?') + ' · candidates=' + got.cands + (got.blocked ? ' · blocked=' + got.blocked : '');
+          var why = 'no text · finish=' + (got.finish || '?') + ' · parts=' + got.parts + ' (text ' + got.texts + ', thoughts ' + got.thoughts + ') · candidates=' + got.cands + (got.blocked ? ' · blocked=' + got.blocked : '');
           PH.keyErr = 'HTTP 200 · ' + model + ' · ' + why;
           try { console.warn('[gemini] empty', model, why); console.log('[gemini] raw', (res.raw || '').slice(0, 900)); } catch (e) {}
           phGeminiReply(ch, phFallback(ch));
@@ -6609,6 +6623,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
         try { msg = (res.j.error && (res.j.error.message || res.j.error.status)) || ''; } catch (e) {}
         PH.keyErr = 'HTTP ' + res.status + ' · ' + model + (msg ? ' · ' + msg : '');
         try { console.warn('[gemini]', res.status, model, msg || '(no message)'); console.log('[gemini] raw', (res.raw || '').slice(0, 900)); } catch (e) {}
+        if (useThinking && res.status === 400 && /thinking/i.test(msg)) { useThinking = false; i = i - 1; attempt(); return; }
         var retryable = (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 429);
         if (retryable && i < models.length) { attempt(); return; }
         phGeminiReply(ch, phFallback(ch));
