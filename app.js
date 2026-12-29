@@ -79,7 +79,8 @@
         studyGoal: 10, waterGoal: 8, sleepGoal: 8, quranGoal: 604, wordGoal: 400,
         savingsTarget: 0, savingsName: 'التحويش', booksGoal: 2,
         quranDay: 4, wordDay: 500, pagesDay: 10, tasbeehGoal: 100, hairTarget: 60,
-        fastGoal: 8, sadaqaGoal: 200, stepsGoal: 6000, moveGoal: 30, saveWeek: 100, affGoal: 3
+        fastGoal: 8, sadaqaGoal: 200, stepsGoal: 6000, moveGoal: 30, saveWeek: 100, affGoal: 3,
+        yogaGoal: 3, workoutGoal: 3, subMins: 10, theme: 'lemon', bg: 'plain'
       },
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
@@ -87,7 +88,7 @@
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
       projects: [], books: [], sessions: [], ideas: [], quotes: [], posts: [],
-      appts: []
+      appts: [], yoga: [], angelLog: [], angelDefs: {}, subliminals: [], subLog: []
     };
   }
 
@@ -550,6 +551,24 @@
     return wrap;
   }
   function emptyLine(text) { return el('p', { class: 'lh-empty-line', text: text }); }
+  function compressPhoto(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 640, w = img.width, h = img.height;
+        if (w > max || h > max) { var sc = max / Math.max(w, h); w = Math.round(w * sc); h = Math.round(h * sc); }
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        try { cb(cv.toDataURL('image/jpeg', 0.68)); } catch (e) { cb(''); }
+      };
+      img.onerror = function () { cb(''); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb(''); };
+    reader.readAsDataURL(file);
+  }
   function statRow() {
     var r = el('div', { class: 'lh-stat-row' });
     for (var i = 0; i < arguments.length; i++) if (arguments[i]) add(r, arguments[i]);
@@ -1056,6 +1075,132 @@
     return out;
   }
 
+  /* ---------------- body: yoga + workouts ---------------- */
+  function yogaCard(t) {
+    var days7 = lastNDays(7), days14 = lastNDays(14);
+    var list = S.yoga.slice().sort(byDateDesc);
+    var wk = list.filter(function (s) { return days7.indexOf(s.date) >= 0; });
+    var goal = num(S.settings.yogaGoal) || 3;
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: 'يوجا' }));
+    add(c, el('h3', { class: 'lh-card-title', text: 'اليوجا' }));
+    add(c, statRow(
+      stat('النهاردة', String(list.filter(function (s) { return s.date === t; }).length)),
+      stat('الأسبوع', wk.length + ' من ' + goal),
+      stat('دقايق الأسبوع', String(sum(wk, function (s) { return s.mins; }))),
+      stat('أيام ورا بعض', String(seqDays(function (k) { return S.yoga.some(function (s) { return s.date === k; }); })))));
+    add(c, progressBar(wk.length, goal));
+    add(c, goalInput('هدف الأسبوع', goal, function (v) { S.settings.yogaGoal = v || 3; }, 'جلسة'));
+    add(c, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:10px', text: 'آخر ١٤ يوم' }));
+    add(c, strip(days14, function (k) { return S.yoga.some(function (s) { return s.date === k; }) ? 'on' : ''; }));
+    var styles = {};
+    list.forEach(function (s) { styles[s.style] = (styles[s.style] || 0) + 1; });
+    var sk = Object.keys(styles);
+    if (sk.length) add(c, kv(sk.map(function (k) { return [k, styles[k] + ' جلسة']; })));
+    if (!list.length) add(c, emptyLine('لسه مفيش جلسات يوجا. أول واحدة تسجليها تحت.'));
+    list.slice(0, EXPANDED.yoga ? 60 : 4).forEach(function (s) {
+      var li = el('div', { class: 'lh-item' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: s.style }));
+      add(m, el('span', { class: 'lh-item-meta', text: shortDate(s.date) + ' · ' + s.mins + ' دقيقة' + (s.note ? ' · ' + s.note : '') }));
+      add(li, m);
+      add(li, el('button', { class: 'lh-del', type: 'button', onclick: function () { S.yoga.splice(S.yoga.indexOf(s), 1); save(); draw(); } }, '×'));
+      add(c, li);
+    });
+    var mb = moreBtn('yoga', list.length, 4); if (mb) add(c, mb);
+    add(c, addForm({
+      fields: [
+        { key: 'style', type: 'select', options: ['هاثا', 'فينياسا', 'ريستوراتيف', 'أشتانجا', 'يين', 'تنفس وتأمل', 'تاني'] },
+        { key: 'mins', type: 'number', ph: 'دقايق' },
+        { key: 'note', type: 'text', ph: 'ملاحظة' },
+        { key: 'date', type: 'date', def: t }
+      ],
+      add: function (v) {
+        S.yoga.unshift({ id: uid(), date: v.date || t, style: v.style, mins: num(v.mins) || 20, note: v.note.trim() });
+        save(); draw();
+      },
+      addLabel: 'سجلي'
+    }));
+    return c;
+  }
+
+  function workoutCard(t) {
+    var days7 = lastNDays(7), days14 = lastNDays(14);
+    var list = S.workouts.slice().sort(byDateDesc);
+    var wk = list.filter(function (w) { return days7.indexOf(w.date) >= 0; });
+    var goal = num(S.settings.workoutGoal) || 3;
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: 'تمارين' }));
+    add(c, el('h3', { class: 'lh-card-title', text: 'التمارين' }));
+    add(c, statRow(
+      stat('النهاردة', String(list.filter(function (w) { return w.date === t; }).length)),
+      stat('الأسبوع', wk.length + ' من ' + goal),
+      stat('دقايق الأسبوع', String(sum(wk, function (w) { return w.mins; }))),
+      stat('أيام ورا بعض', String(seqDays(function (k) { return S.workouts.some(function (w) { return w.date === k; }); })))));
+    add(c, progressBar(wk.length, goal));
+    add(c, goalInput('هدف الأسبوع', goal, function (v) { S.settings.workoutGoal = v || 3; }, 'جلسة'));
+    add(c, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:10px', text: 'آخر ١٤ يوم' }));
+    add(c, strip(days14, function (k) { return S.workouts.some(function (w) { return w.date === k; }) ? 'on' : ''; }));
+    if (!list.length) add(c, emptyLine('لسه مفيش تمارين مسجلة.'));
+    list.slice(0, EXPANDED.wo ? 60 : 4).forEach(function (w) {
+      var li = el('div', { class: 'lh-item' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: w.type }));
+      add(m, el('span', { class: 'lh-item-meta', text: shortDate(w.date) + (w.sets ? ' · ' + w.sets + ' مجموعة' : '') + (w.mins ? ' · ' + w.mins + ' دقيقة' : '') + (w.note ? ' · ' + w.note : '') }));
+      add(li, m);
+      add(li, el('button', { class: 'lh-del', type: 'button', onclick: function () { S.workouts.splice(S.workouts.indexOf(w), 1); save(); draw(); } }, '×'));
+      add(c, li);
+    });
+    var mb = moreBtn('wo', list.length, 4); if (mb) add(c, mb);
+    add(c, addForm({
+      fields: [
+        { key: 'type', type: 'select', options: ['جيم', 'مشي', 'جري', 'بيت', 'سباحة', 'دراجة', 'تاني'] },
+        { key: 'sets', type: 'number', ph: 'مجموعات' },
+        { key: 'mins', type: 'number', ph: 'دقايق' },
+        { key: 'note', type: 'text', ph: 'عملتي إيه بالظبط' },
+        { key: 'date', type: 'date', def: t }
+      ],
+      add: function (v) {
+        S.workouts.unshift({ id: uid(), date: v.date || t, type: v.type, sets: num(v.sets), mins: num(v.mins) || 20, note: v.note.trim() });
+        save(); draw();
+      },
+      addLabel: 'سجلي'
+    }));
+    return c;
+  }
+
+  function lastTimeCard(t) {
+    var seen = {};
+    var picks = [];
+    S.workouts.slice().sort(byDateDesc).forEach(function (w) {
+      if (seen[w.type]) return;
+      seen[w.type] = 1; picks.push(w);
+    });
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: 'آخر مرة' }));
+    add(c, el('h3', { class: 'lh-card-title', text: 'تعيدي إيه' }));
+    add(c, el('p', { class: 'lh-card-hint', text: 'آخر جلسة من كل نوع، عشان تكرريها بسرعة.' }));
+    if (!picks.length) add(c, emptyLine('لسه مفيش تمارين. أول واحدة تسجليها، هتظهر هنا.'));
+    picks.slice(0, 5).forEach(function (w) {
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: w.type }));
+      add(m, el('span', { class: 'lh-item-meta', text: (w.sets ? w.sets + ' مجموعة · ' : '') + (w.mins ? w.mins + ' دقيقة · ' : '') + shortDate(w.date) + (w.note ? ' · ' + w.note : '') }));
+      add(head, m);
+      add(head, el('button', {
+        class: 'lh-step', type: 'button', 'aria-label': 'كرريها',
+        onclick: function () {
+          S.workouts.unshift({ id: uid(), date: t, type: w.type, sets: num(w.sets), mins: num(w.mins), note: w.note });
+          save(); draw();
+        }
+      }, '↻'));
+      add(row, head);
+      add(c, row);
+    });
+    return c;
+  }
+
   /* ---------------- مانيفست ---------------- */
   function widgetsMan(t) {
     var out = [], mp = monthPrefix(t), days7 = lastNDays(7), days14 = lastNDays(14), days30 = lastNDays(30);
@@ -1138,9 +1283,43 @@
     if (!S.vision.length) add(vc, emptyLine('ابدئي بحاجة واحدة نفسك فيها السنة دي.'));
     S.vision.slice(0, EXPANDED.vis ? 60 : 5).forEach(function (v) {
       var seen = num((v.seen || {})[t]);
-      add(vc, trackRow(v.text, (v.cat || 'تاني') + ' · شوفتها ' + Object.keys(v.seen || {}).length + ' مرة', seen, 3,
-        function () { v.seen = v.seen || {}; v.seen[t] = num(v.seen[t]) + 1; save(); draw(); },
-        function () { S.vision.splice(S.vision.indexOf(v), 1); save(); draw(); }));
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      if (v.photo) add(head, el('img', { class: 'lh-thumb', src: v.photo, alt: '' }));
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: v.text }));
+      add(m, el('span', { class: 'lh-item-meta', text: (v.cat || 'تاني') + ' · شوفتها ' + Object.keys(v.seen || {}).length + ' مرة' }));
+      add(head, m);
+      add(head, el('button', {
+        class: 'lh-step', type: 'button', 'aria-label': 'شوفتها',
+        onclick: function () { v.seen = v.seen || {}; v.seen[t] = num(v.seen[t]) + 1; save(); draw(); }
+      }, '+'));
+      add(head, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+        onclick: function () { S.vision.splice(S.vision.indexOf(v), 1); save(); draw(); }
+      }, '×'));
+      add(row, head);
+      add(row, progressBar(seen, 3));
+      var tools = el('div', { class: 'lh-photo-row' });
+      var lab = el('label', { class: 'lh-photo-btn' }, v.photo ? 'غيّري الصورة' : '+ صورة');
+      var inp = el('input', { type: 'file', accept: 'image/*', class: 'lh-file' });
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        compressPhoto(f, function (data) {
+          if (!data) { alert('مش عرفت أقرا الصورة دي. جربي صورة تانية.'); return; }
+          if (data.length > photoRoom()) { alert('مساحة المتصفح قربت تخلص. امسحي صورة قديمة من اللوحة الأول.'); return; }
+          v.photo = data; save(); draw();
+        });
+      });
+      add(lab, inp);
+      add(tools, lab);
+      if (v.photo) add(tools, el('button', {
+        class: 'lh-photo-btn', type: 'button',
+        onclick: function () { delete v.photo; save(); draw(); }
+      }, 'امسحيها'));
+      add(row, tools);
+      add(vc, row);
     });
     var mbv = moreBtn('vis', S.vision.length, 5); if (mbv) add(vc, mbv);
     add(vc, addForm({
@@ -1514,34 +1693,9 @@
     add(st, miniBars(days14.map(function (k) { return dayNum(k, 'stepsN'); }), weekdayCap(days14)));
     out.push(st);
 
-    /* التمارين */
-    var wk = S.workouts.filter(function (w) { return days7.indexOf(w.date) >= 0; });
-    var types = {};
-    wk.forEach(function (w) { types[w.type] = (types[w.type] || 0) + 1; });
-    out.push(listWidget({
-      id: 'workouts', title: 'التمارين', eyebrow: 'تمارين', hint: 'أي حركة عدّت ١٠ دقايق تستاهل تتسجل.',
-      items: S.workouts.slice().sort(byDateDesc), limit: 4,
-      summary: (function () {
-        var w = el('div');
-        add(w, statRow(
-          stat('تمارين الأسبوع', String(wk.length)),
-          stat('دقايق الأسبوع', String(sum(wk, function (x) { return x.mins; }))),
-          stat('أيام ورا بعض', String(seqDays(function (k) { return S.workouts.some(function (x) { return x.date === k; }); })))));
-        var tk = Object.keys(types);
-        if (tk.length) add(w, kv(tk.map(function (k2) { return [k2, types[k2]]; })));
-        return w;
-      })(),
-      render: function (it) { return [el('b', { text: it.type }), el('span', { class: 'lh-item-meta', text: shortDate(it.date) + (it.note ? ' · ' + it.note : '') })]; },
-      side: function (it) { return it.mins ? it.mins + ' د' : ''; },
-      fields: [
-        { key: 'type', type: 'select', options: ['مشي', 'جيم', 'يوجا', 'بيت', 'سباحة', 'تمدد', 'تاني'] },
-        { key: 'mins', type: 'number', ph: 'دقايق' },
-        { key: 'note', type: 'text', ph: 'ملاحظة' },
-        { key: 'date', type: 'date', def: t }
-      ],
-      add: function (v) { S.workouts.unshift({ id: uid(), type: v.type, mins: num(v.mins) || 20, note: v.note.trim(), date: v.date || t }); save(); draw(); },
-      empty: 'لسه مفيش تمارين مسجلة.'
-    }));
+    out.push(yogaCard(t));
+    out.push(workoutCard(t));
+    out.push(lastTimeCard(t));
 
     /* الوزن */
     var ws = S.weights.slice().sort(byDateAsc);
@@ -2719,9 +2873,415 @@
     return wrap;
   }
 
+  /* ============================ angel numbers ============================ */
+  var ANGEL_BASE = [
+    ['111', 'بداية جديدة. القراءة الشائعة إنها بتلفت نظرك لأفكارك دلوقتي، فخلي بالك إنتي مركزة على إيه.'],
+    ['222', 'توازن وصبر. بتتقرا كإنك في نص الطريق، ومحتاجة تمشي بخطوة ثابتة.'],
+    ['333', 'تشجيع. بتتقرا كإن حد أو حاجة بتدعمك، ووقت تكملي اللي بدأتيه.'],
+    ['444', 'ثبات وأمان. بتتقرا كإن الأساس اللي بتبنيه بيتقوى.'],
+    ['555', 'تغيير جاي وحركة. بتتقرا كإن حاجة في روتينك أو شكلك على وشك تتغير.'],
+    ['666', 'خلل في التوازن. القراءة الشائعة إنها دعوة تراجعي تركيزك، مش فأل وحش.'],
+    ['777', 'توفيق وتعلّم. بتتقرا كوقت تتعلمي فيه حاجة جديدة وتثقي في نفسك.'],
+    ['888', 'رزق وتوازن مادي. بتتقرا كإن فلوسك ومجهودك بيتحركوا في نفس الاتجاه.'],
+    ['999', 'ختام دورة. بتتقرا كإن حاجة بتخلص عشان تبدأ حاجة تانية.'],
+    ['1111', 'بوابة وبداية كبيرة. بتتقرا كتأكيد على نيتك، خصوصًا لو كنتي بتفكري في حاجة مهمة.']
+  ];
+
+  function angelMap() {
+    var m = {};
+    ANGEL_BASE.forEach(function (a) { m[a[0]] = a[1]; });
+    var d = S.angelDefs || {};
+    Object.keys(d).forEach(function (k) { if (d[k]) m[k] = d[k]; });
+    S.angelLog.forEach(function (x) { if (m[x.num] == null) m[x.num] = ''; });
+    return m;
+  }
+  function angelTotal(num) {
+    var n = 0;
+    S.angelLog.forEach(function (x) { if (x.num === num) n++; });
+    return n;
+  }
+  function angelDayTotal(num, dayKey) {
+    var n = 0;
+    S.angelLog.forEach(function (x) { if (x.num === num && x.date === dayKey) n++; });
+    return n;
+  }
+  function angelSeenDays(num) {
+    var seen = {};
+    S.angelLog.forEach(function (x) { if (x.num === num) seen[x.date] = 1; });
+    return Object.keys(seen).length;
+  }
+  function logAngel(num) {
+    S.angelLog.unshift({ id: uid(), num: String(num), date: today() });
+    if (S.angelLog.length > 1200) S.angelLog.length = 1200;
+    save(); draw();
+  }
+
+  function viewAngels() {
+    var t = today(), days7 = lastNDays(7), days14 = lastNDays(14), mp = monthPrefix(t);
+    var wrap = el('div');
+    var map = angelMap();
+    var baseNums = ANGEL_BASE.map(function (a) { return a[0]; });
+    var nums = baseNums.slice();
+    Object.keys(map).forEach(function (k) { if (nums.indexOf(k) < 0) nums.push(k); });
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '✧ أرقام' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'أرقام ملائكية' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'كل رقم شوفتيه متكرر، سجليه. والتكرار بيرسملك صورة.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: String(S.angelLog.length) }));
+    add(sc, el('span', { class: 'lh-view-done', text: 'مرة سجلتي' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    /* quick tap */
+    var quick = el('section', { class: 'lh-card' });
+    add(quick, el('span', { class: 'lh-eyebrow', text: 'بسرعة' }));
+    add(quick, el('h3', { class: 'lh-card-title', text: 'شوفتي رقم؟ دوسي عليه' }));
+    add(quick, el('p', { class: 'lh-card-hint', text: 'كل دوسة بتتسجل بالتاريخ والوقت، والعدد بيزيد لوحده.' }));
+    var grid = el('div', { class: 'lh-numgrid' });
+    nums.forEach(function (n) {
+      var todayN = angelDayTotal(n, t);
+      var btn = el('button', {
+        class: 'lh-numbtn' + (todayN ? ' lh-numbtn-on' : ''), type: 'button',
+        onclick: function () { logAngel(n); }
+      });
+      add(btn, el('b', { text: n }));
+      add(btn, el('span', { text: todayN ? 'النهاردة ' + todayN : 'اضغطي' }));
+      add(grid, btn);
+    });
+    add(quick, grid);
+    add(wrap, quick);
+
+    /* stats */
+    var counts = nums.map(function (n) { return { n: n, c: angelTotal(n), d: angelSeenDays(n) }; })
+      .filter(function (x) { return x.c > 0; })
+      .sort(function (a, b) { return b.c - a.c; });
+    var st = el('section', { class: 'lh-card' });
+    add(st, el('span', { class: 'lh-eyebrow', text: 'الأرقام' }));
+    add(st, el('h3', { class: 'lh-card-title', text: 'إيه اللي بيتكرر' }));
+    add(st, statRow(
+      stat('كل المرات', String(S.angelLog.length)),
+      stat('أرقام مختلفة', String(counts.length)),
+      stat('الأسبوع', String(S.angelLog.filter(function (x) { return days7.indexOf(x.date) >= 0; }).length)),
+      stat('الشهر', String(S.angelLog.filter(function (x) { return inMonth(x.date, mp); }).length))));
+    if (counts.length) {
+      add(st, kv(counts.slice(0, 5).map(function (x) { return [x.n, x.c + ' مرة · ' + x.d + ' يوم']; })));
+      add(st, el('p', { class: 'lh-card-hint', text: 'أكتر رقم بيتكرر معاك: ' + counts[0].n + '.' }));
+    } else {
+      add(st, emptyLine('لسه مفيش أرقام مسجلة. أول رقم تشوفيه دوسي عليه من فوق.'));
+    }
+    add(st, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:12px', text: 'آخر ١٤ يوم' }));
+    add(st, miniBars(days14.map(function (k) { return S.angelLog.filter(function (x) { return x.date === k; }).length; }), weekdayCap(days14)));
+    add(wrap, st);
+
+    /* meanings */
+    var mc = el('section', { class: 'lh-card' });
+    add(mc, el('span', { class: 'lh-eyebrow', text: 'المعاني' }));
+    add(mc, el('h3', { class: 'lh-card-title', text: 'كل رقم وقراءته' }));
+    add(mc, el('p', { class: 'lh-card-hint', text: 'دي القراءة الشائعة لكل رقم، مش وعد بحاجة هتحصل. خديها كإشارة تفكري فيها.' }));
+    var order = counts.map(function (x) { return x.n; });
+    nums.forEach(function (n) { if (order.indexOf(n) < 0) order.push(n); });
+    order.slice(0, EXPANDED.angels ? 60 : 6).forEach(function (n) {
+      var c = angelTotal(n);
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: n }));
+      add(m, el('span', { class: 'lh-item-meta', text: c ? c + ' مرة · ' + angelSeenDays(n) + ' يوم' : 'لسه مسجلتيهوش' }));
+      add(head, m);
+      add(head, el('button', { class: 'lh-step', type: 'button', 'aria-label': 'سجلي', onclick: function () { logAngel(n); } }, '+'));
+      add(row, head);
+      add(row, el('p', { class: 'lh-angel-mean', text: map[n] || 'اكتبي إنتي قراءتك للرقم ده.' }));
+      add(mc, row);
+    });
+    var mb = moreBtn('angels', order.length, 6); if (mb) add(mc, mb);
+    add(mc, addForm({
+      fields: [{ key: 'num', type: 'text', ph: 'رقم جديد، مثل 1010' }, { key: 'mean', type: 'text', ph: 'قراءته عندك' }],
+      required: 'num',
+      addLabel: 'ضيفي',
+      add: function (v) {
+        var n = String(v.num).replace(/[^0-9]/g, '');
+        if (!n) return;
+        S.angelDefs[n] = v.mean.trim() || (angelMap()[n] || '');
+        save(); draw();
+      }
+    }));
+    add(wrap, mc);
+
+    /* history */
+    var hc = el('section', { class: 'lh-card' });
+    add(hc, el('span', { class: 'lh-eyebrow', text: 'السجل' }));
+    add(hc, el('h3', { class: 'lh-card-title', text: 'كل مرة' }));
+    if (!S.angelLog.length) add(hc, emptyLine('السجل فاضي. أول دوسة هتظهر هنا.'));
+    S.angelLog.slice(0, EXPANDED.anghist ? 200 : 8).forEach(function (x) {
+      var li = el('div', { class: 'lh-item' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: x.num }));
+      add(m, el('span', { class: 'lh-item-meta', text: shortDate(x.date) }));
+      add(li, m);
+      add(li, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+        onclick: function () { S.angelLog.splice(S.angelLog.indexOf(x), 1); save(); draw(); }
+      }, '×'));
+      add(hc, li);
+    });
+    var mbh = moreBtn('anghist', S.angelLog.length, 8); if (mbh) add(hc, mbh);
+    add(wrap, hc);
+    return wrap;
+  }
+
+  /* ============================ subliminals ============================ */
+  function subMinutes(days) {
+    var n = 0;
+    S.subLog.forEach(function (x) { if (!days || days.indexOf(x.date) >= 0) n += num(x.mins); });
+    return n;
+  }
+  function viewSub() {
+    var t = today(), days7 = lastNDays(7), days14 = lastNDays(14), days30 = lastNDays(30), mp = monthPrefix(t);
+    var wrap = el('div');
+    var defaultMins = num(S.settings.subMins) || 10;
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '✧ سبلمينال' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'سماع السبلمينال' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'إيه اللي سمعتيه، قد إيه، وإمتى. والالتزام بيبان لوحده.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: Math.round(subMinutes(days7)) + ' د' }));
+    add(sc, el('span', { class: 'lh-view-done', text: 'دقايق الأسبوع' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    /* quick log */
+    var qc = el('section', { class: 'lh-card' });
+    add(qc, el('span', { class: 'lh-eyebrow', text: 'بسرعة' }));
+    add(qc, el('h3', { class: 'lh-card-title', text: 'سمعتي إيه النهاردة؟' }));
+    add(qc, el('p', { class: 'lh-card-hint', text: 'دوسي على الاسم وبتتسجل جلسة ' + defaultMins + ' دقايق. تقدري تعدلي المدة تحت.' }));
+    if (S.subliminals.length) {
+      var chips = el('div', { class: 'lh-pills' });
+      S.subliminals.forEach(function (s) {
+        add(chips, el('button', {
+          class: 'lh-pill', type: 'button',
+          onclick: function () {
+            S.subLog.unshift({ id: uid(), date: t, name: s.name, mins: defaultMins });
+            save(); draw();
+          }
+        }, '♪ ' + s.name));
+      });
+      add(qc, chips);
+    } else {
+      add(qc, emptyLine('ضيفي أسماء السبلمينال بتاعتك الأول، وبعدها دوسة واحدة تسجل الجلسة.'));
+    }
+    add(qc, goalInput('مدة الجلسة الافتراضية', defaultMins, function (v) { S.settings.subMins = v || 10; }, 'دقيقة', 5));
+    add(wrap, qc);
+
+    /* stats */
+    var st = el('section', { class: 'lh-card' });
+    add(st, el('span', { class: 'lh-eyebrow', text: 'الأرقام' }));
+    add(st, el('h3', { class: 'lh-card-title', text: 'قد إيه سمعتي' }));
+    var monthMins = subMinutes(Object.keys(S.days).length ? null : null);
+    var inMonthMins = 0;
+    S.subLog.forEach(function (x) { if (inMonth(x.date, mp)) inMonthMins += num(x.mins); });
+    add(st, statRow(
+      stat('النهاردة', Math.round(subMinutes([t])) + ' د'),
+      stat('الأسبوع', Math.round(subMinutes(days7)) + ' د'),
+      stat('الشهر', Math.round(inMonthMins) + ' د'),
+      stat('أيام ورا بعض', String(seqDays(function (k) { return S.subLog.some(function (x) { return x.date === k; }); })))));
+    add(st, statRow(
+      stat('جلسات الأسبوع', String(S.subLog.filter(function (x) { return days7.indexOf(x.date) >= 0; }).length)),
+      stat('جلسات الشهر', String(S.subLog.filter(function (x) { return inMonth(x.date, mp); }).length)),
+      stat('كل الدقايق', String(Math.round(subMinutes(null))) + ' د'),
+      stat('أيام سمعتي', String(countDays(days30, function (k) { return S.subLog.some(function (x) { return x.date === k; }); })) + '/30')));
+    add(st, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:10px', text: 'آخر ١٤ يوم — دقايق' }));
+    add(st, miniBars(days14.map(function (k) {
+      var n = 0;
+      S.subLog.forEach(function (x) { if (x.date === k) n += num(x.mins); });
+      return n;
+    }), weekdayCap(days14)));
+    add(wrap, st);
+
+    /* her subliminals */
+    var list = el('section', { class: 'lh-card' });
+    add(list, el('span', { class: 'lh-eyebrow', text: 'قايمتي' }));
+    add(list, el('h3', { class: 'lh-card-title', text: 'السبلمينال بتاعي' }));
+    add(list, el('p', { class: 'lh-card-hint', text: 'كل واحد باسمه وهدفه، عشان تعرفي كل واحد بتحققي بيه إيه.' }));
+    if (!S.subliminals.length) add(list, emptyLine('لسه مفيش أسماء. اكتبي أول واحد تحت.'));
+    S.subliminals.forEach(function (s) {
+      var sess = S.subLog.filter(function (x) { return x.name === s.name; });
+      var mins = sum(sess, function (x) { return x.mins; });
+      var last = sess.slice().sort(byDateDesc)[0];
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: s.name }));
+      add(m, el('span', { class: 'lh-item-meta', text: (s.goal || 'من غير هدف مكتوب') + ' · ' + sess.length + ' جلسة · ' + Math.round(mins) + ' دقيقة' + (last ? ' · آخر مرة ' + shortDate(last.date) : '') }));
+      add(head, m);
+      add(head, el('button', {
+        class: 'lh-step', type: 'button', 'aria-label': 'سمعت',
+        onclick: function () { S.subLog.unshift({ id: uid(), date: t, name: s.name, mins: defaultMins }); save(); draw(); }
+      }, '+'));
+      add(head, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+        onclick: function () { S.subliminals.splice(S.subliminals.indexOf(s), 1); save(); draw(); }
+      }, '×'));
+      add(row, head);
+      add(list, row);
+    });
+    add(list, addForm({
+      fields: [{ key: 'name', type: 'text', ph: 'اسم السبلمينال' }, { key: 'goal', type: 'text', ph: 'هدفه' }],
+      required: 'name',
+      add: function (v) { S.subliminals.push({ id: uid(), name: v.name.trim(), goal: v.goal.trim() }); save(); draw(); }
+    }));
+    add(wrap, list);
+
+    /* sessions */
+    var sess = el('section', { class: 'lh-card' });
+    add(sess, el('span', { class: 'lh-eyebrow', text: 'الجلسات' }));
+    add(sess, el('h3', { class: 'lh-card-title', text: 'كل جلسة' }));
+    if (!S.subLog.length) add(sess, emptyLine('لسه مفيش جلسات. أول جلسة تظهر هنا.'));
+    S.subLog.slice().sort(byDateDesc).slice(0, EXPANDED.sublog ? 200 : 8).forEach(function (x) {
+      var li = el('div', { class: 'lh-item' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: x.name }));
+      add(m, el('span', { class: 'lh-item-meta', text: shortDate(x.date) + ' · ' + x.mins + ' دقيقة' }));
+      add(li, m);
+      add(li, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+        onclick: function () { S.subLog.splice(S.subLog.indexOf(x), 1); save(); draw(); }
+      }, '×'));
+      add(sess, li);
+    });
+    var mbs = moreBtn('sublog', S.subLog.length, 8); if (mbs) add(sess, mbs);
+    add(sess, addForm({
+      fields: [
+        { key: 'name', type: 'select', options: S.subliminals.length ? S.subliminals.map(function (s) { return [s.name, s.name]; }) : [['', 'اكتبي الاسم']] },
+        { key: 'mins', type: 'number', ph: 'دقايق' },
+        { key: 'date', type: 'date', def: t }
+      ],
+      required: 'name',
+      addLabel: 'سجلي',
+      add: function (v) {
+        if (!String(v.name).trim()) return;
+        S.subLog.unshift({ id: uid(), date: v.date || t, name: String(v.name).trim(), mins: num(v.mins) || defaultMins });
+        save(); draw();
+      }
+    }));
+    add(wrap, sess);
+    return wrap;
+  }
+
+  /* ============================ look & storage ============================ */
+  var THEMES = [
+    { id: 'lemon', name: 'ليمون وبلوم', hint: 'الأصلي', a: '#faffc7', b: '#ffd1d5', c: '#d2727f' },
+    { id: 'rose', name: 'ورد ولبن', hint: 'دافي', a: '#ffe8ec', b: '#f3b8c6', c: '#b85c6e' },
+    { id: 'mint', name: 'نعناع', hint: 'هادي', a: '#e8f7e4', b: '#bfe3d2', c: '#4f8f78' },
+    { id: 'night', name: 'ليل', hint: 'غامق', a: '#3a3440', b: '#6d4a55', c: '#f3b6c0' }
+  ];
+  var BGS = [['plain', 'سادة'], ['dots', 'دوتس'], ['glow', 'إضاءة']];
+
+  function applyLook() {
+    var st = S.settings || {};
+    var th = st.theme || 'lemon';
+    var bg = st.bg || 'plain';
+    document.documentElement.setAttribute('data-theme', th);
+    document.documentElement.setAttribute('data-bg', bg);
+    var mt = document.querySelector('meta[name=theme-color]');
+    if (mt) mt.setAttribute('content', th === 'night' ? '#211d24' : '#FDFEF6');
+  }
+  function storeSize() {
+    try { return JSON.stringify(S).length; } catch (e) { return 0; }
+  }
+  function photoRoom() { return 3200000 - storeSize(); }
+
+  function viewTheme() {
+    var t = today();
+    var wrap = el('div');
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '✧ تخصيص' }));
+    add(left, el('h2', { class: 'lh-view-title', text: 'شكل اللوحة' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'غيّري الألوان والخلفية، وزوّدي اللوحة على شاشة موبايلك.' }));
+    add(hd, left);
+    add(wrap, hd);
+
+    var tc = el('section', { class: 'lh-card' });
+    add(tc, el('span', { class: 'lh-eyebrow', text: 'الألوان' }));
+    add(tc, el('h3', { class: 'lh-card-title', text: 'الثيم' }));
+    var grid = el('div', { class: 'lh-themes' });
+    THEMES.forEach(function (th) {
+      var on = (S.settings.theme || 'lemon') === th.id;
+      var b = el('button', {
+        class: 'lh-theme' + (on ? ' lh-theme-on' : ''), type: 'button',
+        onclick: function () { S.settings.theme = th.id; save(); applyLook(); draw(); }
+      });
+      var sw = el('span', { class: 'lh-theme-sw' });
+      add(sw, el('i', { style: 'background:' + th.a }));
+      add(sw, el('i', { style: 'background:' + th.b }));
+      add(sw, el('i', { style: 'background:' + th.c }));
+      add(b, sw);
+      add(b, el('b', { text: th.name }));
+      add(b, el('span', { class: 'lh-theme-hint', text: on ? 'مختار' : th.hint }));
+      add(grid, b);
+    });
+    add(tc, grid);
+    add(wrap, tc);
+
+    var bc = el('section', { class: 'lh-card' });
+    add(bc, el('span', { class: 'lh-eyebrow', text: 'الخلفية' }));
+    add(bc, el('h3', { class: 'lh-card-title', text: 'شكل الصفحة' }));
+    var bgRow = el('div', { class: 'lh-pills' });
+    BGS.forEach(function (b) {
+      var on = (S.settings.bg || 'plain') === b[0];
+      add(bgRow, el('button', {
+        class: 'lh-pill' + (on ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () { S.settings.bg = b[0]; save(); applyLook(); draw(); }
+      }, el('span', { class: 'lh-tick', text: on ? '✓' : '' }), b[1]));
+    });
+    add(bc, bgRow);
+    add(wrap, bc);
+
+    var sc = el('section', { class: 'lh-card' });
+    add(sc, el('span', { class: 'lh-eyebrow', text: 'المساحة' }));
+    add(sc, el('h3', { class: 'lh-card-title', text: 'مساحة المتصفح' }));
+    var used = storeSize();
+    add(sc, el('p', { class: 'lh-card-hint', text: 'كل حاجة بتتحفظ على جهازك. الصور بتاخد أكبر مساحة، والحد حوالي ٥ ميجا.' }));
+    add(sc, statRow(
+      stat('المستخدم', round1(used / 1024) + ' ك.ب'),
+      stat('الفاضي للصور', round1(Math.max(0, photoRoom()) / 1024) + ' ك.ب'),
+      stat('صور في اللوحة', String(S.vision.filter(function (v) { return v.photo; }).length))));
+    add(sc, progressBar(used, 3200000));
+    if (S.vision.some(function (v) { return v.photo; })) {
+      add(sc, el('button', {
+        class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:9px',
+        onclick: function () {
+          S.vision.forEach(function (v) { delete v.photo; });
+          save(); draw();
+        }
+      }, 'امسحي صور لوحة الحلم'));
+    }
+    add(wrap, sc);
+
+    var ic = el('section', { class: 'lh-card' });
+    add(ic, el('span', { class: 'lh-eyebrow', text: 'على الموبايل' }));
+    add(ic, el('h3', { class: 'lh-card-title', text: 'زوّديها كأبليكيشن' }));
+    add(ic, el('p', { class: 'lh-card-hint', text: 'اللوحة بقت قابلة تتثبت على الشاشة الرئيسية وتفتح لوحدها زي أي أبليكيشن.' }));
+    add(ic, kv([
+      ['آيفون (سفاري)', 'زرار المشاركة ← إضافة إلى الشاشة الرئيسية'],
+      ['أندرويد (كروم)', 'قائمة النقط ← تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية'],
+      ['بعد التثبيت', 'بتفتح من غير شريط المتصفح، وبتشتغل من غير نت بعد أول فتحة']
+    ]));
+    add(wrap, ic);
+    return wrap;
+  }
+
   /* ============================ shell ============================ */
   var NAV = [{ key: 'home', name: 'الرئيسية' }].concat(AREAS.map(function (a) { return { key: a.key, name: a.name }; }))
-    .concat([{ key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }]);
+    .concat([{ key: 'angel', name: 'أرقام ملائكية' }, { key: 'sub', name: 'سبلمينال' },
+      { key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
 
   var root = document.getElementById('root');
   var contentEl = null, navEl = null, statusEl = null;
@@ -2730,7 +3290,7 @@
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish') return h;
+    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'theme') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -2791,6 +3351,9 @@
     if (route === 'home') view = viewHome();
     else if (route === 'log') view = viewLog();
     else if (route === 'wish') view = viewWish();
+    else if (route === 'angel') view = viewAngels();
+    else if (route === 'sub') view = viewSub();
+    else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
     add(contentEl, view);
     statusEl.textContent = saveNote || 'محفوظ على الجهاز ده';
@@ -2808,6 +3371,21 @@
 
   /* migrate legacy prayer check + boot */
   Object.keys(S.days).forEach(function (k) { try { normalizeDay(k); } catch (e) { } });
+  /* move old generic yoga/مط entries into the yoga log */
+  try {
+    S.yoga = S.yoga || [];
+    var keepW = [];
+    S.workouts.forEach(function (w) {
+      if (w.type === 'يوجا' || w.type === 'تمدد') {
+        S.yoga.push({ id: w.id || uid(), date: w.date, style: w.type === 'تمدد' ? 'تنفس وتأمل' : 'هاثا', mins: num(w.mins) || 20, note: w.note || '' });
+      } else { keepW.push(w); }
+    });
+    S.workouts = keepW;
+  } catch (e) { }
+  try { applyLook(); } catch (e) { }
   save();
   draw();
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.register('sw.js'); } catch (e) { }
+  }
 })();
