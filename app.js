@@ -6163,6 +6163,24 @@
       extra.forEach(function (e0) { if (!phBy(w.phone.mails, e0.id)) w.phone.mails.push(e0); });
     }
     if (!('pass' in w.phone)) w.phone.pass = '2009';
+    if (!Array.isArray(w.phone.gweb)) w.phone.gweb = PH_GWEB;
+    if (w.phone.msg2 !== 2) {
+      var oldIds = {
+        ch1: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'],
+        ch2: ['m9', 'm10', 'm11', 'm12', 'm13', 'm14', 'm15'],
+        ch_rain: ['m18', 'm19', 'm20', 'm21', 'm22'],
+        ch_elija: ['m23', 'm24', 'm25', 'm26', 'm27', 'm28'],
+        ch_mom: ['m29', 'm30', 'm31', 'm32', 'm33', 'm34'],
+        ch3: ['m16', 'm17']
+      };
+      Object.keys(PH_EN).forEach(function (k) {
+        var ch0 = phBy(w.phone.chats, k);
+        if (!ch0 || !oldIds[k]) return;
+        var untouched = ch0.msgs.length && ch0.msgs.every(function (m) { return oldIds[k].indexOf(m.id) >= 0; });
+        if (untouched) ch0.msgs = PH_EN[k];
+      });
+      w.phone.msg2 = 2;
+    }
     if (!w.tab) w.tab = 'ig';
     return w;
   }
@@ -7050,6 +7068,202 @@
     return box;
   }
 
+  var PH_GWEB = [
+    {
+      id: 'gw_wiki', kind: 'wiki', to: 'wiki',
+      title: 'Sara De Lauretz - ويكيبيديا',
+      url: 'ar.wikipedia.org › wiki › Sara_De_Lauretz',
+      src: 'ويكيبيديا', date: 'آخر تحديث نوفمبر ٢٠٢٦',
+      snip: 'سارا دي لاكروفورد، المعروفة بـ سيلين دي لاكروفورد، صانعة محتوى ومدربة مصرية. اتربت في بيت فيه كتب كتير ومساحة قليلة، وبدأت بمشروع صغير جداً قبل ما اسم سيلين يظهر.'
+    },
+    {
+      id: 'gw_ig', kind: 'ig', to: 'igapp',
+      title: '@seyolql · إنستجرام',
+      url: 'instagram.com › seyolql',
+      src: 'إنستجرام', date: '',
+      snip: '٨٦ منشور · ٧٫٤ مليون متابع · ٢٤ بتتابع. Author | Entrepreneur | Public Figure. Founder @Perseatea.'
+    },
+    {
+      id: 'gw_f1', kind: 'article',
+      title: 'الحضور المحسوب — مجلة البيت الأخير',
+      url: 'last-house.example › celine-de-lacroix',
+      src: 'مجلة البيت الأخير', date: '2027-01-02',
+      snip: 'مفيش حد بيشوفها بتتكلم كتير. بس لما تدخل مكان، المكان بيتغير. القصة مش في الصوت العالي، القصة في المسافة اللي بتسيبها حوالين نفسها.',
+      body: [
+        'مفيش حد بيشوفها بتتكلم كتير. بس لما تدخل مكان، المكان بيتغير. القصة مش في الصوت العالي، القصة في المسافة اللي بتسيبها حوالين نفسها.',
+        'اللي اشتغلوا معاها بيقولوا نفس الحاجة: بتوصل قبل المعاد، وبتقرا الملف كله قبل ما تفتح بقها، وبتسأل سؤال واحد في الآخر بيفضل مع الناس أسبوع.',
+        'في الجلسة، طلبت إن التصوير يبقى هادي. قالت إن الضجة بتخلي الوش يبان زي ما هو مش زي ما هي عايزة.'
+      ],
+      quote: '«الحضور مش إنك تبقى أعلى صوت. الحضور إن الناس تسكت لما تدخلي.»'
+    },
+    {
+      id: 'gw_f2', kind: 'article',
+      title: 'من الداخل: عقد الثقة — ذا كايرو ريفيو',
+      url: 'cairo-review.example › inside-celine',
+      src: 'ذا كايرو ريفيو', date: '2026-12-26',
+      snip: 'بتتكلم عن الانضباط كأنه حاجة مملة، لكنها بتتكلم عنه ببساطة: تتحرك، حتى لو الحماس غايب. وبتقول إن ده اللي بيفرق بين اللي بيكمل واللي بيبدأ من أول وجديد كل شهر.',
+      body: [
+        'بتتكلم عن الانضباط كأنه حاجة مملة، لكنها بتتكلم عنه ببساطة: تتحرك، حتى لو الحماس غايب.',
+        'في شغلها مع الكسندر كوريبا، بتوصف العلاقة بأنها «اتفاق مش صداقة»: مهام واضحة، ومساحة قليلة للكلام الزيادة. وبتقول إنها اتعلمت من جوه إن الحدود مش عداوة.',
+        'سألناها عن الفشل. ضحكت وقالت إنها مش بتسميه فشل، بتسميه «تجربة مكلفة»، وبعدين تصحح نفسها: «لأ، فشل. بس مش آخر مرة.»'
+      ],
+      quote: '«مش لازم أكون مبسوطة عشان أتحرك. الحركة مش مكافأة.»'
+    },
+    {
+      id: 'gw_i1', kind: 'interview',
+      title: '«اللي مش سعره» — مقابلة مع أوراق',
+      url: 'awraq.example › interviews › celine',
+      src: 'أوراق', date: '2026-12-18',
+      snip: 'في مقابلة قصيرة، ترفض تحدد سعر لنفسها. «ده مش سعره»، بتقول، وتسكت. المقابلة كلها كانت عن الحاجات اللي مش بتتقاس.',
+      body: [
+        'س: إيه أصعب سؤال بتتسأليه؟',
+        'ج: «إنتي بتعملي إيه بالظبط؟» مش عشان مش عارفة، عشان الإجابة طويلة والناس عايزة سطر.',
+        'س: وبتقولي إيه؟',
+        'ج: بقول الحقيقة: بكتب، وبدرّب، وبشتغل مع ناس مش دايمًا بحبهم، وبحاول أرجع البيت وأنا لسه أنا.',
+        'س: إيه اللي مش بتتقاس؟',
+        'ج: الوقت اللي بياخده الواحد عشان يبقى هادي. ده أغلى حاجة عندي.',
+        'س: سعرك؟',
+        'ج: ده مش سعره. (تسكت)',
+        'س: آخر حاجة، نصيحة؟',
+        'ج: مش بحب أنصح. لو فيه حاجة، هقول: ٢٠ دقيقة أحسن من خطة كاملة مش هتعمليها.'
+      ],
+      quote: '«ده مش سعره.»'
+    },
+    {
+      id: 'gw_i2', kind: 'interview',
+      title: '«٢٠ دقيقة وبعدها القرار» — بودكاست حديث المساء',
+      url: 'hadith-almasa.example › episodes › 118',
+      src: 'حديث المساء', date: '2026-12-11',
+      snip: 'حلقة عن الشغل الهادي: إزاي بتدير يومها، وإيه اللي بتعمله في اليوم اللي بيبوظ من أوله، وليه بترفض تشتغل بالحماس.',
+      body: [
+        'المذيع: بنسمع عنك إنك بتشتغلي بهدوء غريب.',
+        'سيلين: مش هدوء. ده إن مفيش حاجة تانية أعملها، فبعمل اللي قدامي.',
+        'المذيع: وإيه اللي بيبوظ اليوم؟',
+        'سيلين: رسالة واحدة بالطريقة الغلط. بقفل التليفون ٢٠ دقيقة، وبعدها برد. الـ٢٠ دقيقة دول أهم من أي خطة.',
+        'المذيع: ولو اليوم كله باظ؟',
+        'سيلين: بختار أصغر حاجة تخلص. حاجة واحدة بس. اليوم مش هيتصلح، بس مش هيبقى صفر.',
+        'المذيع: نصيحة أخيرة؟',
+        'سيلين: بلاش تبدأي بالنية. ابدئي بالحركة، النية بتيجي في الطريق.'
+      ],
+      quote: '«اليوم مش هيتصلح، بس مش هيبقى صفر.»'
+    },
+    {
+      id: 'gw_f3', kind: 'article',
+      title: 'جلسة الأسود والذهبي — ستوديو ٧',
+      url: 'studio7.example › work › black-and-gold',
+      src: 'ستوديو ٧', date: '2026-12-15',
+      snip: 'جلسة تصوير في ستوديو ٧: أسود مطفي وذهبي دافي، وإضاءة واحدة. الفكرة كانت إن الصورة تبان زي لحظة ساكنة مش إعلان.',
+      body: [
+        'الجلسة اتصورت في ستوديو ٧ على يومين، بإضاءة واحدة وموسيقى هادية.',
+        'الفكرة، زي ما شرحتها: «مش عايزة صورة تقول إنني قوية. عايزة صورة تسيب الناس تسأل.»',
+        'الاختيار النهائي كان ٩ صور من أصل ٣٠٠. الباقي، زي ما قالت، «اتصور ومش هيتشاف، وده طبيعي».'
+      ],
+      quote: '«مش عايزة صورة تقول إنني قوية. عايزة صورة تسيب الناس تسأل.»'
+    },
+    {
+      id: 'gw_n1', kind: 'news',
+      title: 'توقيع الكتاب في مكتبة الإسكندرية — أخبار المدينة',
+      url: 'city-news.example › culture › book-signing',
+      src: 'أخبار المدينة', date: '2026-12-29',
+      snip: 'طابور من الصبح على باب المكتبة، وحضور تجاوز التوقعات. المنظمون قالوا إن النسخة الأولى خلصت في أول ساعتين.',
+      body: [
+        'طابور من الصبح على باب مكتبة الإسكندرية، وحضور تجاوز توقعات المنظمين.',
+        'النسخة الأولى خلصت في أول ساعتين، واضطر المنظمون يقفلوا التسجيل قبل المعاد بساعة.',
+        'سيلين قعدت ساعتين زيادة عن المتوقع، ووقفت تصور مع آخر الناس اللي كانوا مستنيين.'
+      ]
+    },
+    {
+      id: 'gw_i3', kind: 'interview',
+      title: '«مش عايزة أبان» — مجلة ليل',
+      url: 'layl.example › celine-interview',
+      src: 'مجلة ليل', date: '2026-11-30',
+      snip: 'مقابلة عن الصورة العامة: إيه اللي بتخفيه، وإيه اللي بتختاره إنه يبان، وليه بتشيل اسمين في نفس الوقت.',
+      body: [
+        'س: اسمين؟',
+        'ج: واحد للناس، وواحد للي أقرب. مش سر، بس مش لازم كل حد يعرف.',
+        'س: بتتعبي من الصورة؟',
+        'ج: بتتعب لما تبقى الصورة أدق من الواقع. أنا مش مرتبة زي ما ببان.',
+        'س: آخر مرة اتكسفتي؟',
+        'ج: من أسبوع. قلت حاجة في اجتماع وطلعت غلط. صلّحتها في نفس الدقيقة، بس فضلت في دماغي يومين.',
+        'س: وبتعملي إيه في اليومين دول؟',
+        'ج: بشتغل. الكسوف مش بيقف اليوم.'
+      ],
+      quote: '«بتتعب لما تبقى الصورة أدق من الواقع.»'
+    }
+  ];
+
+  var PH_EN = {
+    ch1: [
+      { id: 'e1a', me: 0, t: 'babe. you alive', tm: '07:38' },
+      { id: 'e1b', me: 1, t: 'four hours of sleep but yes', tm: '07:41' },
+      { id: 'e1c', me: 0, t: "that's not sleep that's a nap with paperwork 😭", tm: '07:41' },
+      { id: 'e1d', me: 0, t: 'did you eat or did you have "coffee"', tm: '07:44' },
+      { id: 'e1e', me: 1, t: 'define eat', tm: '07:45' },
+      { id: 'e1f', me: 0, t: 'CELINE.', tm: '07:45' },
+      { id: 'e1g', me: 1, t: 'fine. after the meeting. I promise.', tm: '07:47' },
+      { id: 'e1h', me: 0, t: 'you promised that yesterday and then called a cracker dinner 🫠', tm: '07:48' },
+      { id: 'e1i', me: 1, t: 'it had cheese on it', tm: '07:49' },
+      { id: 'e1j', me: 0, t: "ok thursday. i'll cook, you'll complain, we call it even 💅", tm: '07:52' },
+      { id: 'e1k', me: 1, t: 'deal. is your cousin coming', tm: '07:54' },
+      { id: 'e1l', me: 0, t: "he's your boss ask him yourself i'm not the messenger", tm: '07:55' },
+      { id: 'e1m', me: 0, t: 'also cotton candy ate my slipper. telling you because you are the only person who will find this funny', tm: '07:56' },
+      { id: 'e1n', me: 1, t: 'I do find it funny', tm: '07:57' },
+      { id: 'e1o', me: 0, t: 'I KNEW IT. main character behaviour from a dog', tm: '07:57' },
+      { id: 'e1p', me: 0, t: "thursday. 8. don't be late i'll be dramatic about it and you'll hate it", tm: '07:58' }
+    ],
+    ch2: [
+      { id: 'e2a', me: 0, t: 'the report is late.', tm: '07:12' },
+      { id: 'e2b', me: 1, t: 'it needs a figure from accounting. not from me.', tm: '07:20' },
+      { id: 'e2c', me: 0, t: "i don't care where it comes from.", tm: '07:21' },
+      { id: 'e2d', me: 0, t: 'ten.', tm: '07:21' },
+      { id: 'e2e', me: 1, t: "you'll have it at ten.", tm: '07:23' },
+      { id: 'e2f', me: 0, t: 'and drop the tone in the email.', tm: '07:24' },
+      { id: 'e2g', me: 1, t: 'my email was polite.', tm: '07:26' },
+      { id: 'e2h', me: 0, t: "it was precise. there's a difference.", tm: '07:27' },
+      { id: 'e2i', me: 1, t: 'noted.', tm: '07:29' },
+      { id: 'e2j', me: 0, t: "eat something before it. you go quiet when you're hungry and then everyone suffers.", tm: '07:31' }
+    ],
+    ch_rain: [
+      { id: 'e3a', me: 0, t: 'heard the report is the talk of the paddock today lol', tm: '08:02' },
+      { id: 'e3b', me: 1, t: "it's a report", tm: '08:05' },
+      { id: 'e3c', me: 0, t: "it's a report and you've made it a personality 😭", tm: '08:06' },
+      { id: 'e3d', me: 0, t: '', tm: '08:06', voice: '0:14' },
+      { id: 'e3e', me: 1, t: "I'm not listening to that", tm: '08:08' },
+      { id: 'e3f', me: 0, t: "you will. it's 14 seconds of me being right", tm: '08:08' },
+      { id: 'e3g', me: 0, t: 'also alex is in a mood. a proper one. coffee and no eye contact mood', tm: '08:09' },
+      { id: 'e3h', me: 1, t: "he's always in a mood", tm: '08:11' },
+      { id: 'e3i', me: 0, t: "true but this one's got range", tm: '08:11' },
+      { id: 'e3j', me: 0, t: "elijah says you haven't eaten. he's dramatic but he's usually right", tm: '08:12' },
+      { id: 'e3k', me: 0, t: "eat something. i'm not above sending a photo of the race suit as motivation", tm: '08:13' },
+      { id: 'e3l', me: 1, t: "please don't", tm: '08:14' },
+      { id: 'e3m', me: 0, t: 'too late. sent. look at the abs, look at the sandwich, choose the sandwich', tm: '08:14' }
+    ],
+    ch_elija: [
+      { id: 'e4a', me: 0, t: 'Did you eat today?', tm: '13:10' },
+      { id: 'e4b', me: 1, t: 'Coffee. Not hungry.', tm: '13:14' },
+      { id: 'e4c', me: 0, t: 'We are not negotiating. Food is coming to your desk.', tm: '13:15' },
+      { id: 'e4d', me: 1, t: 'You are overdoing it.', tm: '13:18' },
+      { id: 'e4e', me: 0, t: 'I am your brother. Overdoing it is the job.', tm: '13:19' },
+      { id: 'e4f', me: 1, t: 'You and Ryan both.', tm: '13:20' },
+      { id: 'e4g', me: 0, t: 'He worries out loud. I worry quietly. Same result.', tm: '13:21' },
+      { id: 'e4h', me: 1, t: 'Fine. But no soup.', tm: '13:23' },
+      { id: 'e4i', me: 0, t: 'Soup.', tm: '13:23' }
+    ],
+    ch_mom: [
+      { id: 'e5a', me: 0, t: 'Pick up my medicine on your way, and do not tell me you are busy.', tm: '10:02' },
+      { id: 'e5b', me: 1, t: 'After work.', tm: '10:20' },
+      { id: 'e5c', me: 0, t: 'And come by today. Or am I supposed to be upset?', tm: '10:22' },
+      { id: 'e5d', me: 1, t: 'I will come. Not early.', tm: '10:26' },
+      { id: 'e5e', me: 0, t: 'Call your aunt. She says you never call.', tm: '10:28' },
+      { id: 'e5f', me: 1, t: 'Tonight. I promise.', tm: '10:31' },
+      { id: 'e5g', me: 0, t: 'You always promise at night.', tm: '10:32' }
+    ],
+    ch3: [
+      { id: 'e6a', me: 0, t: 'Thursday, four in the afternoon, we have the room.', tm: '09:12' },
+      { id: 'e6b', me: 1, t: 'Book it.', tm: '09:20' }
+    ]
+  };
+
   var PH_NAMES = ['سيلين', 'لاکروفورد', 'لاكروفورد', 'سارا', 'lauretz', 'seyolql', 'sara', 'lacroix', 'دي لاكروفورد'];
 
   function phMatches(q) {
@@ -7059,6 +7273,19 @@
       if (t.indexOf(PH_NAMES[i].toLowerCase()) >= 0) return true;
     }
     return false;
+  }
+
+  function phGResults(w) {
+    if (!Array.isArray(w.phone.gweb)) w.phone.gweb = PH_GWEB;
+    var list = w.phone.gweb;
+    if (PH.gtab === 'news') return list.filter(function (e) { return e.kind === 'news'; });
+    return list;
+  }
+
+  function phGOpen(w, e) {
+    if (e.to === 'wiki') { phNav('gpage', 'wiki'); return; }
+    if (e.to === 'igapp') { phNav('igapp'); return; }
+    phNav('gpage', e.id);
   }
 
   function phGSearch(w, top) {
@@ -7085,8 +7312,7 @@
     });
     add(box, tabs);
     var body = el('div', { class: 'lh-ph-body g' });
-    var hit = phMatches(PH.gq);
-    if (!hit) {
+    if (!phMatches(PH.gq)) {
       add(body, el('p', { class: 'lh-g-none', text: 'مفيش نتايج لـ «' + (PH.gq || '') + '»' }));
       add(body, el('p', { class: 'lh-g-nonesub', text: 'جرّبي: سيلين دي لاكروفورد · Sara De Lauretz · seyolql' }));
       add(box, body);
@@ -7108,22 +7334,11 @@
       add(box, body);
       return box;
     }
-    if (PH.gtab === 'news') {
-      (w.press || []).forEach(function (pr) {
-        var row = el('button', { class: 'lh-g-news', type: 'button', onclick: function () { phNav('gpage', 'press:' + pr.id); } });
-        add(row, el('span', { class: 'lh-g-newstag', text: 'أخبار' }));
-        add(row, el('span', { class: 'lh-g-newstitle', text: pr.head || '' }));
-        add(row, el('span', { class: 'lh-g-newsmeta', text: (pr.out || '') + ' · ' + phDate(pr.date) }));
-        add(body, row);
-      });
-      add(box, body);
-      return box;
-    }
     var panel = el('div', { class: 'lh-g-panel' });
     var ptop = el('div', { class: 'lh-g-ptop' });
     var pav = el('div', { class: 'lh-g-pav' });
-    var src = w.ig.avatar || w.wiki.photo || '';
-    if (src) add(pav, el('img', { src: src, alt: '' }));
+    var src2 = w.ig.avatar || w.wiki.photo || '';
+    if (src2) add(pav, el('img', { src: src2, alt: '' }));
     else add(pav, el('span', { text: 'س' }));
     add(ptop, pav);
     var pi = el('div', { class: 'lh-g-pinfo' });
@@ -7146,20 +7361,21 @@
     add(plinks, el('button', { class: 'lh-g-chip', type: 'button', onclick: function () { w.tab = 'wiki'; save(); draw(); } }, 'المقالة كاملة'));
     add(panel, plinks);
     add(body, panel);
-    var results = [
-      { t: 'Sara De Lauretz - ويكيبيديا', u: 'ar.wikipedia.org › wiki › Sara_De_Lauretz', d: 'سارا دي لاكروفورد، المعروفة بـ سيلين دي لاكروفورد، صانعة محتوى ومدربة مصرية. اتربت في بيت فيه كتب كتير، وبدأت بمشروع صغير جداً…', go: function () { phNav('gpage', 'wiki'); } },
-      { t: w.ig.handle + ' · إنستجرام', u: 'instagram.com › ' + String(w.ig.handle || '').replace('@', ''), d: (w.ig.posts_count || 0) + ' منشور · ' + celShort(w.ig.followers || 0) + ' متابع. ' + (w.ig.name || ''), go: function () { phNav('igapp'); } },
-      { t: '«الحضور المحسوب» — مجلة البيت الأخير', u: 'last-house.example › celine', d: 'مفيش حد بيشوفها بتتكلم كتير. بس لما تدخل مكان، المكان بيتغير. القصة مش في الصوت العالي…', go: function () { phNav('gpage', 'press:pr1'); } },
-      { t: 'من الداخل: عقد الثقة — ذا كايرو ريفيو', u: 'cairo-review.example › inside', d: 'بتتكلم عن الانضباط كأنه حاجة مملة، لكنها بتتكلم عنه ببساطة: تتحرك، حتى لو الحماس غايب.', go: function () { phNav('gpage', 'press:pr2'); } },
-      { t: 'اللي مش سعره — أوراق', u: 'awraq.example › interview', d: 'في مقابلة قصيرة، ترفض تحدد سعر لنفسها. «ده مش سعره»، بتقول، وتسكت.', go: function () { phNav('gpage', 'press:pr3'); } }
-    ];
-    results.forEach(function (r) {
-      var row = el('button', { class: 'lh-g-res', type: 'button', onclick: r.go });
-      add(row, el('span', { class: 'lh-g-rtitle', text: r.t }));
-      add(row, el('span', { class: 'lh-g-rurl', text: r.u }));
-      add(row, el('span', { class: 'lh-g-rd', text: r.d }));
+    var list = phGResults(w);
+    add(body, el('p', { class: 'lh-g-count', text: 'حوالي ' + (12400 + list.length * 137) + ' نتيجة (٠٫٤١ ثانية)' }));
+    list.forEach(function (e0) {
+      var row = el('button', { class: 'lh-g-res', type: 'button', onclick: function () { phGOpen(w, e0); } });
+      var tt = el('span', { class: 'lh-g-rtitle' });
+      add(tt, el('span', { text: e0.title }));
+      if (e0.kind === 'news') add(tt, el('span', { class: 'lh-g-badge', text: 'أخبار' }));
+      if (e0.kind === 'interview') add(tt, el('span', { class: 'lh-g-badge soft', text: 'مقابلة' }));
+      add(row, tt);
+      add(row, el('span', { class: 'lh-g-rurl', text: e0.url }));
+      add(row, el('span', { class: 'lh-g-rd', text: e0.snip || '' }));
+      add(row, el('span', { class: 'lh-g-rmeta', text: (e0.src || '') + (e0.date ? ' · ' + phDate(e0.date) : '') }));
       add(body, row);
     });
+    add(body, el('p', { class: 'lh-g-more', text: 'نتايج تانية عن سيلين دي لاكروفورد موجودة في تاب المقالات.' }));
     add(box, body);
     return box;
   }
@@ -7175,12 +7391,9 @@
     add(head, bar);
     add(box, head);
     var body = el('div', { class: 'lh-ph-body g' });
-    var title = '', url = '', paras = [];
     if (id === 'wiki') {
-      title = w.wiki.title || 'Sara De Lauretz';
-      url = 'ar.wikipedia.org › wiki › Sara_De_Lauretz';
-      paras = (w.wiki.sections || []).map(function (sc) { return { h: sc.h, b: sc.b }; });
-      add(body, el('p', { class: 'lh-g-ptitle', text: title }));
+      add(body, el('p', { class: 'lh-g-urlline', text: 'ar.wikipedia.org › wiki › Sara_De_Lauretz' }));
+      add(body, el('p', { class: 'lh-g-ptitle', text: w.wiki.title || 'Sara De Lauretz' }));
       add(body, el('p', { class: 'lh-g-psub', text: w.wiki.sub || '' }));
       var inf = el('div', { class: 'lh-g-inf' });
       (w.wiki.info || []).forEach(function (r) {
@@ -7190,22 +7403,32 @@
         add(inf, rr);
       });
       add(body, inf);
-      paras.forEach(function (p2) {
-        add(body, el('p', { class: 'lh-g-ph', text: p2.h }));
-        add(body, el('p', { class: 'lh-g-pb', text: p2.b }));
+      (w.wiki.sections || []).forEach(function (sc) {
+        add(body, el('p', { class: 'lh-g-ph', text: sc.h }));
+        add(body, el('p', { class: 'lh-g-pb', text: sc.b }));
       });
-    } else {
-      var pid = id.replace('press:', '');
-      var pr = phBy(w.press || [], pid);
-      if (!pr) { PH.stack.pop(); return phGSearch(w, { app: 'google' }); }
-      title = pr.head || '';
-      url = 'example.com › ' + (pr.out || '');
-      add(body, el('p', { class: 'lh-g-newstag', text: pr.out || '' }));
-      add(body, el('p', { class: 'lh-g-ptitle', text: title }));
-      add(body, el('p', { class: 'lh-g-pdate', text: phDate(pr.date) }));
-      add(body, el('p', { class: 'lh-g-pb', text: pr.body || '' }));
+      add(body, el('p', { class: 'lh-g-ph', text: 'المصادر' }));
+      (w.wiki.refs || []).forEach(function (rf) {
+        add(body, el('p', { class: 'lh-g-ref', text: rf.t }));
+      });
+      add(box, body);
+      return box;
     }
-    add(body, el('p', { class: 'lh-g-urlline', text: url }));
+    var e1 = null;
+    (w.phone.gweb || []).forEach(function (q) { if (q.id === id) e1 = q; });
+    if (!e1) { PH.stack.pop(); return phGSearch(w, { app: 'google' }); }
+    add(body, el('p', { class: 'lh-g-urlline', text: e1.url }));
+    add(body, el('p', { class: 'lh-g-src', text: (e1.src || '') + (e1.date ? ' · ' + phDate(e1.date) : '') }));
+    add(body, el('p', { class: 'lh-g-ptitle', text: e1.title }));
+    add(body, el('p', { class: 'lh-g-plead', text: e1.snip || '' }));
+    (e1.body || []).forEach(function (pp) {
+      add(body, el('p', { class: 'lh-g-pb', text: pp }));
+    });
+    if (e1.quote) add(body, el('p', { class: 'lh-g-quote', text: e1.quote }));
+    add(body, el('button', {
+      class: 'lh-g-back', type: 'button',
+      onclick: phPop
+    }, '→ رجوع للنتايج'));
     add(box, body);
     return box;
   }
