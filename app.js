@@ -2,6 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
+var APP_VERSION = 'v46';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7208,6 +7209,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   function phSettings(w, top) {
     var box = el('div', { class: 'lh-ph-app' });
     add(box, phHead('الإعدادات', {}));
+    add(box, el('p', { class: 'lh-ph-setnote', style: 'text-align:center;margin:2px 0 0', text: 'الإصدار ' + APP_VERSION }));
     var body = el('div', { class: 'lh-ph-body' });
     if (!w.phone.wall || typeof w.phone.wall !== 'object') w.phone.wall = { lock: '', home: '', apps: '' };
     add(body, el('p', { class: 'lh-ph-sethead', text: 'خلفيات التليفون' }));
