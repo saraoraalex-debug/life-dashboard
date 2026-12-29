@@ -86,6 +86,7 @@
       },
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
+      periodDays: {}, periodCycles: [],
       products: [], hairLog: [], washLog: [],
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
@@ -1002,6 +1003,16 @@
     add(wrap, hd);
     if (a.key === 'man') add(wrap, manInnerCard());
     if (a.key === 'hair') add(wrap, hairProfileCard());
+    if (a.key === 'body') {
+      var pEnt = el('section', { class: 'lh-card' });
+      withArt(pEnt, '\u263e', '', 'lh-art-thin');
+      add(pEnt, el('span', { class: 'lh-eyebrow', text: 'الدورة' }));
+      add(pEnt, el('h3', { class: 'lh-card-title', text: 'سجل الدورة بالتفصيل' }));
+      var ps0 = periodStats();
+      add(pEnt, el('p', { class: 'lh-card-hint', text: ps0.last ? 'آخر دورة ' + shortDate(ps0.last) + ' · المتوسط ' + ps0.avg + ' يوم · الجاية ' + shortDate(ps0.next) : 'كل يوم بيتسجل لوحده: النزول، اللون، التقلصات، الأعراض، المنتجات، والنوم.' }));
+      add(pEnt, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('period'); } }, 'افتحي سجل الدورة \u2190'));
+      add(wrap, pEnt);
+    }
 
     /* today card */
     var todayCard = el('section', { class: 'lh-card' });
@@ -3368,6 +3379,259 @@
     return wrap;
   }
 
+  /* ============================ period ============================ */
+  var FLOWS = [['spot', 'نقطة'], ['light', 'خفيف'], ['med', 'متوسط'], ['heavy', 'غزير']];
+  var PCOLORS = [['red', 'أحمر'], ['dark', 'غامق'], ['brown', 'بني'], ['pink', 'وردي']];
+  var CLOTS = [['none', 'مفيش'], ['small', 'صغيرة'], ['big', 'كبيرة']];
+  var CRAMPS = [['0', 'مفيش'], ['1', 'خفيف'], ['2', 'متوسط'], ['3', 'شديد']];
+  var PSYMS = [['head', 'صداع'], ['back', 'ضهر'], ['nausea', 'غثيان'], ['tired', 'تعب'], ['crave', 'شهية'], ['acne', 'حب شباب'], ['mood', 'مزاج'], ['bloat', 'انتفاخ']];
+  var MOODS = [['up', 'مبسوطة'], ['ok', 'عادية'], ['low', 'متضايقة'], ['sens', 'حساسة']];
+  var ENERG = [['high', 'عالي'], ['mid', 'متوسط'], ['low', 'واطي']];
+  var PRODS = [['pad', 'فوط'], ['tampon', 'تامبون'], ['cup', 'كامن'], ['cloth', 'فوط قماش']];
+
+  function pday(date) {
+    if (!S.periodDays) S.periodDays = {};
+    if (!S.periodDays[date]) S.periodDays[date] = {};
+    return S.periodDays[date];
+  }
+  function pdays() { if (!S.periodCycles) S.periodCycles = []; return S.periodCycles; }
+  function pSeg(date, key, items) {
+    var d = pday(date), row = el('div', { class: 'lh-pills' });
+    items.forEach(function (it) {
+      var on = String(d[key] || '') === String(it[0]);
+      add(row, el('button', {
+        class: 'lh-pill' + (on ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () { if (on) delete d[key]; else d[key] = it[0]; save(); draw(); }
+      }, it[1]));
+    });
+    return row;
+  }
+  function pMulti(date, key, items) {
+    var d = pday(date);
+    d[key] = d[key] || [];
+    var row = el('div', { class: 'lh-pills' });
+    items.forEach(function (it) {
+      var on = d[key].indexOf(it[0]) >= 0;
+      add(row, el('button', {
+        class: 'lh-pill' + (on ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () {
+          var i = d[key].indexOf(it[0]);
+          if (i >= 0) d[key].splice(i, 1); else d[key].push(it[0]);
+          save(); draw();
+        }
+      }, it[1]));
+    });
+    return row;
+  }
+  function pStat(date) {
+    var n = 0;
+    Object.keys(pday(date)).forEach(function (k) { if (k !== 'syms' && k !== 'mood' && k !== 'energy') n++; });
+    return n;
+  }
+  function periodStats() {
+    var cs = pdays().slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+    var gaps = [];
+    for (var i = 1; i < cs.length; i++) {
+      var g = Math.round((parseKey(cs[i].start) - parseKey(cs[i - 1].start)) / 86400000);
+      if (g > 10 && g < 90) gaps.push(g);
+    }
+    var avg = gaps.length ? Math.round(sum(gaps) / gaps.length) : (num(S.cycle.len) || 28);
+    var short = gaps.length ? Math.min.apply(null, gaps) : avg;
+    var long = gaps.length ? Math.max.apply(null, gaps) : avg;
+    var last = cs.length ? cs[cs.length - 1].start : (S.cycle.last || '');
+    var next = last ? addDays(last, avg) : '';
+    return { list: cs, gaps: gaps, avg: avg, short: short, long: long, last: last, next: next };
+  }
+  function viewPeriod() {
+    var t = today();
+    var wrap = el('div');
+    var st = periodStats();
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    var vh = el('div', { class: 'lh-view-head-ico' });
+    add(vh, areaIcon('body', 'lg'));
+    add(vh, el('span', { class: 'lh-eyebrow', text: 'الدورة' }));
+    add(left, vh);
+    add(left, el('h2', { class: 'lh-view-title', text: 'الدورة بالتفصيل' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'كل يوم بيتسجل لوحده: النزول واللون والتقلصات والأعراض والمنتجات والنوم. ومنه بحسبلك الدورة الجاية والتبويض.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: st.avg + ' يوم' }));
+    add(sc, el('span', { class: 'lh-view-done', text: 'متوسط الدورة' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    var bl = el('div', { class: 'lh-pills' });
+    add(bl, el('button', { class: 'lh-pill lh-pill-soft', type: 'button', onclick: function () { go('body'); } }, '\u2192 \u0631\u062c\u0648\u0639\u064a \u0644\u062c\u0633\u0645'));
+    add(wrap, bl);
+
+    /* prediction */
+    var pc = el('section', { class: 'lh-card' });
+    withArt(pc, '\u263e', '', 'lh-art-thin');
+    add(pc, el('span', { class: 'lh-eyebrow', text: 'التوقعات' }));
+    add(pc, el('h3', { class: 'lh-card-title', text: 'الجاية إمتى' }));
+    if (st.last) {
+      var next = st.next;
+      var lo = addDays(st.last, st.short), hi = addDays(st.last, st.long);
+      var ov = addDays(next, -14);
+      var ovS = addDays(ov, -2), ovE = addDays(ov, 2);
+      var pmsS = addDays(next, -5);
+      var toNext = Math.round((parseKey(next) - parseKey(t)) / 86400000);
+      add(pc, statRow(
+        stat('الجاية', shortDate(next)),
+        stat('باقي', (toNext >= 0 ? toNext : Math.abs(toNext) + ' فات') + (toNext >= 0 ? ' يوم' : '')),
+        stat('المدى', shortDate(lo) + ' — ' + shortDate(hi)),
+        stat('المتوسط', st.avg + ' يوم')));
+      add(pc, el('p', { class: 'lh-card-hint', text: 'المدى مبني على أقصر وأطول دورة سجلتيها (' + st.short + ' و' + st.long + ' يوم)، فممكن تيجي في أي يوم بينهم.' }));
+      add(pc, statRow(
+        stat('تبويض متوقع', shortDate(ov)),
+        stat('نافذة التبويض', shortDate(ovS) + ' — ' + shortDate(ovE)),
+        stat('أيام PMS', shortDate(pmsS) + ' — ' + shortDate(next)),
+        stat('أقصر/أطول', st.short + '/' + st.long)));
+    } else {
+      add(pc, emptyLine('سجلي أول دورة تحت، وبعدها التوقعات هتظهر لوحدها.'));
+    }
+    add(wrap, pc);
+
+    /* log a cycle */
+    var lc = el('section', { class: 'lh-card' });
+    add(lc, el('span', { class: 'lh-eyebrow', text: 'تسجيل' }));
+    add(lc, el('h3', { class: 'lh-card-title', text: 'سجلي دورة' }));
+    add(lc, el('p', { class: 'lh-card-hint', text: 'البداية والنهاية، وبعدها تسجلي كل يوم من تحت.' }));
+    add(lc, addForm({
+      fields: [
+        { key: 'start', type: 'date', def: t },
+        { key: 'end', type: 'date' }
+      ],
+      required: 'start',
+      addLabel: 'ضيفي الدورة',
+      add: function (v) {
+        if (!v.start) return;
+        pdays().push({ id: uid(), start: v.start, end: v.end || '' });
+        S.cycle.last = v.start;
+        S.cycle.history = S.cycle.history || [];
+        if (!S.cycle.history.some(function (h) { return h.start === v.start; })) S.cycle.history.push({ start: v.start });
+        save(); draw();
+      }
+    }));
+    add(lc, el('button', {
+      class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:9px',
+      onclick: function () {
+        pdays().push({ id: uid(), start: t, end: '' });
+        S.cycle.last = t;
+        save(); draw();
+      }
+    }, 'بدأت النهاردة'));
+    add(wrap, lc);
+
+    /* per-day logging for the newest cycle */
+    var cur = st.list.length ? st.list[st.list.length - 1] : null;
+    var dc = el('section', { class: 'lh-card' });
+    add(dc, el('span', { class: 'lh-eyebrow', text: 'يوم بيوم' }));
+    add(dc, el('h3', { class: 'lh-card-title', text: cur ? 'أيام دورة ' + shortDate(cur.start) : 'أيام الدورة' }));
+    if (!cur) {
+      add(dc, emptyLine('سجلي دورة الأول عشان تقدري تكتبي يوم بيوم.'));
+    } else {
+      var days = [];
+      for (var i = 0; i < 10; i++) {
+        var k = addDays(cur.start, i);
+        if (parseKey(k) > parseKey(t)) break;
+        days.push(k);
+      }
+      days.forEach(function (k) {
+        var d = pday(k);
+        var open = !!EXPANDED['pd' + k];
+        var row = el('div', { class: 'lh-track' });
+        var head = el('div', { class: 'lh-track-head' });
+        var m = el('div', { class: 'lh-item-main' });
+        add(m, el('b', { text: shortDate(k) + ' · يوم ' + (Math.round((parseKey(k) - parseKey(cur.start)) / 86400000) + 1) }));
+        var bits = [];
+        if (d.flow) bits.push('النزول: ' + (FLOWS.filter(function (f) { return f[0] === d.flow; })[0] || ['', ''])[1]);
+        if (d.cramps) bits.push('تقلصات ' + d.cramps + '/3');
+        if (d.syms && d.syms.length) bits.push(d.syms.length + ' عرض');
+        add(m, el('span', { class: 'lh-item-meta', text: bits.length ? bits.join(' · ') : 'لسه فاضي' }));
+        add(head, m);
+        add(head, el('button', {
+          class: 'lh-bar-btn', type: 'button',
+          onclick: function () { EXPANDED['pd' + k] = !open; draw(); }
+        }, open ? 'أقل' : 'تفاصيل'));
+        add(row, head);
+        if (open) {
+          var box = el('div', { class: 'lh-note' });
+          add(box, el('span', { class: 'lh-field-label', text: 'النزول' }));
+          add(box, pSeg(k, 'flow', FLOWS));
+          add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: 'اللون' }));
+          add(box, pSeg(k, 'color', PCOLORS));
+          add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: 'التجلطات' }));
+          add(box, pSeg(k, 'clots', CLOTS));
+          add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: 'التقلصات' }));
+          add(box, pSeg(k, 'cramps', CRAMPS));
+          add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: 'أعراض تانية' }));
+          add(box, pMulti(k, 'syms', PSYMS));
+          add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: 'المزاج' }));
+          add(box, pSeg(k, 'mood', MOODS));
+          add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: 'الطاقة' }));
+          add(box, pSeg(k, 'energy', ENERG));
+          add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: 'المنتجات' }));
+          add(box, pMulti(k, 'prods', PRODS));
+          var nums = el('div', { class: 'lh-nums', style: 'margin-top:9px' });
+          [['changes', 'تغيير المنتج', 'مرة'], ['sleep', 'ساعات النوم', 'ساعة'], ['pk', 'مسكنات', 'مرة']].forEach(function (f) {
+            var cell = el('div', { class: 'lh-field' });
+            add(cell, el('span', { class: 'lh-field-label', text: f[1] }));
+            var stp = el('div', { class: 'lh-stepper' });
+            add(stp, el('button', {
+              class: 'lh-step', type: 'button', onclick: function () { pday(k)[f[0]] = Math.max(0, num(pday(k)[f[0]]) - 1); save(); draw(); }
+            }, '−'));
+            add(stp, el('span', { class: 'lh-step-val', text: String(num(pday(k)[f[0]])) }));
+            add(stp, el('button', {
+              class: 'lh-step', type: 'button', onclick: function () { pday(k)[f[0]] = num(pday(k)[f[0]]) + 1; save(); draw(); }
+            }, '+'));
+            add(cell, stp);
+            add(nums, cell);
+          });
+          add(box, nums);
+          add(row, box);
+        }
+        add(dc, row);
+      });
+    }
+    add(wrap, dc);
+
+    /* cycles, month by month */
+    var hc = el('section', { class: 'lh-card' });
+    add(hc, el('span', { class: 'lh-eyebrow', text: 'السجل' }));
+    add(hc, el('h3', { class: 'lh-card-title', text: 'دورة دورة' }));
+    if (!st.list.length) add(hc, emptyLine('لسه مفيش دورات مسجلة.'));
+    st.list.slice().reverse().forEach(function (c) {
+      var ix = st.list.indexOf(c);
+      var prev = ix > 0 ? st.list[ix - 1] : null;
+      var gap = prev ? Math.round((parseKey(c.start) - parseKey(prev.start)) / 86400000) : null;
+      var dur = c.end ? Math.round((parseKey(c.end) - parseKey(c.start)) / 86400000) + 1 : null;
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: shortDate(c.start) + ' — ' + AR_MONTHS[parseKey(c.start).getMonth()] }));
+      add(m, el('span', { class: 'lh-item-meta', text: (gap ? 'الدورة ' + gap + ' يوم' : 'أول دورة مسجلة') + (dur ? ' · النزول ' + dur + ' يوم' : '') }));
+      add(head, m);
+      add(head, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': 'مسح',
+        onclick: function () { S.periodCycles.splice(S.periodCycles.indexOf(c), 1); save(); draw(); }
+      }, '×'));
+      add(row, head);
+      var eds = el('div', { class: 'lh-pills' });
+      var sIn = el('input', { type: 'date', class: 'lh-add-date', value: c.start || '' });
+      sIn.addEventListener('change', function () { c.start = sIn.value; save(); draw(); });
+      var eIn = el('input', { type: 'date', class: 'lh-add-date', value: c.end || '' });
+      eIn.addEventListener('change', function () { c.end = eIn.value; save(); draw(); });
+      add(eds, sIn); add(eds, eIn);
+      add(row, eds);
+      add(hc, row);
+    });
+    add(wrap, hc);
+    return wrap;
+  }
+
   /* ============================ listening: subliminal & supraliminal ============================ */
   var LISTEN = {
     sub: {
@@ -3670,7 +3934,7 @@
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme') return h;
+    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -3734,6 +3998,7 @@
     else if (route === 'angel') view = viewAngels();
     else if (route === 'sub') view = viewSub();
     else if (route === 'supra') view = viewSupra();
+    else if (route === 'period') view = viewPeriod();
     else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
     add(contentEl, view);
