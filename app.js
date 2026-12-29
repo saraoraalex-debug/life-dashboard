@@ -6506,10 +6506,14 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     ch4: ['network is down on my end. say it again?', 'hold on, my connection dropped. say it again'],
     ch5: ['the internet dropped here sweetheart, say it again', 'my phone is slow, tell me once more']
   };
+  function phCleanKey(v) { return (v || '').replace(/[\s\u200b\u200e\u200f\ufeff]+/g, '').trim(); }
   function phStoredKey() {
-    try { return (window.localStorage && localStorage.getItem('lh_gemini_key')) || ''; } catch (e) { return ''; }
+    try { return phCleanKey((window.localStorage && localStorage.getItem('lh_gemini_key')) || ''); } catch (e) { return ''; }
   }
-  function phKey() { return GEMINI_KEY || phStoredKey(); }
+  function phKey() {
+    var k = phCleanKey(GEMINI_KEY) || phStoredKey();
+    return k.length >= 30 ? k : '';
+  }
   function phBrief(ch) {
     var b = PH_BRIEFS[ch.id];
     if (b) return b + ' You are texting سارة. Always address her as سارة when you use her name. Never sexual, never crude. Never mention being an AI or a model.';
@@ -7191,11 +7195,15 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     kIn.setAttribute('autocapitalize', 'off');
     kIn.value = phStoredKey();
     add(body, kIn);
+    if (PH.keyErr) add(body, el('p', { class: 'lh-ph-setnote', style: 'color:#AB4F5D', text: 'آخر محاولة: ' + PH.keyErr }));
+    var raw = phStoredKey();
+    if (raw && raw.length < 30) add(body, el('p', { class: 'lh-ph-setnote', style: 'color:#AB4F5D', text: 'المفتاح المحفوظ ناقص (' + raw.length + ' حرف) — امسحيه والصقي المفتاح كله من جديد.' }));
     add(body, kShow);
     add(body, el('button', {
       class: 'lh-ph-addbtn', type: 'button',
       onclick: function () {
-        var v = (kIn.value || '').trim();
+        var v = phCleanKey(kIn.value);
+        if (v && v.length < 30) { PH.keyMsg = 'المفتاح ده ناقص — اتأكدي إنك لصقتي المفتاح كله، من غير مسافات.'; PH.keyErr = ''; draw(); return; }
         try {
           if (v) localStorage.setItem('lh_gemini_key', v); else localStorage.removeItem('lh_gemini_key');
           PH.keyMsg = v ? 'اتحفظ على الجهاز ده. الردود بقت من Gemini.' : 'اتشال. رجعنا للردود الجاهزة.'; PH.keyErr = '';
@@ -7204,7 +7212,6 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       }
     }, 'احفظي المفتاح'));
     if (PH.keyMsg) add(body, el('p', { class: 'lh-ph-setnote', text: PH.keyMsg }));
-    if (PH.keyErr) add(body, el('p', { class: 'lh-ph-setnote', style: 'color:#AB4F5D', text: 'آخر محاولة: ' + PH.keyErr }));
     add(body, el('p', { class: 'lh-ph-setnote', text: 'المفتاح بيتحفظ على الجهاز ده بس، ومش بيتكتب في الصفحة ولا بيتبعت لحد. لو مسحتيه، الردود بترجع جاهزة.' }));
     add(body, el('p', { class: 'lh-ph-setnote', text: 'القفل ده على الصفحة بس، مش تشفير. أي حد يفتح المتصفح على الجهاز يقدر يشوف الملفات. والصور كلها بتتحفظ على الجهاز ده بس.' }));
     add(box, body);
