@@ -438,3 +438,23 @@ body{background:#fdfef6;color-scheme:light}
 @media(prefers-reduced-motion:reduce){
   .lh *{transition:none!important}
 }
+
+/* ============ depth pass: sub-heads, track rows, ratings, goal rows ============ */
+.lh-subhead{margin:22px 0 2px}
+.lh-subhead-title{font-family:"Baloo Bhaijaan 2",Rubik,sans-serif;font-weight:600;font-size:15px;margin:0;color:var(--ink)}
+.lh-subhead-note{margin:1px 0 0;font-size:11px;color:var(--ink-2);line-height:1.6}
+.lh-track{background:var(--paper-2);border:1px solid var(--line-2);border-radius:13px;padding:9px 11px;margin-top:8px}
+.lh-track-head{display:flex;align-items:center;gap:8px}
+.lh-track .lh-item-main{font-size:12.5px}
+.lh-track .lh-progress{margin-top:7px}
+.lh-track .lh-goal{margin-top:6px}
+.lh-rate{display:flex;gap:2px;margin-top:5px}
+.lh-rate-btn{background:none;border:0;padding:0 1px;font-size:15px;line-height:1;color:#efdfe2;cursor:pointer}
+.lh-rate-on{color:var(--rose)}
+.lh-goal-row{margin-top:9px}
+.lh-goal-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink-2)}
+.lh-goal-head b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;font-size:11.5px}
+.lh-goal-row .lh-progress{margin-top:5px}
+.lh-goal select{background:var(--paper-2);border:1px solid var(--line-2);border-radius:9px;min-height:34px;padding:0 8px;color:var(--ink);font-size:12px;outline:none;max-width:150px}
+.lh-card .lh-track + .lh-track{margin-top:7px}
+.lh-quote b{font-weight:500}
