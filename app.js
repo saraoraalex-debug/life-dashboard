@@ -88,6 +88,7 @@
       cycle: { last: '', len: 28, history: [] },
       periodDays: {}, periodCycles: [], moonNotes: {},
       med: { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [{ id: 'hypermob', name: 'فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'تشخيص مؤكد' }], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [], symptoms: [] },
+      habits: habitSeed(), sleepLog: {}, trackers: { aff: { log: {} }, day: { log: {} } },
       products: [], hairLog: [], washLog: [],
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
@@ -289,8 +290,8 @@
   }
 
   /* ---- home card order & visibility, saved on her device ---- */
-  var HOME_DEFAULT = ['summary', 'daily', 'quick', 'month', 'goals', 'up', 'note'];
-  var CARD_NAMES = { summary: '\u0646\u0638\u0631\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', daily: '\u0643\u0627\u0631\u062a \u0627\u0644\u064a\u0648\u0645', quick: '\u0642\u0648\u0627\u0626\u0645', month: '\u0627\u0644\u0634\u0647\u0631', goals: '\u0623\u0647\u062f\u0627\u0641\u064a', up: '\u0642\u0631\u064a\u0628', note: '\u0645\u0644\u0627\u062d\u0638\u0629' };
+  var HOME_DEFAULT = ['summary', 'daytrack', 'daily', 'habits', 'quick', 'month', 'goals', 'up', 'note'];
+  var CARD_NAMES = { summary: '\u0646\u0638\u0631\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629', daily: '\u0643\u0627\u0631\u062a \u0627\u0644\u064a\u0648\u0645', daytrack: '\u062a\u0631\u0627\u0643\u0631 \u0627\u0644\u064a\u0648\u0645', habits: '\u0639\u0627\u062f\u0627\u062a', quick: '\u0642\u0648\u0627\u0626\u0645', month: '\u0627\u0644\u0634\u0647\u0631', goals: '\u0623\u0647\u062f\u0627\u0641\u064a', up: '\u0642\u0631\u064a\u0628', note: '\u0645\u0644\u0627\u062d\u0638\u0629' };
   function homeOrder(ids) {
     var stored = (S.settings.homeOrder || []).filter(function (x) { return ids.indexOf(x) >= 0; });
     ids.forEach(function (x) { if (stored.indexOf(x) < 0) stored.push(x); });
@@ -776,6 +777,8 @@
     add(sum0, batWrap);
     put('summary', withArt(sum0, '\u2726'));
     put('daily', viewDailyCard());
+    put('daytrack', dayTracker());
+    put('habits', viewHabitsHome());
 
     /* ---- quick links to the list screens ---- */
     var ql = el('section', { class: 'lh-card' });
@@ -787,7 +790,9 @@
       ['sub', '♪', 'سبلمينال', Math.round(listenMinutes(LISTEN.sub, days7)) + ' د الأسبوع'],
       ['supra', '🗣', 'سوبراليمينال', Math.round(listenMinutes(LISTEN.supra, days7)) + ' د الأسبوع'],
       ['angel', '✧', 'أرقام ملائكية', String(S.angelLog.length) + ' مرة'],
-      ['theme', '◐', 'تخصيص', 'ألوان وتثبيت'],
+      ['habits', '\u273f', '\u0639\u0627\u062f\u0627\u062a', '\u0633\u0644\u0633\u0644\u0629 \u0648\u062a\u0631\u0627\u0643\u0631'],
+      ['sleep', '\u263e', '\u0646\u0648\u0645', '\u0633\u0627\u0639\u0627\u062a \u0648\u0637\u0627\u0642\u0629'],
+      ['theme', '\u25d0', '\u062a\u062e\u0635\u064a\u0635', '\u0623\u0644\u0648\u0627\u0646 \u0648\u062a\u062b\u0628\u064a\u062a'],
       ['log', '☰', 'السجل', ''],
       ['wish', '☆', 'أمنيات', '']
     ].forEach(function (q) {
@@ -1003,6 +1008,8 @@
     add(hd, sc);
     add(wrap, hd);
     if (a.key === 'man') add(wrap, manInnerCard());
+    if (a.key === 'man') add(wrap, affTracker());
+    if (a.key === 'acad') add(wrap, studyTracker());
     if (a.key === 'hair') add(wrap, hairProfileCard());
     if (a.key === 'soul') {
       var mi0 = moonInfo(today()), nx0 = moonNext(today());
@@ -1028,8 +1035,16 @@
       add(mEnt, el('span', { class: 'lh-eyebrow', text: 'صحة' }));
       add(mEnt, el('h3', { class: 'lh-card-title', text: 'سجلي الطبي' }));
       add(mEnt, el('p', { class: 'lh-card-hint', text: 'فصيلة الدم، الحساسية، الأدوية، التحاليل، الدكاترة والمواعيد. محفوظ على المتصفح ده بس.' }));
-      add(mEnt, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('med'); } }, 'افتحي السجل الطبي \u2190'));
+      add(mEnt, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('med'); } }, '\u0627\u0641\u062a\u062d\u064a \u0627\u0644\u0633\u062c\u0644 \u0627\u0644\u0637\u0628\u064a \u2190'));
       add(wrap, mEnt);
+      var sEnt = el('section', { class: 'lh-card' });
+      withArt(sEnt, '\u263e', '', 'lh-art-thin');
+      add(sEnt, el('span', { class: 'lh-eyebrow', text: '\u0646\u0648\u0645' }));
+      add(sEnt, el('h3', { class: 'lh-card-title', text: '\u0627\u0644\u0646\u0648\u0645 \u0648\u0627\u0644\u0637\u0627\u0642\u0629' }));
+      var s7 = avgOf(lastNDays(7), sleepHrs);
+      add(sEnt, el('p', { class: 'lh-card-hint', text: s7 ? '\u0645\u062a\u0648\u0633\u0637 \u0622\u062e\u0631 7 \u0644\u064a\u0627\u0644\u064a ' + s7 + ' \u0633\u0627\u0639\u0629 \u00b7 \u0627\u0644\u0647\u062f\u0641 ' + num(S.settings.sleepGoal) + ' \u0633\u0627\u0639\u0629.' : '\u0648\u0642\u062a \u0627\u0644\u0646\u0648\u0645 \u0648\u0627\u0644\u0635\u062d\u0648\u0629 \u0648\u0627\u0644\u062c\u0648\u062f\u0629 \u0648\u0627\u0644\u0637\u0627\u0642\u0629 \u0643\u0644 \u0644\u064a\u0644\u0629\u060c \u0648\u0645\u0646\u0647\u0645 \u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0623\u0633\u0628\u0648\u0639.' }));
+      add(sEnt, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('sleep'); } }, '\u0627\u0641\u062a\u062d\u064a \u0627\u0644\u0646\u0648\u0645 \u2190'));
+      add(wrap, sEnt);
     }
 
     /* today card */
@@ -3911,6 +3926,8 @@
     }
     add(wrap, pc);
 
+    add(wrap, periodTracker());
+
     /* log a cycle */
     var lc = el('section', { class: 'lh-card' });
     add(lc, el('span', { class: 'lh-eyebrow', text: 'تسجيل' }));
@@ -4339,10 +4356,643 @@
     return wrap;
   }
 
+  /* ============================ trackers (year grid) ============================ */
+  var HABIT_COLORS = ['#7fa8d8', '#9a8fd0', '#8fbf8a', '#e2a05c', '#d98a95', '#6fb5ae', '#b9a35e', '#cf8fa6'];
+  var YYEAR = {};
+  var LEVEL_ALPHA = [0, 0.28, 0.5, 0.74, 1];
+
+  function habitSeed() {
+    return [
+      { id: 'hab-water', name: '\u0645\u064a\u0629 8 \u0643\u0628\u0627\u064a\u0627\u062a', color: '#7fa8d8', goal: 7, log: {} },
+      { id: 'hab-quran', name: '\u0642\u0631\u0622\u0646', color: '#9a8fd0', goal: 7, log: {} },
+      { id: 'hab-move', name: '\u062d\u0631\u0643\u0629 20 \u062f\u0642\u064a\u0642\u0629', color: '#8fbf8a', goal: 4, log: {} },
+      { id: 'hab-study', name: '\u0645\u0630\u0627\u0643\u0631\u0629 \u0633\u0627\u0639\u0629', color: '#e2a05c', goal: 5, log: {} },
+      { id: 'hab-sleep', name: '\u0646\u0648\u0645 \u0642\u0628\u0644 12', color: '#d98a95', goal: 5, log: {} }
+    ];
+  }
+  function habits() {
+    if (!Array.isArray(S.habits)) S.habits = habitSeed();
+    S.habits.forEach(function (h, i) {
+      if (!h.log) h.log = {};
+      if (!h.color) h.color = HABIT_COLORS[i % HABIT_COLORS.length];
+      if (!h.goal) h.goal = 7;
+    });
+    return S.habits;
+  }
+  function habitOn(h, k) { return !!(h.log && h.log[k]); }
+  function habitToggle(h, k) {
+    if (!h.log) h.log = {};
+    if (h.log[k]) delete h.log[k]; else h.log[k] = 1;
+    save(); draw();
+  }
+  function habitStreak(h) {
+    var k = today(), n = 0, guard = 0;
+    if (!habitOn(h, k)) k = addDays(k, -1);
+    while (guard++ < 900) { if (!habitOn(h, k)) break; n++; k = addDays(k, -1); }
+    return n;
+  }
+  function weekStartOf(k) { return addDays(k, -((parseKey(k).getDay() + 1) % 7)); }
+  function habitWeek(h) {
+    var s = weekStartOf(today()), n = 0;
+    for (var i = 0; i < 7; i++) if (habitOn(h, addDays(s, i))) n++;
+    return n;
+  }
+  function habitsDoneToday() {
+    return habits().filter(function (h) { return habitOn(h, today()); }).length;
+  }
+
+  function trackersBox() {
+    if (!S.trackers || typeof S.trackers !== 'object') S.trackers = {};
+    ['aff', 'day'].forEach(function (k) {
+      if (!S.trackers[k] || typeof S.trackers[k] !== 'object') S.trackers[k] = { log: {} };
+      if (!S.trackers[k].log) S.trackers[k].log = {};
+    });
+    return S.trackers;
+  }
+  function tLog(key) { return trackersBox()[key].log; }
+
+  function dimOf(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function shade(hex, a) {
+    var h = String(hex).replace('#', '');
+    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
+  }
+  function alphasFor(steps) { return steps === 1 ? [0, 1] : LEVEL_ALPHA; }
+
+  function yearGrid(cfg) {
+    var y = cfg.year, t = today(), steps = cfg.steps || 4;
+    var al = alphasFor(steps);
+    var wrap = el('div', { class: 'lh-ywrap' });
+    var head = el('div', { class: 'lh-yhead' });
+    add(head, el('span', { class: 'lh-yhead-sp' }));
+    for (var m = 0; m < 12; m++) add(head, el('span', { class: 'lh-ymon', text: AR_MONTHS[m].slice(0, 3) }));
+    add(wrap, head);
+    var body = el('div', { class: 'lh-ybody' });
+    var labels = el('div', { class: 'lh-ylabels' });
+    for (var d = 1; d <= 31; d++) {
+      add(labels, el('span', { class: 'lh-ylab', text: (d === 1 || d % 5 === 0) ? String(d) : '' }));
+    }
+    add(body, labels);
+    var grid = el('div', { class: 'lh-ygrid' });
+    for (var dd = 1; dd <= 31; dd++) {
+      for (var mm = 0; mm < 12; mm++) {
+        (function (dd, mm) {
+          if (dd > dimOf(y, mm)) { add(grid, el('span', { class: 'lh-ycell lh-ycell-pad' })); return; }
+          var k = keyOf(new Date(y, mm, dd));
+          var lv = clamp(num(cfg.level(k)), 0, steps);
+          var future = parseKey(k) > parseKey(t);
+          var bg = lv > 0 ? shade(cfg.color, al[lv]) : '';
+          add(grid, el('button', {
+            class: 'lh-ycell' + (lv > 0 ? ' on' : '') + (k === t ? ' today' : '') + (future ? ' future' : ''),
+            type: 'button',
+            style: lv > 0 ? 'background:' + bg + ';border-color:' + bg : '',
+            'aria-label': longDate(k) + (lv > 0 ? ' \u2014 ' + lv : ''),
+            onclick: future ? null : function () { cfg.set(k, (lv + 1) % (steps + 1)); }
+          }));
+        })(dd, mm);
+      }
+    }
+    add(body, grid);
+    add(wrap, body);
+    return wrap;
+  }
+
+  function yearLegend(cfg) {
+    var box = el('div', { class: 'lh-ylegend' });
+    var al = alphasFor(cfg.steps || 4);
+    for (var i = 1; i <= (cfg.steps || 4); i++) {
+      var item = el('span', { class: 'lh-yleg' });
+      add(item, el('i', { style: 'background:' + shade(cfg.color, al[i]) }));
+      add(item, el('span', { text: (cfg.legend && cfg.legend[i - 1]) || String(i) }));
+      add(box, item);
+    }
+    add(box, el('span', { class: 'lh-yleg' }, el('i', {}), el('span', { text: '\u0645\u0641\u064a\u0634' })));
+    return box;
+  }
+
+  function trackerStats(cfg, y) {
+    var t = today(), n = 0, best = 0, run = 0, prev = null;
+    var start = y + '-01-01', end = y + '-12-31';
+    for (var k = start; k <= end; k = addDays(k, 1)) {
+      if (num(cfg.level(k)) > 0) {
+        n++;
+        run = (prev && addDays(prev, 1) === k) ? run + 1 : 1;
+        if (run > best) best = run;
+        prev = k;
+      } else { run = 0; }
+    }
+    var st = 0, kk = t, g = 0;
+    if (num(cfg.level(kk)) === 0) kk = addDays(kk, -1);
+    while (g++ < 500) { if (num(cfg.level(kk)) === 0) break; st++; kk = addDays(kk, -1); }
+    var mc = 0;
+    for (var k2 = t.slice(0, 7) + '-01'; k2 <= t; k2 = addDays(k2, 1)) if (num(cfg.level(k2)) > 0) mc++;
+    return statRow(
+      stat('\u0627\u0644\u0633\u0644\u0633\u0644\u0629', st + ' \u064a\u0648\u0645'),
+      stat('\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629', best + ' \u064a\u0648\u0645'),
+      stat('\u0627\u0644\u0634\u0647\u0631 \u062f\u0647', mc + ' \u064a\u0648\u0645'),
+      stat('\u0627\u0644\u0633\u0646\u0629', n + ' \u064a\u0648\u0645'));
+  }
+
+  function trackerCard(cfg) {
+    var y = YYEAR[cfg.id] || 2027;
+    var c = el('section', { class: 'lh-card' });
+    var head = el('div', { class: 'lh-card-head' });
+    var hb = el('div');
+    var row0 = el('div', { class: 'lh-view-head-ico' });
+    add(row0, el('span', { class: 'lh-hdot', style: 'background:' + cfg.color }));
+    add(row0, el('span', { class: 'lh-eyebrow', text: cfg.eyebrow || '\u062a\u0631\u0627\u0643\u0631' }));
+    add(hb, row0);
+    add(hb, el('h3', { class: 'lh-card-title', text: cfg.title }));
+    add(head, hb);
+    if (cfg.headBtn) add(head, cfg.headBtn);
+    add(c, head);
+    if (cfg.hint) add(c, el('p', { class: 'lh-card-hint', text: cfg.hint }));
+
+    var st = el('div', { class: 'lh-start' });
+    add(st, el('span', { class: 'lh-start-lab', text: '\u0628\u062f\u0627\u064a\u0629 \u0645\u0646 \u062f\u0644\u0648\u0642\u062a\u064a \u2014 \u062f\u064a\u0633\u0645\u0628\u0631 2026' }));
+    var al0 = alphasFor(cfg.steps || 4);
+    [30, 31].forEach(function (d) {
+      var k = keyOf(new Date(2026, 11, d));
+      var lv = clamp(num(cfg.level(k)), 0, cfg.steps || 4);
+      var bg = lv > 0 ? shade(cfg.color, al0[lv]) : '';
+      add(st, el('button', {
+        class: 'lh-ycell lh-ycell-start' + (lv > 0 ? ' on' : '') + (k === today() ? ' today' : ''),
+        type: 'button',
+        style: lv > 0 ? 'background:' + bg + ';border-color:' + bg : '',
+        'aria-label': longDate(k),
+        onclick: function () { cfg.set(k, (lv + 1) % ((cfg.steps || 4) + 1)); }
+      }, String(d)));
+    });
+    add(c, st);
+    add(c, el('div', { class: 'lh-hmonth' }, el('b', { text: '\u0627\u0644\u0633\u0646\u0629 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u2014 ' + String(y) })));
+
+    add(c, yearGrid({ color: cfg.color, level: cfg.level, set: cfg.set, steps: cfg.steps || 4, year: y }));
+    add(c, yearLegend(cfg));
+    add(c, trackerStats(cfg, y));
+    if (cfg.extra) add(c, cfg.extra());
+    return c;
+  }
+
+  /* ---- the five trackers ---- */
+  function affTracker() {
+    var cfg = {
+      id: 'aff', color: '#a173c9', eyebrow: '\u0645\u0627\u0646\u064a\u0641\u0633\u062a', title: '\u0623\u064a\u0627\u0645 \u0627\u0644\u062a\u0623\u0643\u064a\u062f\u0627\u062a',
+      hint: '\u0643\u0644 \u062f\u0648\u0633\u0629 \u062a\u0632\u0648\u062f \u0627\u0644\u0639\u062f\u062f: \u0661 \u062b\u0645 \u0662 \u062b\u0645 \u0663 \u062b\u0645 \u0664\u060c \u0648\u0628\u0639\u062f \u0664 \u0628\u062a\u0631\u062c\u0639 \u0635\u0641\u0631. \u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u063a\u0627\u0645\u0642 \u064a\u0639\u0646\u064a \u0642\u0644\u062a\u064a\u0647\u0627 \u0623\u0643\u062a\u0631.',
+      steps: 4, legend: ['\u0645\u0631\u0629', '\u0662', '\u0663', '\u0664+'],
+      level: function (k) { return clamp(num(tLog('aff')[k]), 0, 4); },
+      set: function (k, lv) { var L = tLog('aff'); if (lv) L[k] = lv; else delete L[k]; save(); draw(); }
+    };
+    return trackerCard(cfg);
+  }
+  function studyTracker() {
+    var cfg = {
+      id: 'study', color: '#d98b4a', eyebrow: '\u0623\u0643\u0627\u062f\u064a\u0645\u064a', title: '\u0623\u064a\u0627\u0645 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629',
+      hint: '\u0627\u0644\u0644\u0648\u0646 \u0645\u0646 \u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0644\u064a \u0628\u062a\u0633\u062c\u0644\u064a\u0647\u0627 \u0641\u064a \u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a. \u0627\u0644\u062f\u0648\u0633\u0629 \u0628\u062a\u062d\u0637 \u0646\u0635 \u0633\u0627\u0639\u0629\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u0633\u0627\u0639\u0629\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u0633\u0627\u0639\u062a\u064a\u0646\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u0664.',
+      steps: 4, legend: ['\u0623\u0642\u0644 \u0645\u0646 \u0633\u0627\u0639\u0629', '\u0661-\u0662 \u0633', '\u0662-\u0664 \u0633', '\u0623\u0643\u062a\u0631 \u0645\u0646 \u0664'],
+      level: function (k) { var h0 = num(dayNum(k, 'study')); return h0 <= 0 ? 0 : h0 < 1 ? 1 : h0 < 2 ? 2 : h0 < 4 ? 3 : 4; },
+      set: function (k, lv) {
+        var hrs = [0, 0.5, 1, 2, 4][lv];
+        if (hrs > 0) nOf(k).study = hrs; else if (S.days[k] && S.days[k].n) delete S.days[k].n.study;
+        save(); draw();
+      }
+    };
+    return trackerCard(cfg);
+  }
+  function periodTracker() {
+    var cfg = {
+      id: 'period', color: '#c2607a', eyebrow: '\u0627\u0644\u062f\u0648\u0631\u0629', title: '\u0623\u064a\u0627\u0645 \u0627\u0644\u062f\u0648\u0631\u0629',
+      hint: '\u062f\u0648\u0633\u0629 \u0639\u0644\u0649 \u0627\u0644\u064a\u0648\u0645 \u062a\u0639\u0644\u0645\u064a\u0647: \u0646\u0642\u0637\u0629\u060c \u062e\u0641\u064a\u0641\u060c \u0645\u062a\u0648\u0633\u0637\u060c \u063a\u0632\u064a\u0631\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u062a\u062a\u0634\u0627\u0644. \u0646\u0641\u0633 \u0627\u0644\u0646\u0632\u0648\u0644 \u0627\u0644\u0644\u064a \u0628\u062a\u0633\u062c\u0644\u064a\u0647 \u062a\u062d\u062a \u0641\u064a \u0627\u0644\u064a\u0648\u0645 \u0628\u064a\u0648\u0645.',
+      steps: 4, legend: ['\u0646\u0642\u0637\u0629', '\u062e\u0641\u064a\u0641', '\u0645\u062a\u0648\u0633\u0637', '\u063a\u0632\u064a\u0631'],
+      level: function (k) {
+        var f = (S.periodDays && S.periodDays[k] && S.periodDays[k].flow) || '';
+        var ix = ['spot', 'light', 'med', 'heavy'].indexOf(f);
+        return ix < 0 ? 0 : ix + 1;
+      },
+      set: function (k, lv) {
+        if (!S.periodDays) S.periodDays = {};
+        if (!lv) {
+          if (S.periodDays[k]) {
+            delete S.periodDays[k].flow;
+            if (!Object.keys(S.periodDays[k]).length) delete S.periodDays[k];
+          }
+        } else { pday(k).flow = ['spot', 'light', 'med', 'heavy'][lv - 1]; }
+        save(); draw();
+      }
+    };
+    return trackerCard(cfg);
+  }
+  function dayTracker() {
+    var cfg = {
+      id: 'daytrack', color: '#6f9e7a', eyebrow: '\u0627\u0644\u064a\u0648\u0645', title: '\u0627\u0644\u064a\u0648\u0645 \u0639\u062f\u0651\u0649 \u0625\u0632\u0627\u064a',
+      hint: '\u0639\u0644\u0627\u0645\u0629 \u0648\u0627\u062d\u062f\u0629 \u0644\u0643\u0644 \u064a\u0648\u0645: \u0635\u0639\u0628\u060c \u0639\u0627\u062f\u064a\u060c \u0643\u0648\u064a\u0633\u060c \u062d\u0644\u0648. \u062f\u0648\u0633\u0629 \u0639\u0644\u0649 \u0627\u0644\u062e\u0644\u064a\u0629 \u0628\u062a\u0646\u0642\u0644\u0647\u0627 \u0644\u0644\u0645\u0633\u062a\u0648\u0649 \u0627\u0644\u0644\u064a \u0628\u0639\u062f\u0647.',
+      steps: 4, legend: ['\u0635\u0639\u0628', '\u0639\u0627\u062f\u064a', '\u0643\u0648\u064a\u0633', '\u062d\u0644\u0648'],
+      level: function (k) { return clamp(num(tLog('day')[k]), 0, 4); },
+      set: function (k, lv) { var L = tLog('day'); if (lv) L[k] = lv; else delete L[k]; save(); draw(); }
+    };
+    return trackerCard(cfg);
+  }
+
+  function viewHabitsHome() {
+    var t = today();
+    var hs = habits();
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: '\u0639\u0627\u062f\u0627\u062a' }));
+    add(c, el('h3', { class: 'lh-card-title', text: '\u0639\u0627\u062f\u0627\u062a \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' }));
+    add(c, el('p', {
+      class: 'lh-card-hint',
+      text: hs.length
+        ? habitsDoneToday() + ' \u0645\u0646 ' + hs.length + ' \u0627\u062a\u0633\u062c\u0644\u0648\u0627'
+        : '\u0636\u064a\u0641\u064a \u0623\u0648\u0644 \u0639\u0627\u062f\u0629 \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u0639\u0627\u062f\u0627\u062a.'
+    }));
+    hs.forEach(function (h) {
+      var on = habitOn(h, t);
+      var row = el('div', { class: 'lh-hrow' });
+      add(row, el('span', { class: 'lh-hdot', style: 'background:' + h.color }));
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: h.name }));
+      add(m, el('span', { class: 'lh-item-meta', text: habitStreak(h) + ' \u064a\u0648\u0645 \u0648\u0631\u0627 \u0628\u0639\u0636 \u00b7 ' + habitWeek(h) + '/' + num(h.goal) + ' \u0627\u0644\u0623\u0633\u0628\u0648\u0639' }));
+      add(row, m);
+      add(row, el('button', {
+        class: 'lh-htick' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on,
+        style: on ? 'background:' + h.color : '',
+        onclick: function () { habitToggle(h, t); }
+      }, on ? '\u2713' : ''));
+      add(c, row);
+    });
+    add(c, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('habits'); } }, '\u0627\u0641\u062a\u062d\u064a \u0627\u0644\u0639\u0627\u062f\u0627\u062a \u2190'));
+    return withArt(c, '\u273f', '', 'lh-art-thin');
+  }
+
+  function viewHabits() {
+    var t = today();
+    var hs = habits();
+    var wrap = el('div');
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '\u2736 \u0639\u0627\u062f\u0627\u062a' }));
+    add(left, el('h2', { class: 'lh-view-title', text: '\u0639\u0627\u062f\u0627\u062a\u064a' }));
+    add(left, el('p', { class: 'lh-view-line', text: '\u0643\u0644 \u0639\u0627\u062f\u0629 \u0628\u062a\u0631\u0627\u0643\u0631 \u0628\u062a\u0627\u0639\u0647\u0627 \u0648\u0644\u0648\u0646\u0647\u0627\u060c \u0633\u0646\u0629 \u0643\u0627\u0645\u0644\u0629 \u0642\u062f\u0627\u0645 \u0639\u064a\u0646\u0643: \u0627\u0644\u0634\u0647\u0648\u0631 \u0628\u0627\u0644\u0623\u0641\u0642 \u0648\u0627\u0644\u0623\u064a\u0627\u0645 \u0628\u0627\u0644\u0631\u0623\u0633.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: habitsDoneToday() + ' \u0645\u0646 ' + hs.length }));
+    add(sc, el('span', { class: 'lh-view-done', text: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    var tc = el('section', { class: 'lh-card' });
+    withArt(tc, '\u273f', '', 'lh-art-thin');
+    add(tc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629' }));
+    add(tc, el('h3', { class: 'lh-card-title', text: '\u062f\u0648\u0633\u0629 \u0644\u0643\u0644 \u0639\u0627\u062f\u0629' }));
+    if (!hs.length) add(tc, emptyLine('\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0639\u0627\u062f\u0627\u062a. \u0636\u064a\u0641\u064a \u0623\u0648\u0644 \u0648\u0627\u062d\u062f\u0629 \u0645\u0646 \u062a\u062d\u062a.'));
+    hs.forEach(function (h) {
+      var on = habitOn(h, t);
+      var row = el('div', { class: 'lh-hrow' });
+      add(row, el('span', { class: 'lh-hdot', style: 'background:' + h.color }));
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: h.name }));
+      var st0 = habitStreak(h);
+      add(m, el('span', { class: 'lh-item-meta', text: (st0 ? st0 + ' \u064a\u0648\u0645 \u0648\u0631\u0627 \u0628\u0639\u0636' : '\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0633\u0644\u0633\u0644\u0629') + ' \u00b7 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 ' + habitWeek(h) + ' \u0645\u0646 ' + num(h.goal) }));
+      add(row, m);
+      add(row, el('button', {
+        class: 'lh-htick' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on,
+        style: on ? 'background:' + h.color : '',
+        onclick: function () { habitToggle(h, t); }
+      }, on ? '\u2713' : ''));
+      add(tc, row);
+    });
+    add(wrap, tc);
+
+    add(wrap, subHead('\u0643\u0644 \u0639\u0627\u062f\u0629 \u0648\u062a\u0631\u0627\u0643\u0631\u0647\u0627', '\u0627\u0644\u0634\u0647\u0631 \u0639\u0645\u0648\u062f \u0648\u0627\u0644\u064a\u0648\u0645 \u0635\u0641\u060c \u0648\u0643\u0644 \u0639\u0627\u062f\u0629 \u0628\u0644\u0648\u0646\u0647\u0627. \u062f\u0648\u0633\u0629 \u0639\u0644\u0649 \u0623\u064a \u064a\u0648\u0645 \u0645\u0646 \u0627\u0644\u0633\u0646\u0629 \u062a\u0639\u0644\u0645\u0647.'));
+
+    hs.forEach(function (h) {
+      var cfg = {
+        id: 'hab-' + h.id, color: h.color, eyebrow: '\u0639\u0627\u062f\u0629', title: h.name,
+        hint: '\u062f\u0648\u0633\u0629 \u062a\u0633\u062c\u0644 \u0627\u0644\u064a\u0648\u0645\u060c \u0648\u062f\u0648\u0633\u0629 \u062a\u0627\u0646\u064a\u0629 \u062a\u0634\u064a\u0644\u0647.',
+        steps: 1, legend: ['\u0627\u062a\u0633\u062c\u0644'],
+        level: function (k) { return habitOn(h, k) ? 1 : 0; },
+        set: function (k, lv) { if (lv) h.log[k] = 1; else delete h.log[k]; save(); draw(); },
+        headBtn: el('button', {
+          class: 'lh-bar-btn', type: 'button',
+          onclick: function () { EXPANDED['hab' + h.id] = !EXPANDED['hab' + h.id]; draw(); }
+        }, EXPANDED['hab' + h.id] ? '\u0623\u0642\u0644' : '\u062a\u0639\u062f\u064a\u0644'),
+        extra: function () {
+          var box = el('div');
+          add(box, el('p', { class: 'lh-card-hint', style: 'margin-top:9px', text: '\u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639: ' + habitWeek(h) + ' \u0645\u0646 ' + num(h.goal) + ' \u064a\u0648\u0645' + (habitWeek(h) >= num(h.goal) ? ' \u2014 \u0627\u062a\u062d\u0642\u0642 \u2713' : '') }));
+          var bar = el('div', { class: 'lh-progress' });
+          add(bar, el('div', { class: 'lh-progress-fill', style: 'width:' + clamp(num(h.goal) > 0 ? habitWeek(h) / num(h.goal) * 100 : 0, 0, 100) + '%;background:' + h.color }));
+          add(box, bar);
+          if (EXPANDED['hab' + h.id]) {
+            var ed = el('div', { class: 'lh-note' });
+            var nameIn = el('input', { type: 'text', placeholder: '\u0627\u0633\u0645 \u0627\u0644\u0639\u0627\u062f\u0629', value: h.name });
+            nameIn.addEventListener('change', function () {
+              var v = nameIn.value.trim();
+              if (v) h.name = v;
+              save(); draw();
+            });
+            add(ed, nameIn);
+            add(ed, el('span', { class: 'lh-field-label', text: '\u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639' }));
+            var gr = el('div', { class: 'lh-pills' });
+            [1, 2, 3, 4, 5, 6, 7].forEach(function (g) {
+              add(gr, el('button', {
+                class: 'lh-pill' + (num(h.goal) === g ? ' lh-pill-on' : ''), type: 'button',
+                onclick: function () { h.goal = g; save(); draw(); }
+              }, g + ' \u0623\u064a\u0627\u0645'));
+            });
+            add(ed, gr);
+            add(ed, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: '\u0644\u0648\u0646 \u0627\u0644\u0639\u0627\u062f\u0629' }));
+            var sw = el('div', { class: 'lh-hcolors' });
+            HABIT_COLORS.forEach(function (col) {
+              add(sw, el('button', {
+                class: 'lh-hsw' + (h.color === col ? ' lh-hsw-on' : ''), type: 'button',
+                style: 'background:' + col, 'aria-label': '\u0644\u0648\u0646',
+                onclick: function () { h.color = col; save(); draw(); }
+              }));
+            });
+            add(ed, sw);
+            add(ed, el('button', {
+              class: 'lh-btn lh-btn-soft', type: 'button', style: 'margin-top:9px',
+              onclick: function () {
+                var ix = S.habits.indexOf(h);
+                if (ix >= 0) S.habits.splice(ix, 1);
+                save(); draw();
+              }
+            }, '\u0627\u0645\u0633\u062d\u064a \u0627\u0644\u0639\u0627\u062f\u0629'));
+            add(box, ed);
+          }
+          return box;
+        }
+      };
+      add(wrap, trackerCard(cfg));
+    });
+
+    var ac = el('section', { class: 'lh-card' });
+    add(ac, el('span', { class: 'lh-eyebrow', text: '\u062c\u062f\u064a\u062f\u0629' }));
+    add(ac, el('h3', { class: 'lh-card-title', text: '\u0636\u064a\u0641\u064a \u0639\u0627\u062f\u0629' }));
+    add(ac, el('p', { class: 'lh-card-hint', text: '\u0627\u0644\u0627\u0633\u0645\u060c \u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u060c \u0648\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0644\u064a \u0647\u062a\u062a\u0639\u0631\u0641 \u0628\u064a\u0647 \u0641\u064a \u0627\u0644\u062a\u0631\u0627\u0643\u0631.' }));
+    var newColor = HABIT_COLORS[hs.length % HABIT_COLORS.length];
+    var goalPick = 7;
+    var nameInput = el('input', { type: 'text', class: 'lh-request-input', placeholder: '\u0627\u0633\u0645 \u0627\u0644\u0639\u0627\u062f\u0629 (\u0645\u062b\u0627\u0644: \u0645\u0634\u064a 30 \u062f\u0642\u064a\u0642\u0629)' });
+    add(ac, nameInput);
+    add(ac, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: '\u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639' }));
+    var goalWrap = el('div', { class: 'lh-pills' });
+    var goalVals = [3, 4, 5, 6, 7];
+    goalVals.forEach(function (g) {
+      add(goalWrap, el('button', {
+        class: 'lh-pill' + (g === 7 ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () {
+          goalPick = g;
+          Array.prototype.forEach.call(goalWrap.children, function (b, i) {
+            b.className = 'lh-pill' + (goalVals[i] === g ? ' lh-pill-on' : '');
+          });
+        }
+      }, g + ' \u0623\u064a\u0627\u0645 \u0641\u064a \u0627\u0644\u0623\u0633\u0628\u0648\u0639'));
+    });
+    add(ac, goalWrap);
+    add(ac, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: '\u0627\u0644\u0644\u0648\u0646' }));
+    var newSw = el('div', { class: 'lh-hcolors' });
+    HABIT_COLORS.forEach(function (col) {
+      add(newSw, el('button', {
+        class: 'lh-hsw' + (col === newColor ? ' lh-hsw-on' : ''), type: 'button',
+        style: 'background:' + col, 'aria-label': '\u0644\u0648\u0646',
+        onclick: function () {
+          newColor = col;
+          Array.prototype.forEach.call(newSw.children, function (b, j) {
+            b.className = 'lh-hsw' + (HABIT_COLORS[j] === col ? ' lh-hsw-on' : '');
+          });
+        }
+      }));
+    });
+    add(ac, newSw);
+    add(ac, el('button', {
+      class: 'lh-btn', type: 'button', style: 'margin-top:11px',
+      onclick: function () {
+        var v = nameInput.value.trim();
+        if (!v) { nameInput.focus(); return; }
+        habits().push({ id: 'hab-' + uid(), name: v, color: newColor, goal: goalPick, log: {} });
+        save(); draw();
+      }
+    }, '\u0636\u064a\u0641\u064a \u0627\u0644\u0639\u0627\u062f\u0629'));
+    add(wrap, ac);
+
+    return wrap;
+  }
+  /* ============================ sleep ============================ */
+  function sleepLog() {
+    if (!S.sleepLog || typeof S.sleepLog !== 'object') S.sleepLog = {};
+    return S.sleepLog;
+  }
+  function sleepAt(k) {
+    var e = sleepLog()[k];
+    if (!e) return null;
+    return (e.bed || e.wake || num(e.hours) > 0 || num(e.q) > 0 || num(e.e) > 0) ? e : null;
+  }
+  function sleepSet(k) {
+    var L = sleepLog();
+    if (!L[k]) L[k] = { bed: '', wake: '', hours: 0, q: 0, e: 0, note: '' };
+    return L[k];
+  }
+  function sleepHours(bed, wake) {
+    if (!bed || !wake) return 0;
+    var b = String(bed).split(':'), w = String(wake).split(':');
+    var bm = num(b[0]) * 60 + num(b[1]), wm = num(w[0]) * 60 + num(w[1]);
+    var diff = wm - bm;
+    if (diff <= 0) diff += 1440;
+    return round1(diff / 60);
+  }
+  function sleepHrs(k) {
+    var e = sleepAt(k);
+    if (e && num(e.hours) > 0) return num(e.hours);
+    return num(dayNum(k, 'sleep'));
+  }
+  function bedClock(bed) {
+    var p = String(bed).split(':');
+    var m = num(p[0]) * 60 + num(p[1]);
+    return m < 720 ? m + 1440 : m;
+  }
+  function clockLabel(mins) {
+    var m = ((Math.round(mins) % 1440) + 1440) % 1440;
+    return pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  }
+  function avgOf(days, f) {
+    var v = days.map(f).filter(function (x) { return x > 0; });
+    return v.length ? round1(sum(v) / v.length) : 0;
+  }
+  function timeField(label, k, key, after) {
+    var lab = el('label');
+    add(lab, el('span', { text: label }));
+    var e = sleepAt(k) || {};
+    var inp = el('input', { type: 'time', value: e[key] || '' });
+    inp.addEventListener('change', function () {
+      var en = sleepSet(k);
+      en[key] = inp.value;
+      en.hours = sleepHours(en.bed, en.wake);
+      if (en.hours > 0) nOf(k).sleep = en.hours;
+      save(); draw();
+    });
+    add(lab, inp);
+    return lab;
+  }
+
+  function viewSleep() {
+    var t = today();
+    var wrap = el('div');
+    var d7 = lastNDays(7), d14 = lastNDays(14), d30 = lastNDays(30);
+    var e0 = sleepAt(t) || {};
+    var avg7 = avgOf(d7, sleepHrs);
+    var q7 = avgOf(d7, function (k) { var e = sleepAt(k); return e ? num(e.q) : 0; });
+    var en7 = avgOf(d7, function (k) { var e = sleepAt(k); return e ? num(e.e) : 0; });
+    var bed7 = avgOf(d7, function (k) { var e = sleepAt(k); return e && e.bed ? bedClock(e.bed) : 0; });
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    add(left, el('span', { class: 'lh-eyebrow', text: '\u2736 \u0646\u0648\u0645' }));
+    add(left, el('h2', { class: 'lh-view-title', text: '\u0627\u0644\u0646\u0648\u0645 \u0648\u0627\u0644\u0637\u0627\u0642\u0629' }));
+    add(left, el('p', { class: 'lh-view-line', text: '\u0625\u0645\u062a\u0649 \u0646\u0645\u062a\u064a\u060c \u0625\u0645\u062a\u0649 \u0635\u062d\u064a\u062a\u064a\u060c \u062c\u0648\u062f\u0629 \u0627\u0644\u0646\u0648\u0645 \u0648\u0637\u0627\u0642\u062a\u0643 \u0627\u0644\u0635\u0628\u062d\u060c \u0648\u0645\u0646 \u0647\u0646\u0627 \u062a\u0628\u0627\u0646 \u0639\u0644\u0627\u0642\u0629 \u0627\u0644\u0646\u0648\u0645 \u0628\u0627\u0644\u062f\u0648\u0631\u0629 \u0648\u0627\u0644\u0623\u0639\u0631\u0627\u0636.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: avg7 ? avg7 + ' \u0633' : '\u2014' }));
+    add(sc, el('span', { class: 'lh-view-done', text: '\u0645\u062a\u0648\u0633\u0637 7 \u0644\u064a\u0627\u0644\u064a' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    var ec = el('section', { class: 'lh-card' });
+    withArt(ec, '\u263e', '', 'lh-art-thin');
+    add(ec, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0644\u064a\u0644\u0629' }));
+    add(ec, el('h3', { class: 'lh-card-title', text: '\u0646\u0648\u0645 ' + shortDate(t) }));
+    add(ec, el('p', { class: 'lh-card-hint', text: '\u0627\u0643\u062a\u0628\u064a \u0648\u0642\u062a \u0627\u0644\u0646\u0648\u0645 \u0648\u0627\u0644\u0635\u062d\u0648\u0629\u060c \u0648\u0627\u0644\u0633\u0627\u0639\u0627\u062a \u0628\u062a\u062a\u062d\u0633\u0628 \u0644\u0648\u062d\u062f\u0647\u0627.' }));
+    var tm = el('div', { class: 'lh-time' });
+    add(tm, timeField('\u0646\u0645\u062a \u0627\u0644\u0633\u0627\u0639\u0629', t, 'bed'));
+    add(tm, timeField('\u0635\u062d\u064a\u062a \u0627\u0644\u0633\u0627\u0639\u0629', t, 'wake'));
+    add(ec, tm);
+    var hrs0 = num(e0.hours) || sleepHours(e0.bed, e0.wake);
+    add(ec, el('p', { class: 'lh-hrs', html: hrs0 > 0 ? '\u0646\u0648\u0645\u0643 \u0643\u0627\u0646 <b>' + round1(hrs0) + '</b> \u0633\u0627\u0639\u0629' : '\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0633\u0627\u0639\u0627\u062a \u0645\u062d\u0633\u0648\u0628\u0629 \u0644\u0644\u064a\u0644\u0629 \u062f\u064a.' }));
+    add(ec, el('span', { class: 'lh-field-label', style: 'margin-top:11px', text: '\u062c\u0648\u062f\u0629 \u0627\u0644\u0646\u0648\u0645' }));
+    add(ec, rateRow(num(e0.q), function (v) { sleepSet(t).q = v; save(); draw(); }));
+    add(ec, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: '\u0637\u0627\u0642\u062a\u0643 \u0627\u0644\u0635\u0628\u062d' }));
+    add(ec, rateRow(num(e0.e), function (v) { sleepSet(t).e = v; save(); draw(); }));
+    add(wrap, ec);
+
+    var wc = el('section', { class: 'lh-card' });
+    add(wc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0623\u0633\u0628\u0648\u0639' }));
+    add(wc, el('h3', { class: 'lh-card-title', text: '\u0622\u062e\u0631 7 \u0644\u064a\u0627\u0644\u064a' }));
+    add(wc, statRow(
+      stat('\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0633\u0627\u0639\u0627\u062a', avg7 ? avg7 + ' \u0633' : '\u2014'),
+      stat('\u0627\u0644\u062c\u0648\u062f\u0629', q7 ? q7 + '/5' : '\u2014'),
+      stat('\u0627\u0644\u0637\u0627\u0642\u0629', en7 ? en7 + '/5' : '\u2014'),
+      stat('\u0628\u062a\u0646\u0627\u0645\u064a', bed7 ? clockLabel(bed7) : '\u2014')));
+    add(wc, el('p', { class: 'lh-card-hint', text: '\u0627\u0644\u0644\u064a\u0627\u0644\u064a \u0627\u0644\u0645\u0633\u062c\u0644\u0629: ' + d7.filter(function (k) { return sleepHrs(k) > 0; }).length + ' \u0645\u0646 7 \u00b7 \u0627\u0644\u0647\u062f\u0641 ' + num(S.settings.sleepGoal) + ' \u0633\u0627\u0639\u0629.' }));
+    var sg = el('div', { class: 'lh-sgrid' });
+    var goalH = num(S.settings.sleepGoal) || 8;
+    d14.forEach(function (k) {
+      var hh = sleepHrs(k);
+      var cls = hh >= goalH ? ' s3' : hh >= goalH - 1.5 ? ' s2' : '';
+      var cell = el('div', { class: 'lh-scell' + cls + (k === t ? ' today' : '') });
+      add(cell, el('b', { text: hh > 0 ? String(round1(hh)) : '\u2014' }));
+      add(cell, el('span', { text: AR_DAYS[parseKey(k).getDay()].replace('\u0627\u0644', '').slice(0, 3) }));
+      add(sg, cell);
+    });
+    add(wc, sg);
+    add(wc, el('p', { class: 'lh-card-hint', style: 'margin-top:7px', text: '\u0627\u0644\u0631\u0642\u0645 = \u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0646\u0648\u0645. \u0627\u0644\u063a\u0627\u0645\u0642 \u064a\u0639\u0646\u064a \u0642\u0631\u064a\u0628 \u0645\u0646 \u0627\u0644\u0647\u062f\u0641\u060c \u0648\u0627\u0644\u0641\u0627\u062a\u062d \u0623\u0642\u0644.' }));
+    add(wrap, wc);
+
+    var cc = el('section', { class: 'lh-card' });
+    withArt(cc, '\u263e', '', 'lh-art-thin');
+    add(cc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0631\u0628\u0637' }));
+    add(cc, el('h3', { class: 'lh-card-title', text: '\u0646\u0648\u0645\u0643 \u0648\u0627\u0644\u062f\u0648\u0631\u0629 \u0648\u0627\u0644\u0623\u0639\u0631\u0627\u0636' }));
+    var pd = {};
+    (S.periodCycles || []).forEach(function (c0) {
+      if (!c0.start) return;
+      var len = c0.end ? Math.round((parseKey(c0.end) - parseKey(c0.start)) / 86400000) + 1 : 5;
+      for (var i = 0; i < len; i++) pd[addDays(c0.start, i)] = 1;
+    });
+    Object.keys(S.periodDays || {}).forEach(function (k) { pd[k] = 1; });
+    var sd = {};
+    (((S.med || {}).symptoms) || []).forEach(function (s0) { if (s0.date) sd[s0.date] = 1; });
+    var inP = d30.filter(function (k) { return pd[k] && sleepHrs(k) > 0; });
+    var outP = d30.filter(function (k) { return !pd[k] && sleepHrs(k) > 0; });
+    var inS = d30.filter(function (k) { return sd[k] && sleepHrs(k) > 0; });
+    var outS = d30.filter(function (k) { return !sd[k] && sleepHrs(k) > 0; });
+    var rows = [];
+    if (inP.length && outP.length) {
+      rows.push(['\u0644\u064a\u0627\u0644\u064a \u0627\u0644\u062f\u0648\u0631\u0629', avgOf(inP, sleepHrs) + ' \u0633 \u00b7 ' + inP.length + ' \u0644\u064a\u0644\u0629']);
+      rows.push(['\u0628\u0627\u0642\u064a \u0627\u0644\u0634\u0647\u0631', avgOf(outP, sleepHrs) + ' \u0633 \u00b7 ' + outP.length + ' \u0644\u064a\u0644\u0629']);
+    }
+    if (inS.length && outS.length) {
+      rows.push(['\u0644\u064a\u0627\u0644\u064a \u0641\u064a\u0647\u0627 \u0639\u0631\u0636', avgOf(inS, sleepHrs) + ' \u0633 \u00b7 ' + inS.length + ' \u0644\u064a\u0644\u0629']);
+      rows.push(['\u0644\u064a\u0627\u0644\u064a \u0645\u0646 \u063a\u064a\u0631 \u0639\u0631\u0636', avgOf(outS, sleepHrs) + ' \u0633 \u00b7 ' + outS.length + ' \u0644\u064a\u0644\u0629']);
+    }
+    if (rows.length) {
+      add(cc, kv(rows));
+      add(cc, el('p', { class: 'lh-card-hint', style: 'margin-top:8px', text: '\u062f\u0647 \u0631\u0628\u0637 \u0628\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0645\u0634 \u0633\u0628\u0628. \u0644\u0648 \u0627\u0644\u0646\u0648\u0645 \u0642\u0644 \u0641\u064a \u0644\u064a\u0627\u0644\u064a \u0627\u0644\u062f\u0648\u0631\u0629 \u0623\u0648 \u0627\u0644\u0623\u0639\u0631\u0627\u0636\u060c \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0628\u062a\u0642\u0648\u0644\u0647.' }));
+    } else {
+      add(cc, emptyLine('\u0644\u0633\u0647 \u0645\u062d\u062a\u0627\u062c\u0629 \u0643\u0627\u0645 \u0644\u064a\u0644\u0629 \u0645\u0633\u062c\u0644\u0629 \u0648\u062f\u0648\u0631\u0629 \u0645\u0633\u062c\u0644\u0629 \u0639\u0634\u0627\u0646 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629 \u062a\u0628\u0627\u0646\u060c \u0648\u0647\u062a\u0638\u0647\u0631 \u0644\u0648\u062d\u062f\u0647\u0627.'));
+    }
+    var lk = el('div', { class: 'lh-pills' });
+    add(lk, el('button', { class: 'lh-pill lh-pill-soft', type: 'button', onclick: function () { go('period'); } }, '\u2190 \u0633\u062c\u0644 \u0627\u0644\u062f\u0648\u0631\u0629'));
+    add(lk, el('button', { class: 'lh-pill lh-pill-soft', type: 'button', onclick: function () { go('med'); } }, '\u2190 \u0633\u062c\u0644 \u0627\u0644\u0623\u0639\u0631\u0627\u0636'));
+    add(cc, lk);
+    add(wrap, cc);
+
+    var lc = el('section', { class: 'lh-card' });
+    add(lc, el('span', { class: 'lh-eyebrow', text: '\u0627\u0644\u0633\u062c\u0644' }));
+    add(lc, el('h3', { class: 'lh-card-title', text: '\u0644\u064a\u0644\u0629 \u0644\u064a\u0644\u0629' }));
+    var keys = Object.keys(sleepLog()).filter(function (k) { return sleepAt(k); }).sort().reverse();
+    if (!keys.length) add(lc, emptyLine('\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0644\u064a\u0627\u0644\u064a \u0645\u0633\u062c\u0644\u0629. \u0623\u0648\u0644 \u0644\u064a\u0644\u0629 \u062a\u062a\u0633\u062c\u0644 \u0645\u0646 \u0641\u0648\u0642.'));
+    var shown = EXPANDED['sleeplog'] ? keys.length : 8;
+    keys.slice(0, shown).forEach(function (k) {
+      var e = sleepAt(k);
+      var open = !!EXPANDED['sl' + k];
+      var row = el('div', { class: 'lh-track' });
+      var head = el('div', { class: 'lh-track-head' });
+      var m = el('div', { class: 'lh-item-main' });
+      add(m, el('b', { text: shortDate(k) + ' \u00b7 ' + AR_DAYS[parseKey(k).getDay()] }));
+      var bits = [];
+      if (num(e.hours) > 0) bits.push(round1(num(e.hours)) + ' \u0633\u0627\u0639\u0629');
+      if (e.bed) bits.push('\u0646\u0648\u0645 ' + e.bed);
+      if (e.wake) bits.push('\u0635\u062d\u0648\u0629 ' + e.wake);
+      if (num(e.q)) bits.push('\u062c\u0648\u062f\u0629 ' + num(e.q) + '/5');
+      if (num(e.e)) bits.push('\u0637\u0627\u0642\u0629 ' + num(e.e) + '/5');
+      add(m, el('span', { class: 'lh-item-meta', text: bits.join(' \u00b7 ') }));
+      add(head, m);
+      add(head, el('button', { class: 'lh-bar-btn', type: 'button', onclick: function () { EXPANDED['sl' + k] = !open; draw(); } }, open ? '\u0623\u0642\u0644' : '\u062a\u0639\u062f\u064a\u0644'));
+      add(head, el('button', {
+        class: 'lh-del', type: 'button', 'aria-label': '\u0645\u0633\u062d',
+        onclick: function () {
+          delete sleepLog()[k];
+          if (S.days[k] && S.days[k].n) delete S.days[k].n.sleep;
+          save(); draw();
+        }
+      }, '\u00d7'));
+      add(row, head);
+      if (open) {
+        var box = el('div', { class: 'lh-note' });
+        var trow = el('div', { class: 'lh-time' });
+        add(trow, timeField('\u0646\u0648\u0645', k, 'bed'));
+        add(trow, timeField('\u0635\u062d\u0648\u0629', k, 'wake'));
+        add(box, trow);
+        add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: '\u0627\u0644\u062c\u0648\u062f\u0629' }));
+        add(box, rateRow(num(e.q), function (v) { sleepSet(k).q = v; save(); draw(); }));
+        add(box, el('span', { class: 'lh-field-label', style: 'margin-top:9px', text: '\u0627\u0644\u0637\u0627\u0642\u0629' }));
+        add(box, rateRow(num(e.e), function (v) { sleepSet(k).e = v; save(); draw(); }));
+        add(row, box);
+      }
+      add(lc, row);
+    });
+    if (keys.length > 8) {
+      add(lc, el('button', {
+        class: 'lh-more', type: 'button',
+        onclick: function () { EXPANDED['sleeplog'] = !EXPANDED['sleeplog']; draw(); }
+      }, EXPANDED['sleeplog'] ? '\u0623\u0642\u0644' : '\u0643\u0644 \u0627\u0644\u0644\u064a\u0627\u0644\u064a (' + keys.length + ')'));
+    }
+    add(wrap, lc);
+
+    return wrap;
+  }
+
   /* ============================ shell ============================ */
   var NAV = [{ key: 'home', name: 'الرئيسية' }]
     .concat(AREAS.map(function (a) { return { key: a.key, name: a.name }; }))
-    .concat([{ key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
+    .concat([{ key: 'habits', name: 'عادات' }, { key: 'sleep', name: 'نوم' }, { key: 'log', name: 'السجل' }, { key: 'wish', name: 'أمنيات' }, { key: 'theme', name: 'تخصيص' }]);
 
   var root = document.getElementById('root');
   var contentEl = null, navEl = null, statusEl = null;
@@ -4351,7 +5001,7 @@
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon' || h === 'med') return h;
+    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon' || h === 'med' || h === 'habits' || h === 'sleep') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -4418,6 +5068,8 @@
     else if (route === 'period') view = viewPeriod();
     else if (route === 'moon') view = viewMoon();
     else if (route === 'med') view = viewMed();
+    else if (route === 'habits') view = viewHabits();
+    else if (route === 'sleep') view = viewSleep();
     else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
     add(contentEl, view);
