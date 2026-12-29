@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v50';
+var APP_VERSION = 'v51';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7595,7 +7595,8 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 
   function phGResults(w) {
     var pn = phPerson(PH.gq);
-    var list = pn ? pn.results : (Array.isArray(w.phone.gweb) ? w.phone.gweb : PH_GWEB);
+    if (!Array.isArray(w.phone.gweb) || w.phone.gwebV !== 2) { w.phone.gweb = PH_GWEB; w.phone.gwebV = 2; }
+    var list = pn ? pn.results : w.phone.gweb;
     if (PH.gtab === 'news') return list.filter(function (e) { return e.kind === 'news' || e.kind === 'interview'; });
     return list;
   }
@@ -7659,7 +7660,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     var panel = el('div', { class: 'lh-g-panel' });
     var ptop = el('div', { class: 'lh-g-ptop' });
     var pav = el('div', { class: 'lh-g-pav' });
-    var src2 = pn0 ? '' : (w.ig.avatar || w.wiki.photo || '');
+    var src2 = pn0 ? ((PH_IGP[pn0.k] && PH_IGP[pn0.k].avatar) || '') : (w.ig.avatar || w.wiki.photo || '');
     if (src2) add(pav, el('img', { src: src2, alt: '' }));
     else add(pav, el('span', { text: pn0 ? String((pinfo.name || '?').slice(0, 1)) : 'س' }));
     add(ptop, pav);
