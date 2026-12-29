@@ -87,7 +87,7 @@
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
       periodDays: {}, periodCycles: [], moonNotes: {},
-      med: { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [{ id: 'hypermob', name: 'اشتباه فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'اشتباه، مش تشخيص مؤكد' }], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [], symptoms: [] },
+      med: { blood: '', height: '', weight: '', allergies: [], meds: [], conditions: [{ id: 'hypermob', name: 'فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'تشخيص مؤكد' }], surgeries: [], vaccines: [], labs: [], family: [], doctors: [], appts: [], visits: [], symptoms: [] },
       products: [], hairLog: [], washLog: [],
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
@@ -4450,8 +4450,13 @@
   try {
     if (S.med) {
       S.med.conditions = S.med.conditions || [];
-      if (!S.med.conditions.some(function (c) { return /حركة|hypermob|HSD|hEDS/i.test(c.name || ''); })) {
-        S.med.conditions.push({ id: uid(), name: 'اشتباه فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'اشتباه، مش تشخيص مؤكد' });
+      var hIdx = -1;
+      S.med.conditions.forEach(function (c, i) { if (/حركة|hypermob|HSD|hEDS/i.test(c.name || '')) hIdx = i; });
+      if (hIdx < 0) {
+        S.med.conditions.push({ id: uid(), name: 'فرط حركة المفاصل (HSD / hEDS)', since: '', note: 'تشخيص مؤكد' });
+      } else {
+        S.med.conditions[hIdx].name = 'فرط حركة المفاصل (HSD / hEDS)';
+        S.med.conditions[hIdx].note = 'تشخيص مؤكد';
       }
     }
   } catch (e) { }
