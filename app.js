@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v47';
+var APP_VERSION = 'v48';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -6517,6 +6517,14 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     if (/ايليجا|إيليجا|elijah/i.test(who)) return 'ch_elija';
     if (/ماما|mama|mom/i.test(who)) return 'ch_mom';
     return '';
+  }
+  function phCleanKey(v) { return (v || '').replace(/[\s\u200b\u200e\u200f\ufeff]+/g, '').trim(); }
+  function phStoredKey() {
+    try { return phCleanKey((window.localStorage && localStorage.getItem('lh_gemini_key')) || ''); } catch (e) { return ''; }
+  }
+  function phKey() {
+    var k = phCleanKey(GEMINI_KEY) || phStoredKey();
+    return k.length >= 30 ? k : '';
   }
   function phBrief(ch) {
     var k = phKeyBy(ch);
