@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v54';
+var APP_VERSION = 'v55';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7849,6 +7849,159 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
   };
   function phIgProfile(key) { return PH_IGP[key] || null; }
 
+  var PH_STORIES = {
+    lydia: [
+      { img: IMG_LY_PUP, t: '٢ س', cap: 'he has no idea how good he has it' },
+      { img: IMG_LY_VANITY, t: '٤ س', cap: 'an hour and forty minutes. every time' },
+      { img: IMG_LY_CAR, t: '٧ س', cap: 'errands' },
+      { img: IMG_LY_NIGHT, t: '١٠ س', cap: 'leaving early. i am always leaving early' },
+      { img: IMG_LY_HORSE, t: '١٤ س', cap: 'the only one who does not ask me anything' }
+    ],
+    alex: [
+      { img: IMG_AX_F1, t: '٣ س', cap: 'launch night' },
+      { img: IMG_AX_NIGHT, t: '٦ س', cap: '2am. empty motorway' },
+      { img: IMG_AX_CHESS, t: '٩ س', cap: 'still my move' },
+      { img: IMG_AX_GOLF, t: '١٢ س', cap: 'eighteen holes before the flight' }
+    ],
+    rain: [
+      { img: IMG_RY_DOG, t: '١ س', cap: 'she has a boyfriend now. i found out online' },
+      { img: IMG_RY_HELMETS, t: '٥ س', cap: 'glass box. i stood there twenty minutes' },
+      { img: IMG_RY_LAWN, t: '٨ س', cap: 'two shoes still out there somewhere' },
+      { img: IMG_RY_POLO, t: '١١ س', cap: 'understood nothing. horse was excellent' }
+    ]
+  };
+
+  var PH_IGC = {
+    sara: [{ who: 'lydia', t: 'وحشتيني' }, { who: 'nour', t: 'الجمال كله' }, { who: 'studio7', t: 'صور الجلسة جاهزة' }, { who: 'mama', t: 'ربنا يوفقك يا حبيبتي' }],
+    lydia: [{ who: 'alex', t: 'ok' }, { who: 'ryan', t: 'who is this diva lol' }, { who: 'sara', t: 'حبيبتي 💛' }, { who: 'andrea', t: 'my girl' }],
+    alex: [{ who: 'ryan', t: 'bro posted again' }, { who: 'lydia', t: '🥱' }, { who: 'sara', t: 'بحب القعدة دي' }, { who: 'koriba_racing', t: 'car 95 forever' }],
+    rain: [{ who: 'alex', t: 'focus' }, { who: 'lydia', t: 'the dog though' }, { who: 'sara', t: 'هههههه' }, { who: 'mercedesamg', t: 'podium next week' }]
+  };
+
+  function phAgo(d) {
+    if (!d) return '';
+    var dd = Math.round((new Date(today() + 'T00:00:00') - new Date(d + 'T00:00:00')) / 86400000);
+    if (dd <= 0) return 'النهاردة';
+    if (dd === 1) return 'امبارح';
+    if (dd < 7) return 'من ' + celNum(dd) + ' أيام';
+    if (dd < 30) return 'من ' + celNum(Math.round(dd / 7)) + ' أسابيع';
+    return 'من ' + celNum(Math.round(dd / 30)) + ' شهور';
+  }
+
+  function phStoryView(w) {
+    var st = PH_STORIES[PH.story.k] || [];
+    var i = Math.max(0, Math.min(PH.story.i || 0, st.length - 1));
+    var pr = PH_IGP[PH.story.k] || null;
+    var s = st[i] || {};
+    var box = el('div', { class: 'lh-storyv' });
+    var top = el('div', { class: 'lh-storyv-top' });
+    st.forEach(function (x, n) {
+      var seg = el('span', { class: 'lh-storyv-seg' });
+      add(seg, el('i', { class: 'lh-storyv-fill' + (n < i ? ' done' : (n === i ? ' on' : '')) }));
+      add(top, seg);
+    });
+    add(box, top);
+    var head = el('div', { class: 'lh-storyv-head' });
+    var av = el('span', { class: 'lh-storyv-av' });
+    if (pr && pr.avatar) add(av, el('img', { src: pr.avatar, alt: '' }));
+    add(head, av);
+    var hn = el('div');
+    add(hn, el('p', { class: 'lh-storyv-nm', text: pr ? pr.handle : '' }));
+    add(hn, el('p', { class: 'lh-storyv-t', text: (s.t ? s.t + ' · ' : '') + celNum(i + 1) + '/' + celNum(st.length) }));
+    add(head, hn);
+    add(head, el('button', { class: 'lh-storyv-x', type: 'button', 'aria-label': 'إغلاق', onclick: function () { phStoryClose(); } }, '✕'));
+    add(box, head);
+    var pic = el('div', { class: 'lh-storyv-img' });
+    if (s.img) add(pic, el('img', { src: s.img, alt: '' }));
+    if (s.cap) add(pic, el('p', { class: 'lh-storyv-cap', text: s.cap }));
+    add(pic, el('button', { class: 'lh-storyv-z l', type: 'button', 'aria-label': 'السابق', onclick: function (e) { if (e) e.stopPropagation(); phStoryGo(-1); } }));
+    add(pic, el('button', { class: 'lh-storyv-z r', type: 'button', 'aria-label': 'التالي', onclick: function (e) { if (e) e.stopPropagation(); phStoryGo(1); } }));
+    add(box, pic);
+    if (PH.storyT) { clearTimeout(PH.storyT); PH.storyT = null; }
+    PH.storyT = setTimeout(function () { phStoryGo(1); }, 5000);
+    return box;
+  }
+  function phStoryGo(d) {
+    if (!PH.story) return;
+    var st = PH_STORIES[PH.story.k] || [];
+    var n = (PH.story.i || 0) + d;
+    if (n < 0) n = 0;
+    if (n >= st.length) { phStoryClose(); return; }
+    PH.story.i = n; draw();
+  }
+  function phStoryClose() {
+    if (PH.storyT) { clearTimeout(PH.storyT); PH.storyT = null; }
+    PH.story = null; draw();
+  }
+
+  function phIgFeed(w) {
+    var items = [];
+    function push(k, prof, posts) {
+      (posts || []).forEach(function (p) { items.push({ k: k, prof: prof, p: p }); });
+    }
+    push('sara', w.ig, w.ig.posts);
+    ['lydia', 'alex', 'rain'].forEach(function (k) { push(k, PH_IGP[k], PH_IGP[k].posts); });
+    items.sort(function (a, b) { return String(b.p.date || '').localeCompare(String(a.p.date || '')); });
+    var box = el('div', { class: 'lh-ph-app' });
+    var head = el('div', { class: 'lh-ph-head' });
+    add(head, el('button', { class: 'lh-ph-hbtn', type: 'button', 'aria-label': 'رجوع', onclick: function () { PH.stack.pop(); draw(); } }, '→'));
+    add(head, el('span', { class: 'lh-ph-htitle', text: 'إنستجرام' }));
+    add(head, el('button', { class: 'lh-ph-hbtn', type: 'button', 'aria-label': 'حسابك', onclick: function () { phNav('igapp', 'sara'); } }, '☺'));
+    add(box, head);
+    var body = el('div', { class: 'lh-ph-body' });
+    add(body, phIgStories(w, ''));
+    items.forEach(function (it) {
+      var post = el('div', { class: 'lh-igf-post' });
+      var row = el('button', { class: 'lh-igf-row', type: 'button', onclick: function () { phNav('igapp', it.k); } });
+      var av = el('span', { class: 'lh-igf-av' });
+      if (it.prof.avatar) add(av, el('img', { src: it.prof.avatar, alt: '' }));
+      add(row, av);
+      var nm = el('div', { class: 'lh-igf-nm' });
+      add(nm, el('p', { class: 'lh-igf-name', text: it.prof.name || '' }));
+      add(nm, el('p', { class: 'lh-igf-sub', text: (it.prof.handle || '') + ' · ' + phAgo(it.p.date) }));
+      add(row, nm);
+      add(post, row);
+      if (it.p.img) {
+        var ib = el('button', { class: 'lh-igf-img', type: 'button', onclick: function () { phNav('igpost', it.p.id); } });
+        add(ib, el('img', { src: it.p.img, alt: '', style: it.p.st || '' }));
+        add(post, ib);
+      } else {
+        add(post, el('button', { class: 'lh-igf-txt', type: 'button', onclick: function () { phNav('igpost', it.p.id); } }, it.p.cap || ''));
+      }
+      var act = el('div', { class: 'lh-igf-act' });
+      add(act, el('button', { type: 'button', 'aria-label': 'إعجاب', onclick: function (e) { if (e && e.currentTarget) e.currentTarget.classList.toggle('on'); } }, '♡'));
+      add(act, el('button', { type: 'button', 'aria-label': 'تعليق', onclick: function () { phNav('igpost', it.p.id); } }, '💬'));
+      add(act, el('button', { type: 'button', 'aria-label': 'مشاركة' }, '➤'));
+      add(act, el('button', { class: 'lh-igf-save', type: 'button', 'aria-label': 'حفظ' }, '🔖'));
+      add(post, act);
+      add(post, el('p', { class: 'lh-igf-likes', text: celNum(it.p.likes || 0) + ' لايك' }));
+      var cap = el('p', { class: 'lh-igf-cap' });
+      add(cap, el('b', { text: (it.prof.name || '') + ' ' }));
+      add(cap, el('span', { text: it.p.cap || '' }));
+      add(post, cap);
+      var bank = PH_IGC[it.k] || [];
+      if (bank.length) {
+        var h = 0;
+        for (var q = 0; q < String(it.p.id).length; q++) h += String(it.p.id).charCodeAt(q);
+        var cm = el('div');
+        [bank[h % bank.length], bank[(h + 1) % bank.length]].forEach(function (c) {
+          if (!c) return;
+          var r = el('p', { class: 'lh-igf-cm' });
+          add(r, el('b', { text: c.who + ' ' }));
+          add(r, el('span', { text: c.t }));
+          add(cm, r);
+        });
+        add(post, cm);
+        var all = el('p', { class: 'lh-igf-cm', style: 'color:#a3968d' });
+        add(all, el('span', { text: 'شوفي كل التعليقات (' + celNum((it.p.comments || []).length + 2) + ')' }));
+        add(post, all);
+      }
+      add(body, post);
+    });
+    add(box, body);
+    return box;
+  }
+
   function phIgStories(w, cur) {
     var row = el('div', { class: 'lh-igp-stories' });
     var items = [
@@ -7858,7 +8011,10 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
       { k: 'rain', n: 'ryan', img: IMG_RAIN }
     ];
     items.forEach(function (it) {
-      var b = el('button', { class: 'lh-igp-story' + (cur === it.k ? ' on' : ''), type: 'button', onclick: function () { phNav('igapp', it.k); } });
+      var b = el('button', { class: 'lh-igp-story' + (cur === it.k ? ' on' : ''), type: 'button', onclick: function () {
+        if (it.k) { if (PH.storyT) { clearTimeout(PH.storyT); PH.storyT = null; } PH.story = { k: it.k, i: 0 }; draw(); }
+        else phNav('igapp', 'sara');
+      } });
       var ring = el('span', { class: 'lh-igp-ring' });
       var av = el('span', { class: 'lh-igp-sav' });
       if (it.img) add(av, el('img', { src: it.img, alt: '' }));
@@ -7872,7 +8028,8 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 
   function phIG(w, top) {
     var key = (top && top.id) ? top.id : '';
-    var pr = key ? phIgProfile(key) : null;
+    if (!key) return phIgFeed(w);
+    var pr = (key === 'sara') ? w.ig : phIgProfile(key);
     var ig = pr || w.ig;
     var box = el('div', { class: 'lh-ph-app' });
     var head = el('div', { class: 'lh-ph-head' });
@@ -7966,7 +8123,14 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     if (top.app === 'settings') return phSettings(w, top);
     if (top.app === 'google') return phGSearch(w, top);
     if (top.app === 'gpage') return phGPage(w, top);
-    if (top.app === 'igapp') return phIG(w, top);
+    if (top.app === 'igapp') {
+      try { return phIG(w, top); } catch (e) {
+        var ib = el('div', { class: 'lh-ph-app' });
+        add(ib, el('div', { class: 'lh-ph-head' }, el('button', { class: 'lh-ph-hbtn', type: 'button', onclick: function () { PH.stack.pop(); draw(); } }, '→'), el('span', { class: 'lh-ph-htitle', text: 'إنستجرام' })));
+        add(ib, phNote('حصلت مشكلة في التحميل. جرّبي تاني.'));
+        return ib;
+      }
+    }
     if (top.app === 'igpost') return phIGPost(w, top);
     return phHome(w);
   }
@@ -7995,6 +8159,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     add(scr, status);
     if (!PH.unlocked) add(scr, phLock(w));
     else add(scr, phView(w));
+    if (PH.story) { try { add(scr, phStoryView(w)); } catch (e) { PH.story = null; } }
 
     var unlock = function () {
       if (PH.unlocked) return;

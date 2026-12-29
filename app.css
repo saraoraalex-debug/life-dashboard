@@ -1281,3 +1281,44 @@ html[data-theme="night"] .lh-lcell{background:#302b33;border-color:#463d48}
 .lh-igp-sav{display:block;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#eee;border:2px solid #FDFEF6}
 .lh-igp-sav img{width:100%;height:100%;object-fit:cover;display:block}
 .lh-igp-sname{font-size:8px;color:#6f625b;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- إنستجرام: فيد + ستوري فيور ---------- */
+.lh-igf-post{border-top:1px solid #f0e5d9;padding:9px 0 11px}
+.lh-igf-row{display:flex;align-items:center;gap:7px;background:none;border:none;padding:0 2px 7px;width:100%;text-align:right;cursor:pointer;font-family:inherit}
+.lh-igf-av{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#eee;border:1.5px solid #FFD1D5}
+.lh-igf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.lh-igf-nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lh-igf-name{font-size:9.5px;font-weight:700;color:#2A2118;margin:0;line-height:1.3}
+.lh-igf-sub{font-size:8px;color:#8a7a70;margin:0;line-height:1.3}
+.lh-igf-img{display:block;width:100%;border:none;padding:0;background:#f4ece3;cursor:pointer;aspect-ratio:1/1;overflow:hidden;border-radius:6px}
+.lh-igf-img img{width:100%;height:100%;object-fit:cover;display:block}
+.lh-igf-txt{display:block;width:100%;border:none;border-radius:6px;background:linear-gradient(150deg,#FAFFC7,#FFD1D5);padding:22px 14px;font-size:10px;color:#40353A;line-height:1.9;text-align:right;cursor:pointer;font-family:inherit}
+.lh-igf-act{display:flex;align-items:center;gap:10px;padding:7px 3px 2px}
+.lh-igf-act button{background:none;border:none;padding:0;font-size:13px;line-height:1;cursor:pointer;color:#40353A}
+.lh-igf-act button.on{color:#D2727F}
+.lh-igf-save{margin-right:auto}
+.lh-igf-likes{font-size:9px;font-weight:700;color:#2A2118;margin:3px 0 3px;padding:0 3px}
+.lh-igf-cap{font-size:9.5px;color:#40353A;line-height:1.8;margin:0;padding:0 3px}
+.lh-igf-cap b{font-weight:700;color:#2A2118}
+.lh-igf-cm{font-size:9px;color:#6f625b;line-height:1.65;margin:4px 0 0;padding:0 3px}
+.lh-igf-cm b{font-weight:700;color:#40353A}
+
+.lh-storyv{position:absolute;inset:0;z-index:40;background:#0e0b0d;display:flex;flex-direction:column}
+.lh-storyv-top{display:flex;gap:3px;padding:8px 8px 0}
+.lh-storyv-seg{flex:1;height:2.5px;background:rgba(255,255,255,.28);border-radius:2px;overflow:hidden;display:block}
+.lh-storyv-fill{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.lh-storyv-fill.done{width:100%}
+.lh-storyv-fill.on{animation:lhstoryfill 5s linear forwards}
+@keyframes lhstoryfill{from{width:0}to{width:100%}}
+.lh-storyv-head{display:flex;align-items:center;gap:7px;padding:8px 10px 6px}
+.lh-storyv-av{width:24px;height:24px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#333;border:1.5px solid rgba(255,255,255,.6)}
+.lh-storyv-av img{width:100%;height:100%;object-fit:cover;display:block}
+.lh-storyv-nm{font-size:9.5px;font-weight:700;color:#fff;margin:0;line-height:1.3}
+.lh-storyv-t{font-size:8px;color:rgba(255,255,255,.6);margin:0;line-height:1.3}
+.lh-storyv-x{margin-right:auto;background:none;border:none;color:#fff;font-size:12px;cursor:pointer;padding:2px 4px;line-height:1}
+.lh-storyv-img{position:relative;flex:1;overflow:hidden;background:#000;margin:0 8px 8px;border-radius:10px}
+.lh-storyv-img img{width:100%;height:100%;object-fit:cover;display:block}
+.lh-storyv-cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:26px 12px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:10.5px;line-height:1.8}
+.lh-storyv-z{position:absolute;top:0;bottom:0;background:none;border:none;padding:0;cursor:pointer}
+.lh-storyv-z.l{left:0;width:34%}
+.lh-storyv-z.r{right:0;width:66%}
