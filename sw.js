@@ -1,4 +1,4 @@
-var C = 'lh-v23';
+var C = 'lh-v24';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
