@@ -86,7 +86,7 @@
       },
       workouts: [], weights: [], measure: [], meals: [], supps: [],
       cycle: { last: '', len: 28, history: [] },
-      periodDays: {}, periodCycles: [],
+      periodDays: {}, periodCycles: [], moonNotes: {},
       products: [], hairLog: [], washLog: [],
       duas: [], sadaqa: [], fastLog: [], memorized: [],
       expenses: [], income: [], budgets: {}, subs: [], wishlist: [], savingsLog: [], moneyGoals: [],
@@ -1003,6 +1003,16 @@
     add(wrap, hd);
     if (a.key === 'man') add(wrap, manInnerCard());
     if (a.key === 'hair') add(wrap, hairProfileCard());
+    if (a.key === 'soul') {
+      var mi0 = moonInfo(today()), nx0 = moonNext(today());
+      var mEnt = el('section', { class: 'lh-card' });
+      withArt(mEnt, '\u263e', '', 'lh-art-thin');
+      add(mEnt, el('span', { class: 'lh-eyebrow', text: 'القمر' }));
+      add(mEnt, el('h3', { class: 'lh-card-title', text: 'دورة القمر' }));
+      add(mEnt, el('p', { class: 'lh-card-hint', text: 'النهاردة ' + mi0.glyph + ' ' + mi0.name + ' · نوره ' + mi0.illum + '% · قمر جديد بعد ' + nx0.newIn + ' يوم.' }));
+      add(mEnt, el('button', { class: 'lh-daily-btn', type: 'button', onclick: function () { go('moon'); } }, 'افتحي دورة القمر \u2190'));
+      add(wrap, mEnt);
+    }
     if (a.key === 'body') {
       var pEnt = el('section', { class: 'lh-card' });
       withArt(pEnt, '\u263e', '', 'lh-art-thin');
@@ -3379,6 +3389,158 @@
     return wrap;
   }
 
+  /* ============================ moon ============================ */
+  var MOON_REF = Date.UTC(2000, 0, 6, 18, 14);
+  var SYN = 29.530588853;
+  var MOON_PHASES = [
+    ['محاق', '\ud83c\udf11'],
+    ['هلال أول', '\ud83c\udf12'],
+    ['تربيع أول', '\ud83c\udf13'],
+    ['أحدب أول', '\ud83c\udf14'],
+    ['بدر', '\ud83c\udf15'],
+    ['أحدب أخير', '\ud83c\udf16'],
+    ['تربيع أخير', '\ud83c\udf17'],
+    ['هلال أخير', '\ud83c\udf18']
+  ];
+  function moonAge(dateKey) {
+    var ms = parseKey(dateKey).getTime() - MOON_REF;
+    var d = ms / 86400000;
+    return ((d % SYN) + SYN) % SYN;
+  }
+  function moonInfo(dateKey) {
+    var age = moonAge(dateKey);
+    var f = age / SYN;
+    var ix = Math.floor(f * 8 + 0.5) % 8;
+    return {
+      age: age,
+      ix: ix,
+      name: MOON_PHASES[ix][0],
+      glyph: MOON_PHASES[ix][1],
+      illum: Math.round((1 - Math.cos(2 * Math.PI * f)) / 2 * 100)
+    };
+  }
+  function moonNext(dateKey) {
+    var age = moonAge(dateKey);
+    var toNew = SYN - age;
+    var toFull = age <= SYN / 2 ? SYN / 2 - age : SYN - age + SYN / 2;
+    return { newIn: Math.round(toNew), fullIn: Math.round(toFull) };
+  }
+  function viewMoon() {
+    var t = today();
+    var wrap = el('div');
+    var mi = moonInfo(t), nx = moonNext(t);
+
+    var hd = el('div', { class: 'lh-view-head' });
+    var left = el('div');
+    var vh = el('div', { class: 'lh-view-head-ico' });
+    add(vh, areaIcon('soul', 'lg'));
+    add(vh, el('span', { class: 'lh-eyebrow', text: 'روحي وديني' }));
+    add(left, vh);
+    add(left, el('h2', { class: 'lh-view-title', text: 'دورة القمر' }));
+    add(left, el('p', { class: 'lh-view-line', text: 'القمر النهاردة، والمرحلة اللي جاية، والشهر القمري. وبتسجلي إحساسك في كل مرحلة لو حبيتي.' }));
+    add(hd, left);
+    var sc = el('div', { class: 'lh-view-score' });
+    add(sc, el('span', { class: 'lh-view-percent', text: mi.illum + '%' }));
+    add(sc, el('span', { class: 'lh-view-done', text: 'نور القمر' }));
+    add(hd, sc);
+    add(wrap, hd);
+
+    var bl = el('div', { class: 'lh-pills' });
+    add(bl, el('button', { class: 'lh-pill lh-pill-soft', type: 'button', onclick: function () { go('soul'); } }, '\u2192 \u0631\u062c\u0648\u0639\u064a \u0644\u0631\u0648\u062d\u064a'));
+    add(wrap, bl);
+
+    /* today */
+    var tc = el('section', { class: 'lh-card' });
+    withArt(tc, '\u263e', '', 'lh-art-thin');
+    add(tc, el('span', { class: 'lh-eyebrow', text: 'النهاردة' }));
+    add(tc, el('h3', { class: 'lh-card-title', text: mi.glyph + ' ' + mi.name }));
+    add(tc, el('p', { class: 'lh-card-hint', text: 'عمر القمر ' + Math.floor(mi.age) + ' يوم من ' + Math.round(SYN) + '، ونوره ' + mi.illum + '%.' }));
+    add(tc, statRow(
+      stat('المرحلة', mi.name),
+      stat('عمر القمر', Math.floor(mi.age) + ' يوم'),
+      stat('قمر جديد بعد', nx.newIn + ' يوم'),
+      stat('بدر بعد', nx.fullIn + ' يوم')));
+    add(tc, el('p', { class: 'lh-card-hint', text: 'قمر جديد: ' + shortDate(addDays(t, nx.newIn)) + ' · بدر: ' + shortDate(addDays(t, nx.fullIn)) + '.' }));
+    add(wrap, tc);
+
+    /* 30 day strip */
+    var sc2 = el('section', { class: 'lh-card' });
+    add(sc2, el('span', { class: 'lh-eyebrow', text: 'الشهر القمري' }));
+    add(sc2, el('h3', { class: 'lh-card-title', text: 'التلاتين يوم الجايين' }));
+    var strip = el('div', { class: 'lh-moonstrip' });
+    for (var i = 0; i < 30; i++) {
+      var k = addDays(t, i);
+      var m = moonInfo(k);
+      var cell = el('div', { class: 'lh-mooncell' + (i === 0 ? ' on' : '') });
+      add(cell, el('span', { class: 'lh-moonglyph', text: m.glyph }));
+      add(cell, el('span', { class: 'lh-moonday', text: String(parseKey(k).getDate()) }));
+      strip.appendChild(cell);
+    }
+    add(sc2, strip);
+    var legend = el('div', { class: 'lh-legend' });
+    [['محاق', 0], ['تربيع أول', 2], ['بدر', 4], ['تربيع أخير', 6]].forEach(function (x) {
+      add(legend, el('i', { text: MOON_PHASES[x[1]][1] }), el('span', { text: x[0] }));
+    });
+    add(sc2, legend);
+    add(wrap, sc2);
+
+    /* her own cycle starts, against the moon (facts, no claims) */
+    var cs = (S.periodCycles || []).slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+    var cc = el('section', { class: 'lh-card' });
+    add(cc, el('span', { class: 'lh-eyebrow', text: 'دورتك والقمر' }));
+    add(cc, el('h3', { class: 'lh-card-title', text: 'كل دورة بدأت في أنهي مرحلة' }));
+    add(cc, el('p', { class: 'lh-card-hint', text: 'ده مجرد ربط بالتاريخ: كل بداية دورة سجلتيها، والقمر كان في أنهي مرحلة اليوم ده.' }));
+    if (!cs.length) {
+      add(cc, emptyLine('سجلي دورتك في جسم، وهنا هيبان القمر كان في أنهي مرحلة.'));
+    } else {
+      add(cc, kv(cs.slice(-6).reverse().map(function (c) {
+        var mm = moonInfo(c.start);
+        return [shortDate(c.start), mm.glyph + ' ' + mm.name];
+      })));
+    }
+    add(wrap, cc);
+
+    /* how each phase felt */
+    var nc = el('section', { class: 'lh-card' });
+    add(nc, el('span', { class: 'lh-eyebrow', text: 'إحساسي' }));
+    add(nc, el('h3', { class: 'lh-card-title', text: 'المرحلة دي حسيت إيه' }));
+    add(nc, el('p', { class: 'lh-card-hint', text: 'دوسة على اللي وصلك في المرحلة الحالية. بتتحفظ بالتاريخ، وبترجعي تشوفيها في السجل.' }));
+    var d = S.moonNotes[t] || (S.moonNotes[t] = {});
+    d.tags = d.tags || [];
+    var chips = el('div', { class: 'lh-pills' });
+    [['energy', 'طاقة عالية'], ['calm', 'هدوء'], ['tension', 'توتر'], ['withdraw', 'انسحاب'], ['grateful', 'امتنان'], ['sleepy', 'نوم كتير'], ['clear', 'صفاء ذهني'], ['heavy', 'تقيل']].forEach(function (x) {
+      var on = d.tags.indexOf(x[0]) >= 0;
+      add(chips, el('button', {
+        class: 'lh-pill' + (on ? ' lh-pill-on' : ''), type: 'button',
+        onclick: function () {
+          var i2 = d.tags.indexOf(x[0]);
+          if (i2 >= 0) d.tags.splice(i2, 1); else d.tags.push(x[0]);
+          save(); draw();
+        }
+      }, x[1]));
+    });
+    add(nc, chips);
+    var nb = el('div', { class: 'lh-note', style: 'margin-top:10px' });
+    var inp = el('input', { type: 'text', placeholder: 'ملاحظة عن اليوم', value: d.note || '' });
+    inp.addEventListener('input', function () { d.note = inp.value; save(); });
+    add(nb, inp);
+    add(nc, nb);
+    var keys = Object.keys(S.moonNotes || {}).filter(function (k2) { return (S.moonNotes[k2].tags || []).length || S.moonNotes[k2].note; }).sort().reverse().slice(0, 8);
+    if (keys.length) {
+      add(nc, el('span', { class: 'lh-field-label', style: 'display:block;margin-top:12px', text: 'آخر المرات' }));
+      add(nc, kv(keys.map(function (k2) {
+        var x = S.moonNotes[k2];
+        var mm2 = moonInfo(k2);
+        var labs = x.tags.map(function (tg) {
+          return { energy: 'طاقة', calm: 'هدوء', tension: 'توتر', withdraw: 'انسحاب', grateful: 'امتنان', sleepy: 'نوم', clear: 'صفاء', heavy: 'تقيل' }[tg] || tg;
+        }).join(' · ');
+        return [shortDate(k2) + ' ' + mm2.glyph, labs || x.note || ''];
+      })));
+    }
+    add(wrap, nc);
+    return wrap;
+  }
+
   /* ============================ period ============================ */
   var FLOWS = [['spot', 'نقطة'], ['light', 'خفيف'], ['med', 'متوسط'], ['heavy', 'غزير']];
   var PCOLORS = [['red', 'أحمر'], ['dark', 'غامق'], ['brown', 'بني'], ['pink', 'وردي']];
@@ -3934,7 +4096,7 @@
   function routeFromHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return 'home';
-    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period') return h;
+    if (h === 'home' || h === 'log' || h === 'wish' || h === 'angel' || h === 'sub' || h === 'supra' || h === 'theme' || h === 'period' || h === 'moon') return h;
     return areaBy(h) ? h : 'home';
   }
   function go(k) {
@@ -3999,6 +4161,7 @@
     else if (route === 'sub') view = viewSub();
     else if (route === 'supra') view = viewSupra();
     else if (route === 'period') view = viewPeriod();
+    else if (route === 'moon') view = viewMoon();
     else if (route === 'theme') view = viewTheme();
     else view = viewArea(areaBy(route));
     add(contentEl, view);

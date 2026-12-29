@@ -638,3 +638,11 @@ html[data-theme="night"] .lh-daily-btn{background:#332e39;color:#f3ecec;border-c
 html[data-theme="night"] .lh-inner-btn{background:#302b33;border-color:#463d48}
 html[data-theme="night"] .lh-inner-name{color:#f3ecec}
 html[data-theme="night"] .lh-inner-meta{color:#bdaeb5}
+/* ---------- moon ---------- */
+.lh-moonstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:11px}
+.lh-mooncell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.7)}
+.lh-mooncell.on{border-color:var(--bloom-3);background:var(--bloom-2)}
+.lh-moonglyph{font-size:15px;line-height:1.1}
+.lh-moonday{font-size:9.5px;color:var(--ink-3)}
+html[data-theme="night"] .lh-mooncell{background:#302b33;border-color:#463d48}
+@media(min-width:900px){.lh-moonstrip{grid-template-columns:repeat(10,minmax(0,1fr))}}
