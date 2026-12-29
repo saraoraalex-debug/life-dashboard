@@ -6536,6 +6536,30 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     GEMINI_MODELS.forEach(function (m) { if (out.indexOf(m) < 0) out.push(m); });
     return out;
   }
+  function phReadText(j) {
+    var out = [];
+    var cands = (j && j.candidates) || [];
+    var c0 = cands[0] || null;
+    var parts = (c0 && c0.content && c0.content.parts) || [];
+    parts.forEach(function (p) {
+      if (p && typeof p.text === 'string' && !p.thought) out.push(p.text);
+    });
+    if (!out.length && j && typeof j.output_text === 'string') out.push(j.output_text);
+    if (!out.length && j && j.response && typeof j.response.text === 'string') out.push(j.response.text);
+    if (!out.length && j && j.steps) {
+      j.steps.forEach(function (st) {
+        (st && st.content || []).forEach(function (c) { if (c && typeof c.text === 'string') out.push(c.text); });
+      });
+    }
+    var txt = out.join(' ').replace(/\s+/g, ' ').trim();
+    return {
+      text: txt,
+      finish: (c0 && c0.finishReason) || '',
+      blocked: (j && j.promptFeedback && j.promptFeedback.blockReason) || '',
+      cands: cands.length
+    };
+  }
+
   function phAskGemini(ch, text) {
     PH.typing = ch.id;
     draw();
@@ -6563,22 +6587,28 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
         return r.text().then(function (raw) {
           var j = null;
           try { j = JSON.parse(raw); } catch (e) {}
-          return { status: r.status, ok: r.ok, j: j };
+          return { status: r.status, ok: r.ok, j: j, raw: raw };
         });
       }).then(function (res) {
-        var t = '';
-        try { t = (res.j.candidates[0].content.parts[0].text || '').trim(); } catch (e) {}
-        if (res.ok && t) {
-          try { localStorage.setItem('lh_gemini_model', model); } catch (e) {}
-          PH.keyErr = '';
-          try { console.log('[gemini] ok', model, t.length); } catch (e) {}
-          phGeminiReply(ch, t);
+        if (res.ok) {
+          var got = phReadText(res.j);
+          if (got.text) {
+            try { localStorage.setItem('lh_gemini_model', model); } catch (e) {}
+            PH.keyErr = '';
+            try { console.log('[gemini] ok', model, got.text.length); } catch (e) {}
+            phGeminiReply(ch, got.text);
+            return;
+          }
+          var why = 'no text · finish=' + (got.finish || '?') + ' · candidates=' + got.cands + (got.blocked ? ' · blocked=' + got.blocked : '');
+          PH.keyErr = 'HTTP 200 · ' + model + ' · ' + why;
+          try { console.warn('[gemini] empty', model, why); console.log('[gemini] raw', (res.raw || '').slice(0, 900)); } catch (e) {}
+          phGeminiReply(ch, phFallback(ch));
           return;
         }
         var msg = '';
         try { msg = (res.j.error && (res.j.error.message || res.j.error.status)) || ''; } catch (e) {}
         PH.keyErr = 'HTTP ' + res.status + ' · ' + model + (msg ? ' · ' + msg : '');
-        try { console.warn('[gemini]', res.status, model, msg || '(no message)'); } catch (e) {}
+        try { console.warn('[gemini]', res.status, model, msg || '(no message)'); console.log('[gemini] raw', (res.raw || '').slice(0, 900)); } catch (e) {}
         var retryable = (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 429);
         if (retryable && i < models.length) { attempt(); return; }
         phGeminiReply(ch, phFallback(ch));
