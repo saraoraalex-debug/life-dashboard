@@ -2,7 +2,7 @@
    حطي المفتاح بتاع Google AI Studio هنا بين علامتي التنصيص، وبس.
    سيبيه فاضي وهيشتغل بالردود الجاهزة. */
 var GEMINI_KEY = '';
-var APP_VERSION = 'v56';
+var APP_VERSION = 'v57';
 var GEMINI_MODEL = 'gemini-helium';
 var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 /* =============================================================== */
@@ -7942,6 +7942,20 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     push('sara', w.ig, w.ig.posts);
     ['lydia', 'alex', 'rain'].forEach(function (k) { push(k, PH_IGP[k], PH_IGP[k].posts); });
     items.sort(function (a, b) { return String(b.p.date || '').localeCompare(String(a.p.date || '')); });
+    var mixed = [], held = [];
+    items.forEach(function (it) {
+      var hasImg = !!it.p.img;
+      if (!hasImg && mixed.length && !mixed[mixed.length - 1].p.img) { held.push(it); return; }
+      mixed.push(it);
+      if (hasImg && held.length) mixed.push(held.shift());
+    });
+    while (held.length) mixed.push(held.shift());
+    if (mixed.length > 1 && !mixed[0].p.img) {
+      for (var z = 1; z < mixed.length; z++) {
+        if (mixed[z].p.img) { var pick = mixed.splice(z, 1)[0]; mixed.unshift(pick); break; }
+      }
+    }
+    items = mixed;
     var box = el('div', { class: 'lh-ph-app' });
     var head = el('div', { class: 'lh-ph-head' });
     add(head, el('button', { class: 'lh-ph-hbtn', type: 'button', 'aria-label': 'رجوع', onclick: function () { PH.stack.pop(); draw(); } }, '→'));
