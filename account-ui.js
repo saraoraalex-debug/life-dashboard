@@ -85,7 +85,10 @@
     add(wrap, hd);
 
     var s = window.LHAcct.session();
-    if (s && s.dek) add(wrap, signedIn());
+    if (s && s.dek) {
+      add(wrap, signedIn());
+      setTimeout(function () { try { window.LHAcct.pull(false).then(function () { if (window.LHAcct.keyBad && window.LHAcct.keyBad()) viewRefresh(); }); } catch (e) { } }, 400);
+    }
     else add(wrap, signedOut());
     return wrap;
   }
@@ -430,6 +433,7 @@
       setTimeout(function () {
         if (!window.LHAcct || !window.LHAcct.isOn()) return;
         window.LHAcct.boot().then(function (r) {
+          if (window.LHAcct.keyBad && window.LHAcct.keyBad()) { try { viewRefresh(); } catch (e) { } }
           if (r && r.reload) {
             if (!sessionStorage.getItem('lh-acct-reloaded')) {
               sessionStorage.setItem('lh-acct-reloaded', '1');
