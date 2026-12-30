@@ -87,7 +87,15 @@
     var s = window.LHAcct.session();
     if (s && s.dek) {
       add(wrap, signedIn());
-      setTimeout(function () { try { window.LHAcct.pull(false).then(function () { if (window.LHAcct.keyBad && window.LHAcct.keyBad()) viewRefresh(); }); } catch (e) { } }, 400);
+      var wasBad = !!(window.LHAcct.keyBad && window.LHAcct.keyBad());
+      setTimeout(function () {
+        try {
+          window.LHAcct.pull(false).then(function () {
+            var nowBad = !!(window.LHAcct.keyBad && window.LHAcct.keyBad());
+            if (nowBad !== wasBad) viewRefresh();
+          });
+        } catch (e) { }
+      }, 600);
     }
     else add(wrap, signedOut());
     return wrap;
