@@ -1,0 +1,4 @@
+/* غلاف الدفتر لما يكون بصورة: الصورة بتغطي الغلاف كله، من غير أي عناصر فوقها */
+.lh-dcover-face.lh-dcover-face-photo{background:#F3E3E7;padding:0}
+.lh-dcover-photo-full{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
+.lh-dcover-face.lh-dcover-face-photo::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);pointer-events:none}
