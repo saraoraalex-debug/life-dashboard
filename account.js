@@ -92,9 +92,22 @@
 
   /* ------------------------------------------------------------------ session */
   function session() {
-    try { return JSON.parse(jget(LS_SESSION) || 'null'); } catch (e) { return null; }
+    var s = null;
+    try { s = JSON.parse(jget(LS_SESSION) || 'null'); } catch (e) { return null; }
+    if (s && s.dek && !(s.dek instanceof Uint8Array)) {
+      /* المفتاح بيتحفظ في المتصفح كـ base64، وبيرجع Uint8Array عند القراءة */
+      try { s.dek = unb64(s.dek); } catch (e) { s.dek = null; }
+      if (s.dek && !s.dek.length) s.dek = null;
+    }
+    return s;
   }
-  function setSession(s) { if (s) jset(LS_SESSION, JSON.stringify(s)); else jdel(LS_SESSION); }
+  function setSession(s) {
+    if (!s) { jdel(LS_SESSION); return; }
+    var copy = {}, k;
+    for (k in s) if (s.hasOwnProperty(k)) copy[k] = s[k];
+    if (s.dek) copy.dek = b64(s.dek);
+    jset(LS_SESSION, JSON.stringify(copy));
+  }
 
   /* ------------------------------------------------------------------- firebase */
   function api(path) { return 'https://identitytoolkit.googleapis.com/v1/' + path + '?key=' + FB.apiKey; }
