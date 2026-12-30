@@ -323,6 +323,11 @@
     return c;
   }
 
+  function onReady(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else setTimeout(fn, 0);
+  }
+
   var mounted = null;
   function viewRefresh() {
     if (!mounted || !mounted.parentNode) { location.reload(); return; }
@@ -333,12 +338,53 @@
 
   /* --------------------------------------------------------------- mounting */
   if (IS_STUDY) {
-    /* ركن المذاكرة: زرار عايم + شيت */
-    window.LHAccountSheet = function () {
+    /* ركن المذاكرة: زرار عايم + شيت فوق الصفحة */
+    var OVCSS = [
+      '#lhacct-btn{position:fixed;inset-inline-start:14px;bottom:14px;z-index:99998;width:46px;height:46px;border-radius:50%;border:1px solid #E9C6CE;background:#FFF3F5;color:#A8505F;font-size:18px;box-shadow:0 6px 16px rgba(168,80,95,.22);cursor:pointer;font-family:inherit}',
+      '#lhacct-ov{position:fixed;inset:0;z-index:99999;background:rgba(64,53,58,.35);display:none;align-items:flex-end;justify-content:center}',
+      '#lhacct-ov.on{display:flex}',
+      '#lhacct-box{width:100%;max-width:430px;background:#FFFBF7;border-radius:18px 18px 0 0;padding:14px 14px 26px;direction:rtl;text-align:right;max-height:90vh;overflow:auto;position:relative;font-family:Rubik,system-ui,sans-serif}',
+      '#lhacct-x{position:absolute;top:6px;left:10px;border:0;background:none;font-size:20px;color:#A7978D;cursor:pointer}',
+      '#lhacct-box .lh-card{background:#fff;border:1px solid #F3E7DC;border-radius:14px;padding:12px 13px;margin:10px 0}',
+      '#lhacct-box .lh-eyebrow{font-size:10.5px;letter-spacing:.4px;color:#B08A93}',
+      '#lhacct-box .lh-card-title{font-family:"Baloo Bhaijaan 2",Rubik,sans-serif;font-size:15px;color:#40353A;margin:3px 0 6px}',
+      '#lhacct-box .lh-card-hint{font-size:11.5px;line-height:1.8;color:#7A6A62;margin:6px 0}',
+      '#lhacct-box .lh-pill{border:1px solid #EFD3D8;background:#FFF3F5;color:#A8505F;border-radius:11px;padding:9px 12px;font-family:inherit;font-size:12px;cursor:pointer}',
+      '#lhacct-box .lh-acct-t{font-size:17px}'
+    ].join('');
+    function mount() {
+      if (document.getElementById('lhacct-btn')) return;
       ensureCSS();
-      var ov = el('div', { class: 'lh-acct-ov' });
-      return ov;
-    };
+      var st = el('style'); st.textContent = OVCSS; document.head.appendChild(st);
+      var b = el('button', { id: 'lhacct-btn', type: 'button', title: 'الحساب' }, '⟲');
+      var ov = el('div', { id: 'lhacct-ov' });
+      var box = el('div', { id: 'lhacct-box' });
+      var x = el('button', { id: 'lhacct-x', type: 'button', text: '×' });
+      x.addEventListener('click', function () { ov.classList.remove('on'); });
+      ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.remove('on'); });
+      add(box, x);
+      add(ov, box);
+      document.body.appendChild(b);
+      document.body.appendChild(ov);
+      b.addEventListener('click', function () {
+        while (box.children.length > 1) box.removeChild(box.lastChild);
+        add(box, view());
+        ov.classList.add('on');
+      });
+    }
+    onReady(function () {
+      setTimeout(function () {
+        mount();
+        if (window.LHAcct && window.LHAcct.isOn()) {
+          window.LHAcct.boot().then(function (r) {
+            if (r && r.reload && !sessionStorage.getItem('lh-acct-reloaded')) {
+              sessionStorage.setItem('lh-acct-reloaded', '1');
+              location.reload();
+            }
+          });
+        }
+      }, 900);
+    });
   } else {
     window.LHAccountView = function () {
       var v = view();
@@ -346,7 +392,7 @@
       return v;
     };
     /* مزامنة تلقائية عند الفتح */
-    document.addEventListener('DOMContentLoaded', function () {
+    onReady(function () {
       setTimeout(function () {
         if (!window.LHAcct || !window.LHAcct.isOn()) return;
         window.LHAcct.boot().then(function (r) {
