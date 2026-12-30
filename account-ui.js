@@ -140,7 +140,7 @@
       p1.then(function (r) {
         go.disabled = false;
         if (r && r.ok) {
-          if (r.recovery) { window.__lhNewRecovery = r.recovery; }
+          if (r.recovery) { try { sessionStorage.setItem('lh-acct-newrec', r.recovery); } catch (e) { window.__lhNewRecovery = r.recovery; } }
           if (r.how === 'recovery') { alert('فتحنا بياناتك بكود الاستعادة ✓\nبس كلمة السر اللي كتبتيها مش هي اللي بتفتحها. غيّريها من «تغيير كلمة السر» عشان ترتاحي.'); }
           location.reload();
           return;
@@ -187,8 +187,14 @@
     var box = el('div');
 
     /* كود الاستعادة الجديد — يظهر مرة واحدة */
-    if (window.__lhNewRecovery) {
-      add(box, recoveryCard(window.__lhNewRecovery, function () { window.__lhNewRecovery = null; viewRefresh(); }));
+    var pendingRec = null;
+    try { pendingRec = sessionStorage.getItem('lh-acct-newrec'); } catch (e) { }
+    if (pendingRec) {
+      add(box, recoveryCard(pendingRec, function () {
+        try { sessionStorage.removeItem('lh-acct-newrec'); } catch (e) { }
+        window.__lhNewRecovery = null;
+        viewRefresh();
+      }));
       return box;
     }
 
@@ -248,7 +254,7 @@
       recBtn.disabled = true;
       window.LHAcct.newRecovery(p).then(function (r) {
         recBtn.disabled = false;
-        if (r && r.ok) { window.__lhNewRecovery = r.recovery; viewRefresh(); }
+        if (r && r.ok) { try { sessionStorage.setItem('lh-acct-newrec', r.recovery); } catch (e) { window.__lhNewRecovery = r.recovery; } viewRefresh(); }
         else { chMsg.style.display = 'block'; chMsg.className = 'lh-acct-msg err'; chMsg.textContent = MSG[(r && r.err) || 'net'] || MSG.net; }
       });
     });
