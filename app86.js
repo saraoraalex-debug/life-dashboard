@@ -10009,6 +10009,16 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
         add(m, ql);
       });
     }
+    /* ملاحظاتي على العنصر */
+    var noteIn = el('input', { class: 'lh-lib-qin', type: 'text', placeholder: 'ملاحظة عن الكتاب/الفيلم…', value: b.note || '' });
+    var noteBtn = el('button', { class: 'lh-pill', type: 'button' }, 'احفظي الملاحظة');
+    noteBtn.addEventListener('click', function () {
+      b.note = String(noteIn.value || '').trim();
+      save(); draw();
+    });
+    var noteRow = el('div', { class: 'lh-lib-qrow' });
+    add(noteRow, noteIn); add(noteRow, noteBtn);
+    add(m, noteRow);
     var qi2 = el('input', { class: 'lh-lib-qin', type: 'text', placeholder: 'اقتباس تحبي تحفظيه' });
     var qb = el('button', { class: 'lh-pill', type: 'button' }, '+ اقتباس');
     qb.addEventListener('click', function () {
@@ -10062,6 +10072,16 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
 
     var tabs = el('section', { class: 'lh-card' });
     add(tabs, el('span', { class: 'lh-eyebrow', text: 'فلترة' }));
+    var q = el('input', { type: 'text', class: 'lh-lib-qin', placeholder: 'دوّري بالاسم…', value: LIB_F.q || '', style: 'margin-bottom:8px' });
+    q.addEventListener('input', function () {
+      LIB_F.q = q.value;
+      draw();
+      setTimeout(function () {
+        var e2 = document.querySelector('.lh-lib-qin');
+        if (e2) { try { e2.focus(); e2.setSelectionRange(e2.value.length, e2.value.length); } catch (err) { } }
+      }, 0);
+    });
+    add(tabs, q);
     var tr = el('div', { class: 'lh-pills' });
     ['الكل', 'مسلسل', 'فيلم', 'كتب وروايات'].forEach(function (t) {
       add(tr, el('button', {
@@ -10109,9 +10129,11 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     var listCard = el('section', { class: 'lh-card lh-poster-card' });
     add(listCard, el('span', { class: 'lh-eyebrow', text: 'الرف' }));
     add(listCard, el('h3', { class: 'lh-card-title', text: 'كل حاجة على الرف' }));
+    var needle = String(LIB_F.q || '').trim().toLowerCase();
     var shown = S.lib.filter(function (b) {
       if (!libMatchType(b, LIB_F.type)) return false;
       if (LIB_F.status !== 'الكل' && b.status !== LIB_F.status) return false;
+      if (needle && String(b.title || '').toLowerCase().indexOf(needle) < 0 && String(b.note || '').toLowerCase().indexOf(needle) < 0) return false;
       return true;
     }).sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
     if (!shown.length) add(listCard, el('p', { class: 'lh-card-hint', text: 'مفيش حاجة هنا لسه. ضيفي أول واحدة من تحت.' }));
@@ -10325,6 +10347,52 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     add(card, el('span', { class: 'lh-dcover-count', text: (pages ? pages.length : 0) + ' صفحة' }));
     return card;
   }
+  /* سطر النهاردة: مزاج + سطر واحد، من غير ما تفتحي دفتر كامل */
+  function journalTodayCard() {
+    if (!S.diary || typeof S.diary !== 'object') S.diary = {};
+    var t = today();
+    var e = S.diary[t] || {};
+    var c = el('section', { class: 'lh-card' });
+    add(c, el('span', { class: 'lh-eyebrow', text: 'النهاردة · ' + t }));
+    add(c, el('h3', { class: 'lh-card-title', text: 'سطر النهاردة' }));
+    var st = diaryStreak();
+    add(c, el('p', { class: 'lh-card-hint', text: st ? ('مكتوب ' + st + ' يوم ورا بعض. ') + 'اكتبي سطر واحد وخلاص.' : 'سطر واحد بس، عشان اليوم ما يعديش من غير أثر.' }));
+    var row = el('div', { class: 'lh-pills' });
+    MOODS14.slice(0, 6).forEach(function (m) {
+      var on = e.mood === m.id;
+      var b = el('button', {
+        class: 'lh-pill' + (on ? ' lh-pill-on' : ''), type: 'button',
+        style: on ? ('background:' + m.c + ';border-color:' + m.c) : ''
+      }, m.ar);
+      b.addEventListener('click', function () {
+        var cur = S.diary[t] || {};
+        cur.mood = m.id;
+        S.diary[t] = cur;
+        save(); draw();
+      });
+      add(row, b);
+    });
+    add(c, row);
+    var lineIn = el('input', { type: 'text', class: 'lh-lib-qin', placeholder: 'سطر واحد عن النهاردة…', value: e.line || '' });
+    var saveBtn = el('button', { class: 'lh-pill', type: 'button' }, 'احفظي السطر');
+    saveBtn.addEventListener('click', function () {
+      var cur = S.diary[t] || {};
+      cur.line = String(lineIn.value || '').trim();
+      S.diary[t] = cur;
+      save(); draw();
+    });
+    var lrow = el('div', { class: 'lh-lib-qrow' });
+    add(lrow, lineIn); add(lrow, saveBtn);
+    add(c, lrow);
+    var openBtn = el('button', { class: 'lh-pill', type: 'button' }, 'افتحي الصفحة واكتبي بحرية ←');
+    openBtn.addEventListener('click', function () {
+      var main = (S.diaries || []).filter(function (d) { return d.kind === 'main'; })[0] || (S.diaries || [])[0];
+      if (main) { S.diaryOpen = main.id; save(); draw(); }
+    });
+    add(c, openBtn);
+    return c;
+  }
+
   function viewJournal() {
     diaryBox();
     var wrap = el('div');
@@ -10336,6 +10404,7 @@ var GEMINI_MODELS = ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-4-neon'];
     add(left, el('p', { class: 'lh-view-line', text: 'كل دفتر ليه غلافه وصفحه. افتحي أي واحد واكتبي على الورق.' }));
     add(hd, left);
     add(wrap, hd);
+    add(wrap, journalTodayCard());
     var written = Object.keys(S.diary || {}).filter(diaryFilled).length;
     var totalPages = 0;
     S.diaries.forEach(function (d0) { totalPages += diaryPageList(d0).length; });
